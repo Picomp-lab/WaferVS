@@ -2,10 +2,10 @@
 "xsize":23,
 "ysize":18,
 "traceFiles":5,
-"simtime":1759980666,
-"cwd":"/cra-1118/changqing/MAESTRO-CS",
+"simtime":1760035840,
+"cwd":"/nfs/hpc/share/lic24/cerebras/MAESTRO-CS",
 "planfile":"",
-"ident":"sim5ADA35D1C035C5EB85E7E4853957DDA5",
+"ident":"sim2EB0F6188858659BBB13DED5C7C81BA2",
 "planKey":"plan3063613D6B3FA8E7DB0DDCDA394225B3",
 "trace": {
   "stalls": true,

@@ -1,5 +1,12 @@
 param topk: i16=32;
+param memcpy_params: comptime_struct;
 
-fn scan_pq(pqcode: [*]f32) void{
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+
+fn scan_pq() void{
+
+}
+comptime {
+    @export_symbol(scan_pq);
 
 }

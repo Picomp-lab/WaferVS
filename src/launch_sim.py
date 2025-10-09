@@ -9,6 +9,11 @@ from cerebras.sdk.debug.debug_util import debug_util
 from cerebras.sdk.runtime.sdkruntimepybind import SdkRuntime
 from cerebras.sdk.runtime.sdkruntimepybind import MemcpyDataType, MemcpyOrder
 
+# libs for retrieval
+from transformers import AutoTokenizer
+import faiss
+
+
 def float_to_hex(f):
     return hex(struct.unpack("<I", struct.pack("<f", f))[0])
 
@@ -32,6 +37,12 @@ class Config:
         self.ffn_dim = 64
 
         # paremeters for retrieval
+        self.WIDTH = 16
+        self.HEIGHT = 16
+        self.rows_embed = 2
+        self.rows_selector =1
+        self.rows_lut =1
+        self.rows_retrieval =4
         self.Embedding_dims = 128
         self.nprobe = 32
         self.top_k = 32
@@ -44,8 +55,56 @@ class Config:
 def parse_args():
     parser = argparse.ArgumentParser(description="Move to right unit test")
     parser.add_argument("--config", default="config.json", type=str, help="Config file")
+    parser.add_argument("--faiss_config", default="config/faiss_config.json",type=str,help = "Faiss config to construct dataset")
     args = parser.parse_args()
     return args
+
+def load_faiss_config(config_path):
+    with open(config_path, 'r') as f:
+        faiss_config = json.load(f)
+    return faiss_config
+
+def init_faiss(config_path):
+    config = load_faiss_config(config_path)
+    d = config['vector_params']['d']
+    nb = config['vector_params']['nb']
+    nq = config['vector_params']['nq']
+    k = config['vector_params']['k']
+    
+    nlist = config['ivf_params']['nlist']
+    m = config['pq_params']['m']
+    bits = config['pq_params']['bits']
+
+    if d % m != 0:
+        raise ValueError(f"向量维度d({d})必须能被子空间数量m({m})整除")
+
+    # 生成随机数据
+    np.random.seed(1234)
+    xb = np.random.random((nb, d)).astype('float32')
+    xb[:, 0] += np.arange(nb) / 1000.
+    xq = np.random.random((nq, d)).astype('float32')
+    xq[:, 0] += np.arange(nq) / 1000.
+    
+    # 创建并训练索引
+    quantizer = faiss.IndexFlatL2(d)
+    index = faiss.IndexIVFPQ(quantizer, d, nlist, m, bits)
+    
+    assert not index.is_trained
+    index.train(xb)
+    assert index.is_trained
+    
+    # 添加向量并查询
+    index.add(xb)
+    index.nprobe = 10  # 可以也将这个参数加入配置文件
+    D, I = index.search(xq, k)
+    
+    # 输出结果示例
+    print("查询结果示例 (前5个查询的前3个近邻):")
+    for i in range(5):
+        print(f"查询 {i}:")
+        print(f"  近邻ID: {I[i, :3]}")
+        print(f"  距离: {D[i, :3]}")
+        print()
 
 def main():
     args = parse_args()
@@ -57,10 +116,20 @@ def main():
         with open(args.config) as f:
             config.__dict__.update(json.load(f))
 
+    faiss_config = args.faiss_config
+
+    WIDTH = config.WIDTH
+    HEIGHT = config.HEIGHT
+
     # initialize the parameters for retrieval
     Embedding_dims = config.Embedding_dims
     nprobe = config.nprobe
     top_k = config.top_k
+    rows_embed = config.rows_embed
+    rows_selector = config.rows_selector
+    rows_lut = config.rows_lut
+    rows_retrieval = config.rows_retrieval
+
 
     # initialize the parameter for decoding
     P = config.P
@@ -87,17 +156,12 @@ def main():
 
     # TODO: read the input query
     query = "How do you think of cerebras and rag"
-    vocab = {w: i+1 for i, w in enumerate(set(query.split()))}
-    token_ids = [vocab[w] for w in query.split()]  
-    token_ids = np.array(token_ids, dtype=np.int32)
-    seq_len = token_ids.shape[0]
 
 
     X = np.random.rand(1, bsz*dim).astype(np.float16)
     tensor_X = np.tile(X.reshape(P, bsz*dim_p_pe), reps=(1, P))
     
     # load the weight for inference model
-
     W = np.random.rand(1, dim).astype(np.float16)
     tensor_W = np.tile(W.reshape(P, dim_p_pe), reps=(1, P))
     
@@ -159,17 +223,48 @@ def main():
     symbol_timer_ref = runner.get_id("time_ref")
     sym_debug = runner.get_id("debug")
     
+    # -------------------------------------------------------------------------- #
+    # ------------------------------ init_faiss---------------------------- #
+    # -------------------------------------------------------------------------- #
+  
     
-    # -------------------------------------------------------------------------- #
-    # ------------------------------ H2D memcpy ------------------------------ #
-    # -------------------------------------------------------------------------- #
 
+    init_faiss(faiss_config)
+
+    # -------------------------------------------------------------------------- #
+    # ------------------------------ Embedding query---------------------------- #
+    # -------------------------------------------------------------------------- #
+  
+    # START TO EMBED
+    # for embed in PE
     # Send the query to Embedding core
-    Query_u32 = input_array_to_u32(token_ids, 1, 1) 
-    runner.memcpy_h2d(
-        sym_query, Query_u32, 0, 0, 1, 1, bsz*dim_p_pe, streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
+    # Query_u32 = input_array_to_u32(token_ids, 1, 1) 
+    # runner.memcpy_h2d(
+    #     sym_query, Query_u32, 0, 0, WIDTH, rows_embed, 1, streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
+    # )
+    # print(f"Host: Sent {seq_len} tokens to PE embedding module.")
+    # runner.launch(embedding_query)
+    # prototype
+    tokenizer = AutoTokenizer.from_pretrained("microsoft/MiniLM-L12-H384-uncased")
+    encoded = tokenizer(
+        query,
+        padding=False,
+        truncation=True,
+        return_tensors="np"  
     )
-    print(f"Host: Sent {seq_len} tokens to PE embedding module.")
+    # get token ID vector
+    token_ids = encoded["input_ids"][0]
+    seq_len = token_ids.shape[0]
+
+    print("token_ids:", token_ids)
+    print("sequence length:", seq_len)
+
+    # -------------------------------------------------------------------------- #
+    # ------------------------------ Select IVF List---------------------------- #
+    # -------------------------------------------------------------------------- #
+    #TODO
+    # runner.launch("select_list", nonblock=False)
+
 
     # Send the query to inference core
     
@@ -268,29 +363,22 @@ def main():
         sym_DOWN_weight, DOWN_u32, 0, 0, P, P, ffn_dim_p_pe * dim_p_pe, streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
     )
     
-    # -------------------------------------------------------------------------- #
-    # ------------------------------ Embedding query---------------------------- #
-    # -------------------------------------------------------------------------- #
-    # TODO
-    runner.launch("embedding_query", nonblock=False)
+  # TODO
+    # runner.launch("embedding_query", nonblock=False)
 
-    # -------------------------------------------------------------------------- #
-    # ------------------------------ Select IVF List---------------------------- #
-    # -------------------------------------------------------------------------- #
-    #TODO
-    runner.launch("select_list", nonblock=False)
+
 
     # -------------------------------------------------------------------------- #
     # ------------------------------ LUT Build---------------------------- #
     # -------------------------------------------------------------------------- #
     #TODO
-    runner.launch("build_lut", nonblock=False)
+    # runner.launch("build_lut", nonblock=False)
 
     # -------------------------------------------------------------------------- #
     # ------------------------------ Retrival---------------------------- #
     # -------------------------------------------------------------------------- #
     #TODO
-    runner.launch("retrieval", nonblock=False)
+    # runner.launch("retrieval", nonblock=False)
 
     # -------------------------------------------------------------------------- #
     # ------------------------------ Data fetch---------------------------- #

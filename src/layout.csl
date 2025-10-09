@@ -96,25 +96,32 @@ layout {
     //initialze communication for retrieval
     while (px < WIDTH): (px+=1){
         py =0;
+        const memcpy_params = memcpy.get_params(px);
+
         while (py< HEIGHT): (py+=1){
+            
             if(py< rows_embed){
                 @set_tile_code(px,py,"retrieval/embedding_pe.csl", .{
+                    .memcpy_params = memcpy_params,
                     .embedding_dims = embedding_dims,
                     .query_precision = query_precision,
-                    .memcpy_params = memcpy.get_params(px),
+                    
                 });
 
             }else if (py < rows_embed + rows_selector){
                 @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
-                    .nprobe=nprobe
+                    .nprobe=nprobe,
+                    .memcpy_params = memcpy_params,
                 });
             }else if(py < rows_embed + rows_selector + rows_lut){
                 @set_tile_code(px,py,"retrieval/lut_build.csl", .{
+                    .memcpy_params = memcpy_params,
 
                 });
             }else if(py < rows_embed+ rows_selector + rows_lut + rows_retrieval){
                 @set_tile_code(px, py, "retrieval/pq_scan.csl", .{
                     .topk=topk,
+                    .memcpy_params = memcpy_params,
                 });
             }else{    //initialize communication for waferllm
                 const quotient_x: i16 = @as(i16, math.floor_f16(@as(f16, px) / @as(f16, pe_num_p_group))); // belong to which group in x 
@@ -174,10 +181,10 @@ layout {
     @export_name("query_vector",[*]f32, true);
 
     // export functions
-    @export_name("embedding_query",fn([*]f32)void);
-    @export_name("ivf_select",fn([*]f32)void);
-    @export_name("build_lut",fn([*]f32, [*]f32)void);
-    @export_name("scan_pq",fn([*]f32)void);
+    @export_name("embedding_query",fn()void);
+    @export_name("ivf_select",fn()void);
+    @export_name("build_lut",fn()void);
+    @export_name("scan_pq",fn()void);
 
 
 

@@ -1,0 +1,16 @@
+{
+    "vector_params": {
+        "d": 64,
+        "nb": 100000,
+        "nq": 1000,
+        "k": 10
+    },
+    "ivf_params": {
+        "nlist": 100
+    },
+    "pq_params": {
+        "m": 8,
+        "bits": 8
+    }
+}
+    

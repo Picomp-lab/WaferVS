@@ -1,3 +1,11 @@
-fn build_lut(query_vector: [*]f32, id_lists: [*]f32) void{
+param memcpy_params: comptime_struct;
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+
+fn build_lut() void{
+    sys_mod.unblock_cmd_stream();
+}
+
+comptime {
+    @export_symbol(build_lut);
 
 }

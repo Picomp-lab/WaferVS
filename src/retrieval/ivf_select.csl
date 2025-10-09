@@ -1,4 +1,14 @@
+param memcpy_params: comptime_struct;
+
 param nprobe: i16;
-fn ivf_select(query_vector: [*]f32) void{
+param rows_selector: i16;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+
+fn ivf_select() void{
+    sys_mod.unblock_cmd_stream();
+}
+comptime {
+    @export_symbol(ivf_select);
 
 }

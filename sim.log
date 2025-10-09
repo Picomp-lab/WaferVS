@@ -3,93 +3,99 @@
 @0 dimX=23, dimY=18
 @0 Reading ELF file out/generated/default.elf
 @0 Reading ELF file out/generated/coord.elf
-@0 Reading ELF file out/bin/out_0_0.elf
-@0 Reading ELF file out/bin/out_10_0.elf
-@0 Reading ELF file out/bin/out_11_0.elf
-@0 Reading ELF file out/bin/out_12_0.elf
-@0 Reading ELF file out/bin/out_13_0.elf
-@0 Reading ELF file out/bin/out_14_0.elf
-@0 Reading ELF file out/bin/out_15_0.elf
-@0 Reading ELF file out/bin/out_16_0.elf
-@0 Reading ELF file out/bin/out_17_0.elf
-@0 Reading ELF file out/bin/out_18_0.elf
-@0 Reading ELF file out/bin/out_19_0.elf
-@0 Reading ELF file out/bin/out_1_0.elf
-@0 Reading ELF file out/bin/out_20_0.elf
-@0 Reading ELF file out/bin/out_21_0.elf
-@0 Reading ELF file out/bin/out_22_0.elf
-@0 Reading ELF file out/bin/out_23_0.elf
-@0 Reading ELF file out/bin/out_24_0.elf
-@0 Reading ELF file out/bin/out_25_0.elf
-@0 Reading ELF file out/bin/out_26_0.elf
-@0 Reading ELF file out/bin/out_27_0.elf
-@0 Reading ELF file out/bin/out_28_0.elf
-@0 Reading ELF file out/bin/out_29_0.elf
-@0 Reading ELF file out/bin/out_2_0.elf
-@0 Reading ELF file out/bin/out_30_0.elf
-@0 Reading ELF file out/bin/out_31_0.elf
-@0 Reading ELF file out/bin/out_32_0.elf
-@0 Reading ELF file out/bin/out_33_0.elf
-@0 Reading ELF file out/bin/out_34_0.elf
+@0 Reading ELF file out/bin/out_73_0.elf
+@0 Reading ELF file out/bin/out_66_0.elf
 @0 Reading ELF file out/bin/out_35_0.elf
-@0 Reading ELF file out/bin/out_36_0.elf
+@0 Reading ELF file out/bin/out_61_0.elf
 @0 Reading ELF file out/bin/out_37_0.elf
 @0 Reading ELF file out/bin/out_38_0.elf
-@0 Reading ELF file out/bin/out_39_0.elf
-@0 Reading ELF file out/bin/out_3_0.elf
-@0 Reading ELF file out/bin/out_40_0.elf
-@0 Reading ELF file out/bin/out_41_0.elf
-@0 Reading ELF file out/bin/out_42_0.elf
-@0 Reading ELF file out/bin/out_43_0.elf
-@0 Reading ELF file out/bin/out_44_0.elf
-@0 Reading ELF file out/bin/out_45_0.elf
-@0 Reading ELF file out/bin/out_46_0.elf
-@0 Reading ELF file out/bin/out_47_0.elf
-@0 Reading ELF file out/bin/out_48_0.elf
-@0 Reading ELF file out/bin/out_49_0.elf
-@0 Reading ELF file out/bin/out_4_0.elf
-@0 Reading ELF file out/bin/out_50_0.elf
-@0 Reading ELF file out/bin/out_51_0.elf
-@0 Reading ELF file out/bin/out_52_0.elf
-@0 Reading ELF file out/bin/out_53_0.elf
 @0 Reading ELF file out/bin/out_54_0.elf
-@0 Reading ELF file out/bin/out_55_0.elf
-@0 Reading ELF file out/bin/out_56_0.elf
-@0 Reading ELF file out/bin/out_57_0.elf
-@0 Reading ELF file out/bin/out_58_0.elf
-@0 Reading ELF file out/bin/out_59_0.elf
-@0 Reading ELF file out/bin/out_5_0.elf
-@0 Reading ELF file out/bin/out_60_0.elf
-@0 Reading ELF file out/bin/out_61_0.elf
-@0 Reading ELF file out/bin/out_62_0.elf
-@0 Reading ELF file out/bin/out_63_0.elf
-@0 Reading ELF file out/bin/out_64_0.elf
-@0 Reading ELF file out/bin/out_65_0.elf
-@0 Reading ELF file out/bin/out_66_0.elf
-@0 Reading ELF file out/bin/out_67_0.elf
-@0 Reading ELF file out/bin/out_68_0.elf
-@0 Reading ELF file out/bin/out_69_0.elf
-@0 Reading ELF file out/bin/out_6_0.elf
-@0 Reading ELF file out/bin/out_70_0.elf
-@0 Reading ELF file out/bin/out_7_0.elf
-@0 Reading ELF file out/bin/out_8_0.elf
+@0 Reading ELF file out/bin/out_17_0.elf
+@0 Reading ELF file out/bin/out_11_0.elf
+@0 Reading ELF file out/bin/out_74_0.elf
+@0 Reading ELF file out/bin/out_24_0.elf
+@0 Reading ELF file out/bin/out_45_0.elf
+@0 Reading ELF file out/bin/out_13_0.elf
+@0 Reading ELF file out/bin/out_41_0.elf
+@0 Reading ELF file out/bin/out_43_0.elf
+@0 Reading ELF file out/bin/out_46_0.elf
 @0 Reading ELF file out/bin/out_9_0.elf
-@0 Reading ELF file out/east/bin/out_0_0.elf
-@0 Reading ELF file out/east/bin/out_1_0.elf
-@0 Reading ELF file out/east/bin/out_2_0.elf
-@0 Reading ELF file out/east/bin/out_3_0.elf
-@0 Reading ELF file out/east/bin/out_4_0.elf
+@0 Reading ELF file out/bin/out_42_0.elf
+@0 Reading ELF file out/bin/out_67_0.elf
+@0 Reading ELF file out/bin/out_36_0.elf
+@0 Reading ELF file out/bin/out_1_0.elf
+@0 Reading ELF file out/bin/out_60_0.elf
+@0 Reading ELF file out/bin/out_59_0.elf
+@0 Reading ELF file out/bin/out_3_0.elf
+@0 Reading ELF file out/bin/out_19_0.elf
+@0 Reading ELF file out/bin/out_34_0.elf
+@0 Reading ELF file out/bin/out_31_0.elf
+@0 Reading ELF file out/bin/out_15_0.elf
+@0 Reading ELF file out/bin/out_47_0.elf
+@0 Reading ELF file out/bin/out_44_0.elf
+@0 Reading ELF file out/bin/out_28_0.elf
+@0 Reading ELF file out/bin/out_63_0.elf
+@0 Reading ELF file out/bin/out_7_0.elf
+@0 Reading ELF file out/bin/out_2_0.elf
+@0 Reading ELF file out/bin/out_5_0.elf
+@0 Reading ELF file out/bin/out_70_0.elf
+@0 Reading ELF file out/bin/out_48_0.elf
+@0 Reading ELF file out/bin/out_71_0.elf
+@0 Reading ELF file out/bin/out_51_0.elf
+@0 Reading ELF file out/bin/out_68_0.elf
+@0 Reading ELF file out/bin/out_8_0.elf
+@0 Reading ELF file out/bin/out_32_0.elf
+@0 Reading ELF file out/bin/out_21_0.elf
+@0 Reading ELF file out/bin/out_57_0.elf
+@0 Reading ELF file out/bin/out_6_0.elf
+@0 Reading ELF file out/bin/out_65_0.elf
+@0 Reading ELF file out/bin/out_29_0.elf
+@0 Reading ELF file out/bin/out_16_0.elf
+@0 Reading ELF file out/bin/out_75_0.elf
+@0 Reading ELF file out/bin/out_12_0.elf
+@0 Reading ELF file out/bin/out_4_0.elf
+@0 Reading ELF file out/bin/out_26_0.elf
+@0 Reading ELF file out/bin/out_23_0.elf
+@0 Reading ELF file out/bin/out_76_0.elf
+@0 Reading ELF file out/bin/out_50_0.elf
+@0 Reading ELF file out/bin/out_56_0.elf
+@0 Reading ELF file out/bin/out_53_0.elf
+@0 Reading ELF file out/bin/out_58_0.elf
+@0 Reading ELF file out/bin/out_10_0.elf
+@0 Reading ELF file out/bin/out_39_0.elf
+@0 Reading ELF file out/bin/out_62_0.elf
+@0 Reading ELF file out/bin/out_20_0.elf
+@0 Reading ELF file out/bin/out_52_0.elf
+@0 Reading ELF file out/bin/out_0_0.elf
+@0 Reading ELF file out/bin/out_33_0.elf
+@0 Reading ELF file out/bin/out_14_0.elf
+@0 Reading ELF file out/bin/out_69_0.elf
+@0 Reading ELF file out/bin/out_30_0.elf
+@0 Reading ELF file out/bin/out_22_0.elf
+@0 Reading ELF file out/bin/out_27_0.elf
+@0 Reading ELF file out/bin/out_55_0.elf
+@0 Reading ELF file out/bin/out_25_0.elf
+@0 Reading ELF file out/bin/out_49_0.elf
+@0 Reading ELF file out/bin/out_40_0.elf
+@0 Reading ELF file out/bin/out_18_0.elf
+@0 Reading ELF file out/bin/out_64_0.elf
+@0 Reading ELF file out/bin/out_72_0.elf
 @0 Reading ELF file out/east/bin/out_5_0.elf
-@0 Reading ELF file out/west/bin/out_0_0.elf
-@0 Reading ELF file out/west/bin/out_1_0.elf
-@0 Reading ELF file out/west/bin/out_2_0.elf
-@0 Reading ELF file out/west/bin/out_3_0.elf
-@0 Reading ELF file out/west/bin/out_4_0.elf
+@0 Reading ELF file out/east/bin/out_0_0.elf
+@0 Reading ELF file out/east/bin/out_2_0.elf
+@0 Reading ELF file out/east/bin/out_4_0.elf
+@0 Reading ELF file out/east/bin/out_1_0.elf
+@0 Reading ELF file out/east/bin/out_3_0.elf
 @0 Reading ELF file out/west/bin/out_5_0.elf
 @0 Reading ELF file out/west/bin/out_6_0.elf
 @0 Reading ELF file out/west/bin/out_7_0.elf
+@0 Reading ELF file out/west/bin/out_0_0.elf
+@0 Reading ELF file out/west/bin/out_2_0.elf
+@0 Reading ELF file out/west/bin/out_4_0.elf
+@0 Reading ELF file out/west/bin/out_1_0.elf
+@0 Reading ELF file out/west/bin/out_3_0.elf
 @0 Reading ELF file out/generated/MEMCPY_XY_ROUTES.elf
-@0 Invocation key is: sim5ADA35D1C035C5EB85E7E4853957DDA5
+@0 Invocation key is: sim2EB0F6188858659BBB13DED5C7C81BA2
 @0 Plan key is: plan3063613D6B3FA8E7DB0DDCDA394225B3
 @0 SimTraceCtf, flags:  wavelets=0 landing=1 inst=1 switch_positions=0 stalls=1
 @0 P0.0 (nul) tile trace flag: inst_trace,landing,stalls
@@ -590,14 +596,14 @@
 @0 LS22 (nul) tile trace flag: inst_trace,landing,stalls
 @0 Architecture is: SDR
 @0 Simtile is: hwtile
-@0 Sim stats: config-time=0.22, nodes=1, threads=64
+@0 Sim stats: config-time=0.28, nodes=1, threads=64
 @0 Sim stats: tiles=496, simulated_tiles=344, hwtile=340, iotile=4, nultile=152
-@18886 Request to asynchronously stop simulation
-@18888 Stopping due to user request
-@18888 2043 cycles since an instruction was executed, 2054 cycles since a wavelet landed
-@18888 Simulation used 7.10 seconds, init-time=0.26, total-time=7.37, cycles=18888, cyc/sec=2658.52, tile-cyc/sec=914529.96, tile-cyc/sec-thread=14289.53
-@18888 CTF Stats: num_stalls_       =            0
-@18888 CTF Stats: num_wavelets      =       315416
-@18888 CTF Stats: num_inst_dispatch =       460322
-@18888 CTF Stats: num_inst_pipe     =      1471821
-@18888 CTF Stats: num_switch_pos    =            0
+@2097 Request to asynchronously stop simulation
+@2099 Stopping due to user request
+@2099 1950 cycles since an instruction was executed, 1970 cycles since a wavelet landed
+@2099 Simulation used 1.16 seconds, init-time=0.30, total-time=1.47, cycles=2099, cyc/sec=1802.74, tile-cyc/sec=620143.52, tile-cyc/sec-thread=9689.74
+@2099 CTF Stats: num_stalls_       =            0
+@2099 CTF Stats: num_wavelets      =         1632
+@2099 CTF Stats: num_inst_dispatch =         5084
+@2099 CTF Stats: num_inst_pipe     =        15398
+@2099 CTF Stats: num_switch_pos    =            0

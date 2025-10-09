@@ -2,12 +2,6 @@
   "rpc_symbols": [
     {
       "id": 21,
-      "inputs": [
-        {
-          "name": "query",
-          "type": "[*]f32"
-        }
-      ],
       "kind": "Func",
       "name": "embedding_query",
       "sym_name": "embedding_query",
@@ -28,6 +22,27 @@
       "name": "sym_query",
       "sym_name": "sym_query",
       "type": "[*]f32"
+    },
+    {
+      "id": 22,
+      "kind": "Func",
+      "name": "ivf_select",
+      "sym_name": "ivf_select",
+      "type": "void"
+    },
+    {
+      "id": 23,
+      "kind": "Func",
+      "name": "build_lut",
+      "sym_name": "build_lut",
+      "type": "void"
+    },
+    {
+      "id": 24,
+      "kind": "Func",
+      "name": "scan_pq",
+      "sym_name": "scan_pq",
+      "type": "void"
     },
     {
       "id": 15,

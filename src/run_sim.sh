@@ -2,7 +2,7 @@ set -e
 
 # export SINGULARITYENV_SIMFABRIC_DEBUG=router
 CONFIG=$1
-
+FAISS_CONFIG=$"config/faiss_config.json"
 if [ -z "$CONFIG" ]; then
     CONFIG="config.json"
 fi
@@ -81,12 +81,12 @@ echo "PE_NUM_PER_GROUP: $pe_num_p_group"
 echo "ROOT_1ST_PHASE: $root_1st_phase"
 echo "ROOT_2ND_PHASE: $root_2nd_phase"
 
-cslc --arch=wse3 ./src/layout.csl --fabric-dims="$FABRIC_W","$FABRIC_H" --fabric-offsets=4,1 \
-    --params=WIDTH:"$WIDTH",HEIGHT:"$HEIGHT",rows_embed:"$ROWS_EMBED",rows_selector:"$ROWS_SELECT",rows_lut:"$ROW_LUT",rows_retrieval:"$ROWS_RETRIEVAL",embedding_dims:"$EMBED_DIM",nprobe:"$NPROBE",topk:"$TOPK",query_precision:"$QUERY_PRECISION",P:"$P",bsz:"$BSZ",dim_p_pe:"$dim_p_pe",pes_p_head:"$pes_p_head",pes_p_kv_head:"$pes_p_kv_head",head_dim_p_pe:"$head_dim_p_pe",seq_len_p_pe:"$seq_len_p_pe",ffn_dim_p_pe:"$ffn_dim_p_pe",pe_num_p_group:"$pe_num_p_group",root_1st_phase:"$root_1st_phase",root_2nd_phase:"$root_2nd_phase" \
-    -o out --memcpy --channels 1
+# cslc --arch=wse3 ./src/layout.csl --fabric-dims="$FABRIC_W","$FABRIC_H" --fabric-offsets=4,1 \
+#     --params=WIDTH:"$WIDTH",HEIGHT:"$HEIGHT",rows_embed:"$ROWS_EMBED",rows_selector:"$ROWS_SELECT",rows_lut:"$ROW_LUT",rows_retrieval:"$ROWS_RETRIEVAL",embedding_dims:"$EMBED_DIM",nprobe:"$NPROBE",topk:"$TOPK",query_precision:"$QUERY_PRECISION",P:"$P",bsz:"$BSZ",dim_p_pe:"$dim_p_pe",pes_p_head:"$pes_p_head",pes_p_kv_head:"$pes_p_kv_head",head_dim_p_pe:"$head_dim_p_pe",seq_len_p_pe:"$seq_len_p_pe",ffn_dim_p_pe:"$ffn_dim_p_pe",pe_num_p_group:"$pe_num_p_group",root_1st_phase:"$root_1st_phase",root_2nd_phase:"$root_2nd_phase" \
+#     -o out --memcpy --channels 1
 
 
-cs_python src/launch_sim.py --config $CONFIG
+cs_python src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG
 
 # rm -rf simfab_traces
 # rm -rf wio_flows_tmpdir.*

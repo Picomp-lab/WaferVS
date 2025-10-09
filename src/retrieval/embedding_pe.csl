@@ -13,7 +13,8 @@ const max_result_lengh: i16 = 4096;
 // -------------------------------------------------------------------------- //
 // --------------------------- WSE3 Modules Parameters ---------------------- //
 // -------------------------------------------------------------------------- //
-// const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+
 const math = @import_module("<math>");
 const layout_mod = @import_module("<layout>");
 
@@ -45,10 +46,10 @@ var query_vector_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &result, .extent =
 // -------------------------------------------------------------------------- //
 
 
-fn embedding_query(query: [*]f32) void{
+fn embedding_query() void{
     // TODO: embed the query into vector
 
-    // sys_mod.unblock_cmd_stream();
+    sys_mod.unblock_cmd_stream();
 
 }
 
@@ -57,6 +58,6 @@ comptime {
   @export_symbol(sym_query,"sym_query");
   @export_symbol(query_vector, "query_vector");
 
-  // Export function so it is host-callable by RPC mechanism
+  // // Export function so it is host-callable by RPC mechanism
   @export_symbol(embedding_query);
 }
