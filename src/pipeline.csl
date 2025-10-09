@@ -59,7 +59,7 @@ const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
 const math = @import_module("<math>");
 const layout_mod = @import_module("<layout>");
 
-const comm_mod = @import_module("comm_lib/comm_pe.csl", @concat_structs(comm_params, .{ 
+const comm_mod = @import_module("waferllm/comm_lib/comm_pe.csl", @concat_structs(comm_params, .{ 
     .P = P, .bsz = bsz, .dim_p_pe = dim_p_pe,
     .seq_len_p_pe = seq_len_p_pe,
     .ffn_dim_p_pe = ffn_dim_p_pe,

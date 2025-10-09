@@ -1,0 +1,5 @@
+param topk: i16=32;
+
+fn scan_pq(pqcode: [*]f32) void{
+
+}

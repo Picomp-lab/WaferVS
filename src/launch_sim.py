@@ -15,6 +15,9 @@ def float_to_hex(f):
 def make_u48(words):
     return words[0] + (words[1] << 16) + (words[2] << 32)
 
+def fetch_data(id_list):
+    ### TODO
+    return ["vector 1", "vector 2"]
 
 class Config:
     def __init__(self):
@@ -78,7 +81,7 @@ def main():
     ffn_dim_p_pe = ffn_dim // P
     
     print(f"Host: P: {P}, Batch size: {bsz}, dim_p_pe: {dim_p_pe}, pes_p_head: {pes_p_head}, pes_p_kv_head: {pes_p_kv_head}, head_dim_p_pe: {head_dim_p_pe}, seq_len_p_pe: {seq_len_p_pe}, ffn_dim_p_pe: {ffn_dim_p_pe}")
-    print(f"Embedding_dims: {Embedding_dims}, nprobe: {n_probe}, top_k: {top_k}")
+    print(f"Embedding_dims: {Embedding_dims}, nprobe: {nprobe}, top_k: {top_k}")
     io_dtype = MemcpyDataType.MEMCPY_16BIT
     memcpy_order = MemcpyOrder.ROW_MAJOR
 
@@ -130,9 +133,10 @@ def main():
     # -------------------------------------------------------------------------- #
     
     # retrieval symbols
-    global_retrieval_results = runner.get_id("global_retrieval_results")
-    embedding_time = runner.get_id("embedding_time")
-    retrieval_time = runner.get_id("retrieval_time")
+    # global_retrieval_results = runner.get_id("global_retrieval_results")
+    # embedding_time = runner.get_id("embedding_time")
+    # retrieval_time = runner.get_id("retrieval_time")
+    sym_query = runner.get_id("sym_query")
 
 
     # inference symbols

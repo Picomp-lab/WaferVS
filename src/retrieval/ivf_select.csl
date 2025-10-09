@@ -1,0 +1,4 @@
+param nprobe: i16;
+fn ivf_select(query_vector: [*]f32) void{
+
+}

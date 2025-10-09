@@ -1,0 +1,3 @@
+fn build_lut(query_vector: [*]f32, id_lists: [*]f32) void{
+
+}
