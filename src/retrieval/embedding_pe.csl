@@ -29,10 +29,10 @@ const layout_module = @import_module("<layout>");
 // ------------------------------ Init Buffer ------------------------------ //
 // -------------------------------------------------------------------------- //
 
-var query = @zeros([max_input]f32);
-var result = @zeros([max_result_lengh]f32);
-var sym_query: [*]f32 = &query;
-var query_vector: [*]f32 = &result;
+var query = @zeros([max_input]f16);
+var result = @zeros([max_result_lengh]f16);
+var sym_query: [*]f16 = &query;
+var query_vector: [*]f16 = &result;
 
 // -------------------------------------------------------------------------- //
 // ------------------------------  Init DSD ------------------------------ //

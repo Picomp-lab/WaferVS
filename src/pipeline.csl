@@ -209,6 +209,8 @@ fn vecmat_computation() void {
 var X_tile: [bsz * dim_p_pe]f16 = @zeros([bsz * dim_p_pe]f16);
 var ptr_X: [*]f16 = &X_tile;
 var X_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &X_tile, .extent = bsz * dim_p_pe });
+var m_tile: [bsz * dim_p_pe]f16 = @zeros([bsz * dim_p_pe]f16);
+var ptr_m: [*]f16 = &m_tile;
 
 // * W: RMSNorm weights
 var W_tile: [dim_p_pe]f16 = @zeros([dim_p_pe]f16);
@@ -895,6 +897,7 @@ fn f_reference_timestamps() void {
 
 comptime {
     @export_symbol(ptr_X, "X");
+    @export_symbol(ptr_m, "m");
     @export_symbol(ptr_W, "W");
     @export_symbol(ptr_Q_weight, "Q_weight");
     @export_symbol(ptr_K_weight, "K_weight");

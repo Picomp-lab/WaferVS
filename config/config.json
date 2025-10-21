@@ -1,0 +1,37 @@
+{
+  "global_config": {
+    "description": "向量检索与模型推理联合配置文件",
+    "query_precision": 32,
+    "batch_size": 2,
+    "sequence_length": 64
+  },
+  "hardware_layout": {
+    "width": 16,
+    "height": 24,
+    "rows_embedding": 4,
+    "rows_selection": 2,
+    "rows_lut": 1,
+    "rows_retrieval": 1
+  },
+  "embedding_config": {
+    "embedding_dimension": 384,
+    "feature_dimension": 64
+  },
+  "faiss_retrieval": {
+    "nprobe": 5,
+    "topk": 5,
+    "pq_code_size": 8
+  },
+  "transformer_config": {
+    "num_heads": 1,
+    "num_kv_heads": 1,
+    "head_dimension": 64,
+    "ffn_dimension": 64
+  },
+  "group_config": {
+    "group_number": 2
+  },
+  "selection_config": {
+    "num_centroids": 100
+  }
+}

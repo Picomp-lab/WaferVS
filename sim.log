@@ -1,102 +1,115 @@
 @0 GITREV=9382352f0d2a12a202865fc1981160b16bd0666f, GITCLEAN=1
 @0 Create from elfs
-@0 dimX=23, dimY=18
+@0 dimX=23, dimY=26
 @0 Reading ELF file out/generated/default.elf
 @0 Reading ELF file out/generated/coord.elf
-@0 Reading ELF file out/bin/out_73_0.elf
-@0 Reading ELF file out/bin/out_66_0.elf
+@0 Reading ELF file out/bin/out_0_0.elf
+@0 Reading ELF file out/bin/out_10_0.elf
+@0 Reading ELF file out/bin/out_11_0.elf
+@0 Reading ELF file out/bin/out_12_0.elf
+@0 Reading ELF file out/bin/out_13_0.elf
+@0 Reading ELF file out/bin/out_14_0.elf
+@0 Reading ELF file out/bin/out_15_0.elf
+@0 Reading ELF file out/bin/out_16_0.elf
+@0 Reading ELF file out/bin/out_17_0.elf
+@0 Reading ELF file out/bin/out_18_0.elf
+@0 Reading ELF file out/bin/out_19_0.elf
+@0 Reading ELF file out/bin/out_1_0.elf
+@0 Reading ELF file out/bin/out_20_0.elf
+@0 Reading ELF file out/bin/out_21_0.elf
+@0 Reading ELF file out/bin/out_22_0.elf
+@0 Reading ELF file out/bin/out_23_0.elf
+@0 Reading ELF file out/bin/out_24_0.elf
+@0 Reading ELF file out/bin/out_25_0.elf
+@0 Reading ELF file out/bin/out_26_0.elf
+@0 Reading ELF file out/bin/out_27_0.elf
+@0 Reading ELF file out/bin/out_28_0.elf
+@0 Reading ELF file out/bin/out_29_0.elf
+@0 Reading ELF file out/bin/out_2_0.elf
+@0 Reading ELF file out/bin/out_30_0.elf
+@0 Reading ELF file out/bin/out_31_0.elf
+@0 Reading ELF file out/bin/out_32_0.elf
+@0 Reading ELF file out/bin/out_33_0.elf
+@0 Reading ELF file out/bin/out_34_0.elf
 @0 Reading ELF file out/bin/out_35_0.elf
-@0 Reading ELF file out/bin/out_61_0.elf
+@0 Reading ELF file out/bin/out_36_0.elf
 @0 Reading ELF file out/bin/out_37_0.elf
 @0 Reading ELF file out/bin/out_38_0.elf
-@0 Reading ELF file out/bin/out_54_0.elf
-@0 Reading ELF file out/bin/out_17_0.elf
-@0 Reading ELF file out/bin/out_11_0.elf
-@0 Reading ELF file out/bin/out_74_0.elf
-@0 Reading ELF file out/bin/out_24_0.elf
-@0 Reading ELF file out/bin/out_45_0.elf
-@0 Reading ELF file out/bin/out_13_0.elf
-@0 Reading ELF file out/bin/out_41_0.elf
-@0 Reading ELF file out/bin/out_43_0.elf
-@0 Reading ELF file out/bin/out_46_0.elf
-@0 Reading ELF file out/bin/out_9_0.elf
-@0 Reading ELF file out/bin/out_42_0.elf
-@0 Reading ELF file out/bin/out_67_0.elf
-@0 Reading ELF file out/bin/out_36_0.elf
-@0 Reading ELF file out/bin/out_1_0.elf
-@0 Reading ELF file out/bin/out_60_0.elf
-@0 Reading ELF file out/bin/out_59_0.elf
-@0 Reading ELF file out/bin/out_3_0.elf
-@0 Reading ELF file out/bin/out_19_0.elf
-@0 Reading ELF file out/bin/out_34_0.elf
-@0 Reading ELF file out/bin/out_31_0.elf
-@0 Reading ELF file out/bin/out_15_0.elf
-@0 Reading ELF file out/bin/out_47_0.elf
-@0 Reading ELF file out/bin/out_44_0.elf
-@0 Reading ELF file out/bin/out_28_0.elf
-@0 Reading ELF file out/bin/out_63_0.elf
-@0 Reading ELF file out/bin/out_7_0.elf
-@0 Reading ELF file out/bin/out_2_0.elf
-@0 Reading ELF file out/bin/out_5_0.elf
-@0 Reading ELF file out/bin/out_70_0.elf
-@0 Reading ELF file out/bin/out_48_0.elf
-@0 Reading ELF file out/bin/out_71_0.elf
-@0 Reading ELF file out/bin/out_51_0.elf
-@0 Reading ELF file out/bin/out_68_0.elf
-@0 Reading ELF file out/bin/out_8_0.elf
-@0 Reading ELF file out/bin/out_32_0.elf
-@0 Reading ELF file out/bin/out_21_0.elf
-@0 Reading ELF file out/bin/out_57_0.elf
-@0 Reading ELF file out/bin/out_6_0.elf
-@0 Reading ELF file out/bin/out_65_0.elf
-@0 Reading ELF file out/bin/out_29_0.elf
-@0 Reading ELF file out/bin/out_16_0.elf
-@0 Reading ELF file out/bin/out_75_0.elf
-@0 Reading ELF file out/bin/out_12_0.elf
-@0 Reading ELF file out/bin/out_4_0.elf
-@0 Reading ELF file out/bin/out_26_0.elf
-@0 Reading ELF file out/bin/out_23_0.elf
-@0 Reading ELF file out/bin/out_76_0.elf
-@0 Reading ELF file out/bin/out_50_0.elf
-@0 Reading ELF file out/bin/out_56_0.elf
-@0 Reading ELF file out/bin/out_53_0.elf
-@0 Reading ELF file out/bin/out_58_0.elf
-@0 Reading ELF file out/bin/out_10_0.elf
 @0 Reading ELF file out/bin/out_39_0.elf
-@0 Reading ELF file out/bin/out_62_0.elf
-@0 Reading ELF file out/bin/out_20_0.elf
-@0 Reading ELF file out/bin/out_52_0.elf
-@0 Reading ELF file out/bin/out_0_0.elf
-@0 Reading ELF file out/bin/out_33_0.elf
-@0 Reading ELF file out/bin/out_14_0.elf
-@0 Reading ELF file out/bin/out_69_0.elf
-@0 Reading ELF file out/bin/out_30_0.elf
-@0 Reading ELF file out/bin/out_22_0.elf
-@0 Reading ELF file out/bin/out_27_0.elf
-@0 Reading ELF file out/bin/out_55_0.elf
-@0 Reading ELF file out/bin/out_25_0.elf
-@0 Reading ELF file out/bin/out_49_0.elf
+@0 Reading ELF file out/bin/out_3_0.elf
 @0 Reading ELF file out/bin/out_40_0.elf
-@0 Reading ELF file out/bin/out_18_0.elf
+@0 Reading ELF file out/bin/out_41_0.elf
+@0 Reading ELF file out/bin/out_42_0.elf
+@0 Reading ELF file out/bin/out_43_0.elf
+@0 Reading ELF file out/bin/out_44_0.elf
+@0 Reading ELF file out/bin/out_45_0.elf
+@0 Reading ELF file out/bin/out_46_0.elf
+@0 Reading ELF file out/bin/out_47_0.elf
+@0 Reading ELF file out/bin/out_48_0.elf
+@0 Reading ELF file out/bin/out_49_0.elf
+@0 Reading ELF file out/bin/out_4_0.elf
+@0 Reading ELF file out/bin/out_50_0.elf
+@0 Reading ELF file out/bin/out_51_0.elf
+@0 Reading ELF file out/bin/out_52_0.elf
+@0 Reading ELF file out/bin/out_53_0.elf
+@0 Reading ELF file out/bin/out_54_0.elf
+@0 Reading ELF file out/bin/out_55_0.elf
+@0 Reading ELF file out/bin/out_56_0.elf
+@0 Reading ELF file out/bin/out_57_0.elf
+@0 Reading ELF file out/bin/out_58_0.elf
+@0 Reading ELF file out/bin/out_59_0.elf
+@0 Reading ELF file out/bin/out_5_0.elf
+@0 Reading ELF file out/bin/out_60_0.elf
+@0 Reading ELF file out/bin/out_61_0.elf
+@0 Reading ELF file out/bin/out_62_0.elf
+@0 Reading ELF file out/bin/out_63_0.elf
 @0 Reading ELF file out/bin/out_64_0.elf
+@0 Reading ELF file out/bin/out_65_0.elf
+@0 Reading ELF file out/bin/out_66_0.elf
+@0 Reading ELF file out/bin/out_67_0.elf
+@0 Reading ELF file out/bin/out_68_0.elf
+@0 Reading ELF file out/bin/out_69_0.elf
+@0 Reading ELF file out/bin/out_6_0.elf
+@0 Reading ELF file out/bin/out_70_0.elf
+@0 Reading ELF file out/bin/out_71_0.elf
 @0 Reading ELF file out/bin/out_72_0.elf
-@0 Reading ELF file out/east/bin/out_5_0.elf
+@0 Reading ELF file out/bin/out_73_0.elf
+@0 Reading ELF file out/bin/out_74_0.elf
+@0 Reading ELF file out/bin/out_75_0.elf
+@0 Reading ELF file out/bin/out_76_0.elf
+@0 Reading ELF file out/bin/out_77_0.elf
+@0 Reading ELF file out/bin/out_78_0.elf
+@0 Reading ELF file out/bin/out_79_0.elf
+@0 Reading ELF file out/bin/out_7_0.elf
+@0 Reading ELF file out/bin/out_80_0.elf
+@0 Reading ELF file out/bin/out_81_0.elf
+@0 Reading ELF file out/bin/out_82_0.elf
+@0 Reading ELF file out/bin/out_83_0.elf
+@0 Reading ELF file out/bin/out_84_0.elf
+@0 Reading ELF file out/bin/out_85_0.elf
+@0 Reading ELF file out/bin/out_86_0.elf
+@0 Reading ELF file out/bin/out_87_0.elf
+@0 Reading ELF file out/bin/out_88_0.elf
+@0 Reading ELF file out/bin/out_89_0.elf
+@0 Reading ELF file out/bin/out_8_0.elf
+@0 Reading ELF file out/bin/out_9_0.elf
 @0 Reading ELF file out/east/bin/out_0_0.elf
-@0 Reading ELF file out/east/bin/out_2_0.elf
-@0 Reading ELF file out/east/bin/out_4_0.elf
 @0 Reading ELF file out/east/bin/out_1_0.elf
+@0 Reading ELF file out/east/bin/out_2_0.elf
 @0 Reading ELF file out/east/bin/out_3_0.elf
+@0 Reading ELF file out/east/bin/out_4_0.elf
+@0 Reading ELF file out/east/bin/out_5_0.elf
+@0 Reading ELF file out/west/bin/out_0_0.elf
+@0 Reading ELF file out/west/bin/out_1_0.elf
+@0 Reading ELF file out/west/bin/out_2_0.elf
+@0 Reading ELF file out/west/bin/out_3_0.elf
+@0 Reading ELF file out/west/bin/out_4_0.elf
 @0 Reading ELF file out/west/bin/out_5_0.elf
 @0 Reading ELF file out/west/bin/out_6_0.elf
 @0 Reading ELF file out/west/bin/out_7_0.elf
-@0 Reading ELF file out/west/bin/out_0_0.elf
-@0 Reading ELF file out/west/bin/out_2_0.elf
-@0 Reading ELF file out/west/bin/out_4_0.elf
-@0 Reading ELF file out/west/bin/out_1_0.elf
-@0 Reading ELF file out/west/bin/out_3_0.elf
 @0 Reading ELF file out/generated/MEMCPY_XY_ROUTES.elf
-@0 Invocation key is: sim2EB0F6188858659BBB13DED5C7C81BA2
-@0 Plan key is: plan3063613D6B3FA8E7DB0DDCDA394225B3
+@0 Invocation key is: sim04E4384BF5DE45EC86227D4D29A87062
+@0 Plan key is: plan48AF438E83E68F53CE87E3C198BF3CA3
 @0 SimTraceCtf, flags:  wavelets=0 landing=1 inst=1 switch_positions=0 stalls=1
 @0 P0.0 (nul) tile trace flag: inst_trace,landing,stalls
 @0 P1.0 (nul) tile trace flag: inst_trace,landing,stalls
@@ -465,8 +478,8 @@
 @0 P19.15 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P20.15 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P21.15 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P22.15 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P0.16 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P22.15 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.16 (nul) tile trace flag: inst_trace,landing,stalls
 @0 P1.16 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P2.16 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P3.16 (hwtile) tile trace flag: inst_trace,landing,stalls
@@ -488,30 +501,214 @@
 @0 P19.16 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P20.16 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P21.16 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P22.16 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P22.16 (nul) tile trace flag: inst_trace,landing,stalls
 @0 P0.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P2.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P3.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P4.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P5.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P6.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P7.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P8.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P9.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P10.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P11.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P12.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P13.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P14.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P15.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P16.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P17.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P18.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P19.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P20.17 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P21.17 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P2.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P3.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P4.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P5.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P6.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P7.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P8.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P9.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P10.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P11.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P12.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P13.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P14.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P15.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P16.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P17.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P18.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P19.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P20.17 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P21.17 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P22.17 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.18 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P2.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P3.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P4.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P5.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P6.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P7.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P8.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P9.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P10.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P11.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P12.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P13.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P14.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P15.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P16.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P17.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P18.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P19.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P20.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P21.18 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P22.18 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.19 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P2.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P3.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P4.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P5.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P6.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P7.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P8.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P9.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P10.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P11.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P12.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P13.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P14.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P15.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P16.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P17.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P18.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P19.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P20.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P21.19 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P22.19 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.20 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P2.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P3.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P4.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P5.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P6.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P7.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P8.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P9.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P10.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P11.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P12.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P13.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P14.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P15.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P16.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P17.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P18.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P19.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P20.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P21.20 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P22.20 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.21 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P2.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P3.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P4.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P5.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P6.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P7.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P8.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P9.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P10.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P11.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P12.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P13.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P14.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P15.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P16.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P17.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P18.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P19.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P20.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P21.21 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P22.21 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.22 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P2.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P3.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P4.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P5.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P6.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P7.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P8.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P9.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P10.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P11.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P12.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P13.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P14.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P15.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P16.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P17.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P18.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P19.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P20.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P21.22 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P22.22 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.23 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P2.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P3.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P4.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P5.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P6.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P7.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P8.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P9.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P10.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P11.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P12.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P13.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P14.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P15.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P16.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P17.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P18.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P19.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P20.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P21.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P22.23 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P0.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P1.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P2.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P3.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P4.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P5.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P6.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P7.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P8.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P9.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P10.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P11.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P12.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P13.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P14.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P15.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P16.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P17.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P18.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P19.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P20.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P21.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P22.24 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P0.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P2.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P3.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P4.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P5.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P6.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P7.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P8.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P9.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P10.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P11.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P12.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P13.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P15.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P16.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P17.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P18.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P19.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P20.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P21.25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P22.25 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW0 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW1 (iotile) tile trace flag: inst_trace,landing,stalls
 @0 LW2 (nul) tile trace flag: inst_trace,landing,stalls
@@ -528,8 +725,16 @@
 @0 LW13 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW14 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW15 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW16 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LW16 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW17 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW18 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW19 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW20 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW21 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW22 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW23 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW24 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LW25 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE0 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE1 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE2 (nul) tile trace flag: inst_trace,landing,stalls
@@ -545,9 +750,17 @@
 @0 LE12 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE13 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE14 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE15 (iotile) tile trace flag: inst_trace,landing,stalls
-@0 LE16 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LE15 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE16 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE17 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE18 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE19 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE20 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE21 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE22 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE23 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LE24 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LE25 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LN0 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LN1 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LN2 (nul) tile trace flag: inst_trace,landing,stalls
@@ -596,14 +809,16 @@
 @0 LS22 (nul) tile trace flag: inst_trace,landing,stalls
 @0 Architecture is: SDR
 @0 Simtile is: hwtile
-@0 Sim stats: config-time=0.28, nodes=1, threads=64
-@0 Sim stats: tiles=496, simulated_tiles=344, hwtile=340, iotile=4, nultile=152
-@2097 Request to asynchronously stop simulation
-@2099 Stopping due to user request
-@2099 1950 cycles since an instruction was executed, 1970 cycles since a wavelet landed
-@2099 Simulation used 1.16 seconds, init-time=0.30, total-time=1.47, cycles=2099, cyc/sec=1802.74, tile-cyc/sec=620143.52, tile-cyc/sec-thread=9689.74
-@2099 CTF Stats: num_stalls_       =            0
-@2099 CTF Stats: num_wavelets      =         1632
-@2099 CTF Stats: num_inst_dispatch =         5084
-@2099 CTF Stats: num_inst_pipe     =        15398
-@2099 CTF Stats: num_switch_pos    =            0
+@0 Sim stats: config-time=0.35, nodes=1, threads=64
+@0 Sim stats: tiles=696, simulated_tiles=512, hwtile=508, iotile=4, nultile=184
+@54672 num_centroids:4
+@54675 num_centroids:3
+@90398 Request to asynchronously stop simulation
+@90400 Stopping due to user request
+@90400 2308 cycles since an instruction was executed, 2331 cycles since a wavelet landed
+@90400 Simulation used 46.95 seconds, init-time=0.41, total-time=47.36, cycles=90400, cyc/sec=1925.34, tile-cyc/sec=985774.52, tile-cyc/sec-thread=15402.73
+@90400 CTF Stats: num_stalls_       =            0
+@90400 CTF Stats: num_wavelets      =      2351765
+@90400 CTF Stats: num_inst_dispatch =      1303024
+@90400 CTF Stats: num_inst_pipe     =      4396731
+@90400 CTF Stats: num_switch_pos    =            0

@@ -14,6 +14,18 @@
 // - "Head" denotes the PE with the smaller coordinate value (x,y) then the center PE.
 // - "Tail" denotes the PE with the larger coordinate value (x,y) then the center PE.
 
+// Color/ task ID map
+//
+//  ID var  ID var         ID var                ID var
+//   0       9             18                    27 reserved (memcpy)
+//   1      10             19                    28 reserved (memcpy)
+//   2      11             20                    29 reserved
+//   3      12             21 reserved (memcpy)  30 reserved (memcpy)
+//   4      13             22 reserved (memcpy)  31 reserved
+//   5      14             23 reserved (memcpy)  32
+//   6      15             24                    33
+//   7      16             25                    34
+//   8      17             26                    35
 // Parameters for inference
 param WIDTH: i16;
 param HEIGHT: i16;
@@ -39,7 +51,7 @@ param rows_embed: i16; //rows for embed
 // Parameters for selector
 param nprobe: i16;
 param rows_selector: i16; //row for selector
-
+param num_centroids_per_pe: i16; //number of centroids per pe
 
 // Parameters for LUT
 param rows_lut: i16; //rows for lut
@@ -58,17 +70,25 @@ const C_BD: color = @get_color(9);
 
 
 // color for retrieval
-const C_query_from_host_to_embed: color = @get_color(10);
-const C_query_from_embed_to_selector: color = @get_color(11);
-const C_query_from_embed_to_lut: color = @get_color(12);
+// const C_query_from_host_to_embed: color = @get_color(10);
+// const C_query_from_embed_to_selector: color = @get_color(11);
+// const C_query_from_embed_to_lut: color = @get_color(12);
 
-const C_list_from_selector_to_lut: color = @get_color(13);
-const C_list_from_selector_to_host: color = @get_color(14);
-const C_table_from_Lut_to_retrieval: color = @get_color(15);
+// const C_list_from_selector_to_lut: color = @get_color(13);
+// const C_list_from_selector_to_host: color = @get_color(14);
+// const C_table_from_Lut_to_retrieval: color = @get_color(15);
 
-const C_pqcode_from_host_retrieval: color = @get_color(16);
-const C_vectorid_from_retrieval_core: color = @get_color(17);
+// const C_pqcode_from_host_retrieval: color = @get_color(16);
+// const C_vectorid_from_retrieval_core: color = @get_color(17);
 
+//color for selector
+
+const C_ramp_to_east: color = @get_color(18);
+const C_east_to_west: color = @get_color(19);
+const C_west_to_east: color = @get_color(20);
+const C_ramp_to_west: color = @get_color(10);
+const C_south_to_north: color = @get_color(11);
+const C_ramp_to_north: color = @get_color(12);
 
 const memcpy = @import_module( "<memcpy/get_params>", .{
     .width = WIDTH,
@@ -91,7 +111,15 @@ layout {
     @set_rectangle(WIDTH, HEIGHT);
     var px: i16 = 0;
     var py: i16 = 0;
+     // Create route values
 
+
+    const RX_R_TX_E = .{.rx = .{RAMP}, .tx=.{EAST}};
+    const RX_W_TX_E = .{.rx = .{WEST}, .tx=.{EAST}};
+    const RX_E_TX_W = .{.rx = .{EAST}, .tx=.{WEST}};
+    const RX_R_TX_W = .{.rx = .{RAMP}, .tx=.{WEST}};
+    const RX_R_TX_N = .{.rx = .{RAMP}, .tx=.{NORTH}};
+    const RX_S_TX_N = .{.rx = .{SOUTH}, .tx=.{NORTH}};
 
     //initialze communication for retrieval
     while (px < WIDTH): (px+=1){
@@ -110,9 +138,29 @@ layout {
 
             }else if (py < rows_embed + rows_selector){
                 @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
+                    .px= px,
+                    .C_ramp_to_east = C_ramp_to_east,
+                    .C_west_to_east = C_west_to_east,
+                    .C_east_to_west = C_east_to_west,
+                    .C_ramp_to_west = C_ramp_to_west,
+                    .C_ramp_to_north = C_ramp_to_north,
+                    .C_south_to_north=C_south_to_north ,
+                    .pe_width= WIDTH,
+                    .pe_height = HEIGHT,
+                    .dim = embedding_dims,
+                    .batch_size = bsz,
+                    .num_centroids_per_pe = num_centroids_per_pe,
                     .nprobe=nprobe,
                     .memcpy_params = memcpy_params,
                 });
+                @set_color_config(px, py, C_ramp_to_east, .{.routes=RX_R_TX_E});
+                @set_color_config(px, py, C_ramp_to_west, .{.routes=RX_R_TX_W});
+                @set_color_config(px, py, C_east_to_west, .{.routes=RX_E_TX_W});
+                @set_color_config(px, py, C_west_to_east, .{.routes=RX_W_TX_E});
+                @set_color_config(px, py, C_ramp_to_north, .{.routes=RX_R_TX_N});
+                @set_color_config(px, py, C_south_to_north, .{.routes=RX_S_TX_N});
+
+
             }else if(py < rows_embed + rows_selector + rows_lut){
                 @set_tile_code(px,py,"retrieval/lut_build.csl", .{
                     .memcpy_params = memcpy_params,
@@ -153,6 +201,7 @@ layout {
     }
 
     @export_name("X", [*]f16, true);
+    @export_name("m",[*]f16,true);
     @export_name("W", [*]f16, true);
     @export_name("Q_weight", [*]f16, true);
     @export_name("K_weight", [*]f16, true);
@@ -177,12 +226,30 @@ layout {
     // @export_name("global_retrieval_results",[*]f32,true);
     // @export_name("embedding_time",[*]f32,true);
     // @export_name("retrieval_time",[*]f32,true);
-    @export_name("sym_query",[*]f32,true);
-    @export_name("query_vector",[*]f32, true);
+
+
+    //  IVF selectot parameters
+    @export_name("num_centroids",[*]u32,true);
+    @export_name("queries",[*]f32,true);
+    @export_name("centroids",[*]f32, true);
+    // @export_name("local_topk_ids",[*]i16,true);
+    // @export_name("local_topk_dists",[*]f32,true);
+    @export_name("local_topk_pairs",[*]f32,true);
+    @export_name("global_topk_ids",[*]i16,true);
+    @export_name("global_topk_dists",[*]f32,true);
+
+    @export_name("pe_centroid_start",*i16,true);
+    @export_name("pe_centroid_count",*i16,true);
+
+    @export_name("ivf_select",fn()void);
+    
+    @export_name("sym_query",[*]f16,true);
+    @export_name("query_vector",[*]f16, true);
+
 
     // export functions
     @export_name("embedding_query",fn()void);
-    @export_name("ivf_select",fn()void);
+
     @export_name("build_lut",fn()void);
     @export_name("scan_pq",fn()void);
 
