@@ -21,42 +21,42 @@ providing deeper integration with **Cerebras System** and PE-level control.
 
 
 ## Repository Structure
-
+```
 MAESTRO-CS/
-│
-├── examples/ # Example configurations and mapping results(TODO)
-├── scripts/ # Utility scripts for evaluation and plotting(TODO)
-├── src/ # Main simulation source code
-│ ├── retrieval/ # Core retrieval logic
-│ ├── waferllm/ # Neural network from WaferLLM
-│ ├── faiss_build.py #Build the dataset from Wikipie corpus
-│ ├── run_sim.sh # Main entry script to run the simulator
-│ └── ...
-├── benchmarks/ # Predefined benchmark networks
-├── out/ # Default output directory for simulation results
-├── requirement.txt # Environment setup and dependency scripts
-├── clean.sh # Clean the intermediate documents
-└── README.md
+- examples/                     # Example configurations and mapping results (TODO)
+- scripts/                      # Utility scripts for evaluation and plotting (TODO)
+- src/                          # Main simulation source code
+    - retrieval/                # Core retrieval logic
+    - waferllm/                 # Neural network from WaferLLM
+    - faiss_build.py            # Build the dataset from Wikipie corpus
+    - run_sim.sh                # Main entry script to run the simulator
+    - ...                       # Other core source files
+- benchmarks/                   # Predefined benchmark networks
+- out/                          # Default output directory for simulation results
+- requirement.txt               # Environment setup and dependency list
+- clean.sh                      # Script to clean intermediate documents
+- README.md                     # Repository documentation and usage guide
+```
 
-## Install Dependencies
-- Install the Cerebras SDK following [text](https://sdk.cerebras.net0/installation-guide)
+## Environment Setup
+- Install the Cerebras SDK following [link](https://sdk.cerebras.net/installation-guide)
 
 - pip install -r requirements.txt
 
 
 
 ## Quick Start
-- git clone 
-- cd MAESTRO-CS
-- bash src/run_sim.sh
+```
+git clone 
+cd MAESTRO-CS
+bash src/run_sim.sh
+```
 
 
-The default script runs the baseline configuration using:
+# Configuration
+The default configuration :
 
-
-16*24 PE mesh
-
-
-You can change parameters in:
-
-configs/config.json
+```
+PE mesh: 16 × 24 
+```
+You can change parameters in: configs/config.json
