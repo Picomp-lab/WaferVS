@@ -320,8 +320,8 @@ def main():
     print(f" Every PE hosts {base_count} base centroids")
 
     centroids_per_pe_u32 = input_array_to_u32(centroids_per_pe,1,1)
-    for i in range(num_selector_pe):
-        print(f"PE {i} hosts {centroids_per_pe[i]} centroids")
+    # for i in range(num_selector_pe):
+    #     print(f"PE {i} hosts {centroids_per_pe[i]} centroids")
     runner.memcpy_h2d(
         symbol_num_centroids, centroids_per_pe_u32, 0, selector_start_y, WIDTH, rows_selector, 1,
         streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
@@ -389,19 +389,18 @@ def main():
         
 
     # Fetch the selected centroids
-    symbol_centroids_id = runner.get_id("local_topk_ids")
-    debug_1d_u32 = np.zeros(nprobe * bsz, dtype=np.uint32)
-    runner.memcpy_d2h(
-        debug_1d_u32, symbol_centroids_id, 0, selector_start_y, 1, 1, nprobe,
-        streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
-    )
-    print("fetch centroids id successfully")
-    for i in range(bsz):
-        print(f"Query {i+1} top {nprobe} centroids:", debug_1d_u32[i*nprobe:(i+1)*nprobe])
-        debug_1d_u32 = np.zeros(1, dtype=np.uint32)
-    
-    
 
+    # symbol_centroids_id = runner.get_id("local_topk_ids")
+    # debug_1d_u32 = np.zeros(nprobe * bsz, dtype=np.uint32)
+    # runner.memcpy_d2h(
+    #     debug_1d_u32, symbol_centroids_id, 0, selector_start_y, 1, 1, nprobe,
+    #     streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
+    # )
+    # print("fetch centroids id successfully")
+    # for i in range(bsz):
+    #     print(f"Query {i+1} top {nprobe} centroids:", debug_1d_u32[i*nprobe:(i+1)*nprobe])
+    #     debug_1d_u32 = np.zeros(1, dtype=np.uint32)
+    
     
     # debug_1d_u32 = np.zeros(1, dtype=np.uint32)
     # runner.memcpy_d2h(

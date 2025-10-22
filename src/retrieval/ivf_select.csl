@@ -7,33 +7,29 @@ param pe_width: i16;               // e.g., 128
 param pe_height: i16;              // e.g., 4
 param batch_size: i16;
 // param C_ramp_to_west: color;
-param C_west_to_east: color;
-param C_east_to_west: color;
-param C_ramp_to_east: color;
-param C_ramp_to_west: color;
-param C_ramp_to_south: color;
-param C_north_to_south: color;
+param C_recv : color;
+param C_send : color;
+param C_transmit: color;
 param px: i16;
 param num_centroids_per_pe: i16; // e.g., 10
 
 param dim: i16;                    // embedding dimension (e.g., 384)
 param nprobe: i16;                 // requested top-n lists per query
 
-const send_east_oq: output_queue = @get_output_queue(2);
-// const recv_east: input_queue  = @get_input_queue(2);
-const recv_west_iq: input_queue  = @get_input_queue(3);
-// const send_west_oq: output_queue = @get_output_queue(3);
-const transfer_iq: input_queue  = @get_input_queue(4);
-const transfer_oq: output_queue = @get_output_queue(5);
+const send_oq: output_queue = @get_output_queue(2);
+const recv_iq: input_queue = @get_input_queue(3);
+// const send_west_oq: output_queue = @get_output_queue(4);
 
 const exit_task_id:   local_task_id = @get_local_task_id(9);
-const reduce_task_id: data_task_id =
-    if      (@is_arch("wse2")) @get_data_task_id(C_west_to_east)
-    else if (@is_arch("wse3")) @get_data_task_id(recv_west_iq);
 
-const transfer_task_id: data_task_id = 
-    if      (@is_arch("wse2")) @get_data_task_id(C_east_to_west)
-    else if (@is_arch("wse3")) @get_data_task_id(transfer_iq);
+const recv_task_id: local_task_id = @get_local_task_id(10);
+// const recv_task_id: data_task_id =
+//   if      (@is_arch("wse2")) @get_data_task_id(C_recv)
+//   else if (@is_arch("wse3")) @get_data_task_id(recv_iq);
+
+// const send_task_id: data_task_id =
+//   if      (@is_arch("wse2")) @get_data_task_id(C_send)
+//   else if (@is_arch("wse3")) @get_data_task_id(send_oq);
 
 // const recv_east_task_id: data_task_id =
 //   if      (@is_arch("wse2")) @get_data_task_id(C_east_to_west)
@@ -86,6 +82,7 @@ var global_topk_dists: [cluster_size]f32 = @zeros([  cluster_size]f32);
 var ptr_global_topk_dists: [*]f32 = &global_topk_dists;
 
 var recv_buf: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
+var merged: [cluster_size * 2]f32 = @zeros([cluster_size * 2]f32);
 
 fn get_id_index(idx: i16) i16 {
     return idx * 2;
@@ -103,7 +100,7 @@ fn topk_init(q_idx: i16) void {
         const id_idx = offset + get_id_index(i);
         const dist_idx = offset + get_dist_index(i);
 
-        local_topk_pairs[id_idx] = -1;        // id
+        local_topk_pairs[id_idx] = @as(f32,-1);        // id
         local_topk_pairs[dist_idx] = INF_F32; // dist
     }
 
@@ -111,7 +108,7 @@ fn topk_init(q_idx: i16) void {
 
 fn topk_try_insert(q_idx: i16, c_idx: i16, candidate_dist: f32) void {
     const base = q_idx * nprobe * 2;
-    const candidate_id: f32 = @floatFromInt(ptr_centroids[c_idx * (dim + 1)]);
+    const candidate_id: f32 = @as(f32,(ptr_centroids[c_idx * (dim + 1)]));
 
     const worst = local_topk_pairs[base + get_dist_index(nprobe - 1)];
     if (candidate_dist >= worst) return;
@@ -213,58 +210,58 @@ fn merge_topk_inplace_packed(
 }
 
 ///////      ring reduce task      ///////
-var step: i16 = 0;
-task reduce() void {
-    const in_dsd  = @get_dsd(fabin_dsd, .{
-                .fabric_color = C_west_to_east, .extent = nprobe * 2,
-                .input_queue = recv_west_iq
-            });
-    step +=1;
-    symprint.fmt("PE {} reduce step {}\n", .{px, step});
-    // 每 batch_size 个 PE 一组
-    const group_id = px / batch_size;
-    const group_start = group_id * batch_size;
-    const group_end = group_start + batch_size - 1;
-    const in_group_idx = px % batch_size;
-    const query_to_send = (2 * batch_size - step - in_group_idx) % batch_size;
-    const query_to_process = ( 2 * batch_size - step - in_group_idx - 1) % batch_size;
-    if(step < batch_size){
-        // ===== 1️⃣ 组内 ring 归并 =====
-        // 先处理后发送，处理batch_size -1 次，发送 batch_size - 2  次
-        // send the data of reduce_num - (step+in_group_idx)
+// var step: i16 = 0;
+// task reduce() void {
+//     const in_dsd  = @get_dsd(fabin_dsd, .{
+//                 .fabric_color = C_west_to_east, .extent = nprobe * 2,
+//                 .input_queue = recv_west_iq
+//             });
+//     step +=1;
+//     symprint.fmt("PE {} reduce step {}\n", .{px, step});
+//     // 每 batch_size 个 PE 一组
+//     const group_id = px / batch_size;
+//     const group_start = group_id * batch_size;
+//     const group_end = group_start + batch_size - 1;
+//     const in_group_idx = px % batch_size;
+//     const query_to_send = (2 * batch_size - step - in_group_idx) % batch_size;
+//     const query_to_process = ( 2 * batch_size - step - in_group_idx - 1) % batch_size;
+//     if(step < batch_size){
+//         // ===== 1️⃣ 组内 ring 归并 =====
+//         // 先处理后发送，处理batch_size -1 次，发送 batch_size - 2  次
+//         // send the data of reduce_num - (step+in_group_idx)
 
-        @fmovs(&recv_buf, in_dsd,  nprobe * 2);
-        // TODO: 单个query 的结果归并
-        merge_topk_inplace_packed(&ptr_local_topk_pairs[query_to_process * nprobe * 2],
-                                  &recv_buf,
-                                  query_to_process * nprobe);
-        // TODO: 环形左发右收
-        if (in_group_idx < batch_size -1) {
-            const out_dsd = @get_dsd(fabout_dsd, .{
-                            .fabric_color = C_east_to_west, .extent = nprobe * 2,
-                            .output_queue = send_east_oq
-                        });
+//         @fmovs(&recv_buf, in_dsd,  nprobe * 2);
+//         // TODO: 单个query 的结果归并
+//         merge_topk_inplace_packed(&ptr_local_topk_pairs[query_to_process * nprobe * 2],
+//                                   &recv_buf,
+//                                   query_to_process * nprobe);
+//         // TODO: 环形左发右收
+//         if (in_group_idx < batch_size -1) {
+//             const out_dsd = @get_dsd(fabout_dsd, .{
+//                             .fabric_color = C_east_to_west, .extent = nprobe * 2,
+//                             .output_queue = send_east_oq
+//                         });
             
-            @fmovs(out_dsd, &recv_buf, nprobe * 2, 
-            .{
-                .async = true,
-                .activate = reduce_task_id
-            });
-        }else{//最后一个PE向左发送数据
-            const out_dsd = @get_dsd(fabout_dsd, .{
-                            .fabric_color = C_east_to_west, .extent = nprobe * 2,
-                            .output_queue = transfer_oq
-                        });
-            @fmovs(out_dsd, ptr_local_topk_dists,
-            .{
-                .async = true,
-                .activate = reduce_task_id
-            });
-        }
-    }else{
-        symprint.fmt("PE {} reduce done\n", .{px});
-    }
-}
+//             @fmovs(out_dsd, &recv_buf, nprobe * 2, 
+//             .{
+//                 .async = true,
+//                 .activate = reduce_task_id
+//             });
+//         }else{//最后一个PE向左发送数据
+//             const out_dsd = @get_dsd(fabout_dsd, .{
+//                             .fabric_color = C_east_to_west, .extent = nprobe * 2,
+//                             .output_queue = transfer_oq
+//                         });
+//             @fmovs(out_dsd, ptr_local_topk_dists,
+//             .{
+//                 .async = true,
+//                 .activate = reduce_task_id
+//             });
+//         }
+//     }else{
+//         symprint.fmt("PE {} reduce done\n", .{px});
+//     }
+// }
 
 // Merge multiple sorted lists of ids/dists from PEs in a row into one sorted list
 fn row_merge_skeleton(row_leader_base_local_results: [*]i16,   // pointer to ids from PEs in row
@@ -341,16 +338,17 @@ fn compute_local_topk_for_all_queries() void {
 fn ivf_select() void {
     // compute per-PE local topk for the whole batch
     compute_local_topk_for_all_queries();
-    const ramp_to_east_dsd = @get_dsd(fabout_dsd, .{
-                    .fabric_color = C_ramp_to_east, .extent = nprobe * 2,
-                    .output_queue = send_east_oq
+    const send_dsd = @get_dsd(fabout_dsd, .{
+                    .fabric_color = C_send, .extent = nprobe * 2,
+                    .output_queue = send_oq
                   });
+    const query_to_send = (batch_size + px%batch_size - 1) % batch_size;
+    const bias = query_to_send * nprobe * 2;
     var out_dsd = @get_dsd(mem1d_dsd, .{
-        .tensor_access = |i| {nprobe * 2} -> local_topk_pairs[i]
+        .tensor_access = |i| {nprobe * 2} -> local_topk_pairs[bias+i]
     });
-    if (px% 2 == 0){
-        @fmovs(west_to_east_dsd, out_dsd, .{ .async = true, .activate = reduce_task_id });
-    }
+    
+    @fmovs(send_dsd, out_dsd, .{ .async = true, .activate = recv_task_id });
     
 
     // TODO: replace with actual fabric calls:
@@ -379,6 +377,82 @@ fn transfer() void {
     });
 }
 
+var query_step: i16 = 0;
+task recv() void {
+    const in_dsd  = @get_dsd(fabin_dsd, .{
+                    .fabric_color = C_recv, .extent = nprobe * 2,
+                    .input_queue = recv_iq
+                  });
+    const out_dsd = @get_dsd(fabout_dsd, .{
+                    .fabric_color = C_send, .extent = nprobe * 2,
+                    .output_queue = send_oq
+                  });
+    // symprint.fmt(
+    //     "PE {d} recv step {d}", 
+    //     .{px, query_step});
+    @fmovs(&recv_buf[0], in_dsd);
+    // --- 合并到 local_topk_pairs ---
+    // 根据 step 计算对应 query 的编号
+    const in_group_idx = px % batch_size;
+    const query_to_process = (2 * batch_size - query_step - in_group_idx - 1) % batch_size;
+
+    // 找到 local_topk_pairs 中该 query 的起始位置
+    const base = query_to_process * cluster_size * 2;
+
+    // 当前 query 对应的本地 topk 段
+    
+
+    // 执行归并 (距离升序)
+    var i: i16 = 0; // local index
+    var j: i16 = 0; // recv index
+    var k: i16 = 0; // merged index
+
+    while (k < cluster_size * 2) : (k += 2) {
+        if (i >= cluster_size * 2) {
+            // local 已用完
+            merged[k]   = recv_buf[j];
+            merged[k+1] = recv_buf[j+1];
+            j += 2;
+        } else if (j >= nprobe * 2) {
+            // recv 已用完
+            merged[k]   = local_topk_pairs[base + i];
+            merged[k+1] = local_topk_pairs[base + i + 1];
+            i += 2;
+        } else {
+            const da = local_topk_pairs[base + i + 1];
+            const db = recv_buf[j+1];
+            const da_nan = da != da;
+            const db_nan = db != db;
+
+            if (da_nan or (!db_nan and da <= db)) {
+                merged[k]   = local_topk_pairs[base + i];
+                merged[k+1] = da;
+                i += 2;
+            } else {
+                merged[k]   = recv_buf[j];
+                merged[k+1] = db;
+                j += 2;
+            }
+        }
+    }
+
+    // 更新对应 query 的 topk
+    var t: i16 = 0;
+    while (t < cluster_size * 2) : (t += 1) {
+        local_topk_pairs[base + t] = merged[t];
+    }
+
+    // 发送更新后的结果
+    query_step += 1;
+    if(query_step < batch_size-1){
+        var merged_nprobe_dsd = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{ nprobe*2 } -> merged[i] });
+
+        @fmovs(out_dsd, merged_nprobe_dsd);
+        @activate(recv_task_id);
+
+    }    
+}
+
 comptime {
     @export_symbol(ptr_num_centroids,"num_centroids");
     @export_symbol(ptr_centroids, "centroids");
@@ -396,7 +470,8 @@ comptime {
 
     @bind_local_task(exit_task, exit_task_id);
     
-    @bind_data_task(reduce, reduce_task_id);
+    @bind_local_task(recv, recv_task_id);
+    // @bind_data_task(send, send_task_id);
     // only bind transfer task for non-edge PEs
     // if (px%batch_size != 0 and px%batch_size != batch_size -1){
     //     @bind_data_task(transfer, transfer_task_id);
@@ -404,11 +479,9 @@ comptime {
     
 
     if (@is_arch("wse3")) {
-        // @initialize_queue(recv_east, .{ .color = C_west_to_east });
-        // @initialize_queue(recv_west_iq, .{ .color = C_east_to_west });
-        @initialize_queue(transfer_oq, .{ .color = C_west_to_east });
-        @initialize_queue(transfer_iq, .{ .color = C_east_to_west });
-  }
+        @initialize_queue(recv_iq, .{ .color = C_recv });
+        @initialize_queue(send_oq, .{ .color = C_send });
+    }
 }
 
 // export symbol for host to call
