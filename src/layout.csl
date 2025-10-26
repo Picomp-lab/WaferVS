@@ -52,6 +52,7 @@ param rows_embed: i16; //rows for embed
 param nprobe: i16;
 param rows_selector: i16; //row for selector
 param num_centroids_per_pe: i16; //number of centroids per pe
+param column_reduce: i16; //column for reduce in selector
 
 // Parameters for LUT
 param rows_lut: i16; //rows for lut
@@ -83,9 +84,9 @@ const C_BD: color = @get_color(9);
 
 //color for selector
 
-const C_1st: color = @get_color(10);
-const C_2nd: color = @get_color(11);
-const C_3rd: color = @get_color(12);
+const C_selector_row: color = @get_color(10); //color for selector row
+const C_selector_column_send: color = @get_color(11); //color for selector last column
+const C_selector_column_recv: color = @get_color(12); //color for selector last column recv
 
 const memcpy = @import_module( "<memcpy/get_params>", .{
     .width = WIDTH,
@@ -102,6 +103,7 @@ const comm = @import_module("waferllm/comm_lib/comm_layout.csl", .{
     .reduce_1st_color = [2]color{C_1st_RD_0, C_1st_RD_1},
     .reduce_2nd_color = [2]color{C_2nd_RD_0, C_2nd_RD_1},
 });
+const simprint = @import_module("<simprint>", .{ .enable = true });
 
 
 layout {
@@ -111,13 +113,19 @@ layout {
      // Create route values
 
     const RX_R_TX_E = .{.rx = .{RAMP}, .tx=.{EAST}};
+    const RX_RW_TX_E = .{.rx = .{RAMP,WEST}, .tx=.{EAST}};
     const RX_W_TX_E = .{.rx = .{WEST}, .tx=.{EAST}};
+    const RX_W_TX_RE = .{.rx = .{WEST}, .tx=.{RAMP,EAST}};
     const RX_W_TX_R = .{.rx = .{WEST}, .tx=.{RAMP}};
     const RX_E_TX_R = .{.rx = .{EAST}, .tx=.{RAMP}};
     const RX_E_TX_W = .{.rx = .{EAST}, .tx=.{WEST}};
     const RX_R_TX_W = .{.rx = .{RAMP}, .tx=.{WEST}};
     const RX_R_TX_N = .{.rx = .{RAMP}, .tx=.{NORTH}};
     const RX_S_TX_N = .{.rx = .{SOUTH}, .tx=.{NORTH}};
+
+    const width_computer = WIDTH - column_reduce;
+
+    
 
     //initialze communication for retrieval
     while (px < WIDTH): (px+=1){
@@ -135,115 +143,37 @@ layout {
                 });
 
             }else if (py < rows_embed + rows_selector){
-                var C_send: color = C_1st;
-                var C_recv: color = C_1st;
-                var C_transmit: color = C_1st;
-                if(px % bsz == 0){
-                    C_send = C_1st;
-                    C_recv = C_3rd;
-                    C_transmit = C_2nd;
+                if(px < width_computer ){  // columns for compute
                     @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
                         .px= px,
-                        .C_send = C_send,
-                        .C_recv = C_recv,
-                        .C_transmit = C_transmit,
+                        .C_send = C_selector_row,
                         .pe_width= WIDTH,
                         .pe_height = HEIGHT,
                         .dim = embedding_dims,
-                        .batch_size = bsz,
                         .num_centroids_per_pe = num_centroids_per_pe,
                         .nprobe=nprobe,
                         .memcpy_params = memcpy_params,
                     });
-                    @set_color_config(px, py, C_1st, .{ .routes = RX_R_TX_E });
-                    @set_color_config(px, py, C_3rd, .{ .routes = RX_E_TX_R });
-                    C_send = C_1st;
-                    C_recv = C_3rd;
-                    C_transmit = C_2nd;
-                }else if(px % bsz == bsz -1 and px %2 ==0){
-                    C_recv = C_2nd;
-                    C_send =C_3rd;  
-                    C_transmit = C_1st;
-                    @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
-                        .px= px,
-                        .C_send = C_send,
-                        .C_recv = C_recv,
-                        .C_transmit = C_transmit,
-                        .pe_width= WIDTH,
-                        .pe_height = HEIGHT,
+                    @set_color_config(px,py,C_selector_row,.{.routes=RX_RW_TX_E});}
+                else{   // columns for reduce
+                    @set_tile_code(px,py,"retrieval/reduce.csl", .{
+                        .computer_width = width_computer,
+                        .height= rows_selector,
+                        .column_reduce= column_reduce,
+                        .x= px - width_computer,
+                        .y= py - rows_embed,
+                        .C_row= C_selector_row,
+                        .C_recv = C_selector_column_recv,
+                        .C_send = C_selector_column_send,
+                        .width_computer= width_computer,
                         .dim = embedding_dims,
-                        .batch_size = bsz,
-                        .num_centroids_per_pe = num_centroids_per_pe,
                         .nprobe=nprobe,
                         .memcpy_params = memcpy_params,
                     });
-                    @set_color_config(px, py, C_2nd, .{ .routes = RX_W_TX_R });
-                    @set_color_config(px, py, C_3rd, .{ .routes = RX_R_TX_W });
-                    
-                }else if(px % bsz == bsz -1 and px %2 ==1){
-                    C_recv = C_1st;
-                    C_send = C_3rd;
-                    C_transmit = C_2nd;
-                    @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
-                        .px= px,
-                        .C_send = C_send,
-                        .C_recv = C_recv,
-                        .C_transmit = C_transmit,
-                        .pe_width= WIDTH,
-                        .pe_height = HEIGHT,
-                        .dim = embedding_dims,
-                        .batch_size = bsz,
-                        .num_centroids_per_pe = num_centroids_per_pe,
-                        .nprobe=nprobe,
-                        .memcpy_params = memcpy_params,
-                    });
-                    @set_color_config(px, py, C_1st, .{ .routes = RX_W_TX_R });
-                    @set_color_config(px, py, C_3rd, .{ .routes = RX_R_TX_W });
-                    
+                    @set_color_config(px,py,C_selector_row,.{.routes=RX_W_TX_RE});
+                    @set_color_config(px,py,C_selector_column_send,.{.routes=RX_R_TX_N});
+                    @set_color_config(px,py,C_selector_column_recv,.{.routes=RX_S_TX_R});
                 }
-                else if(px % bsz %2 ==0){
-                    C_recv = C_2nd;
-                    C_send = C_1st;
-                    C_transmit = C_3rd;
-                    @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
-                        .px= px,
-                        .C_send = C_send,
-                        .C_recv = C_recv,
-                        .C_transmit = C_transmit,
-                        .pe_width= WIDTH,
-                        .pe_height = HEIGHT,
-                        .dim = embedding_dims,
-                        .batch_size = bsz,
-                        .num_centroids_per_pe = num_centroids_per_pe,
-                        .nprobe=nprobe,
-                        .memcpy_params = memcpy_params,
-                    });
-                    @set_color_config(px, py, C_1st, .{ .routes = RX_R_TX_E });
-                    @set_color_config(px, py, C_2nd, .{ .routes = RX_W_TX_R });
-                    @set_color_config(px, py, C_3rd, .{ .routes = RX_E_TX_W });
-                    
-                }else{
-                    C_recv = C_1st;
-                    C_send = C_2nd;
-                    C_transmit = C_3rd;
-                    @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
-                        .px= px,
-                        .C_send = C_send,
-                        .C_recv = C_recv,
-                        .C_transmit = C_transmit,
-                        .pe_width= WIDTH,
-                        .pe_height = HEIGHT,
-                        .dim = embedding_dims,
-                        .batch_size = bsz,
-                        .num_centroids_per_pe = num_centroids_per_pe,
-                        .nprobe=nprobe,
-                        .memcpy_params = memcpy_params,
-                    });
-                    @set_color_config(px, py, C_1st, .{ .routes = RX_W_TX_R });
-                    @set_color_config(px, py, C_2nd, .{ .routes = RX_R_TX_E });
-                    @set_color_config(px, py, C_3rd, .{ .routes = RX_E_TX_W });
-                }
-
 
             }else if(py < rows_embed + rows_selector + rows_lut){
                 @set_tile_code(px,py,"retrieval/lut_build.csl", .{
@@ -329,6 +259,8 @@ layout {
     
     @export_name("sym_query",[*]f16,true);
     @export_name("query_vector",[*]f16, true);
+    @export_name("merged",[*]f32,true);
+    @export_name("recv_buf",[*]f32,true);
 
 
     // export functions

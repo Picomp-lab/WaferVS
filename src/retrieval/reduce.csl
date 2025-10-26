@@ -1,0 +1,80 @@
+param memcpy_params: comptime_struct;
+
+// algorithm / layout parameters
+
+param computer_width: i16;               // e.g., 128
+param height: i16;              // e.g., 4
+param column_reduce: i16;
+// param C_ramp_to_west: color;
+param C_recv : color;
+param C_send : color;
+param C_send_north: color;
+param x: i16;
+param y: i16;
+
+param dim: i16;                    // embedding dimension (e.g., 384)
+param nprobe: i16;                 // requested top-n lists per query
+
+const send_oq: output_queue = @get_output_queue(2);
+const recv_iq: input_queue = @get_input_queue(3);
+const send_north_oq: output_queue = @get_output_queue(4);
+
+const exit_task_id: local_task_id = @get_local_task_id(9);
+const row_reduce_task_id: local_task_id = @get_local_task_id(10);
+const column_reduce_task_id: local_task_id = @get_local_task_id(11);
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const layout_mod = @import_module("<layout>");
+const math = @import_module("<math>");
+const simprint = @import_module("<simprint>", .{ .enable = true });
+
+var recv_buffer: [nprobe * 2 * math.ceil(computer_width / 2)]f32;
+var local_topk_pairs: [nprobe * 2 ]f32;
+var recv_step: i16 = 0;
+var process_step: i16 = 0;
+
+
+//ultility functions
+fn is_top_row() bool {
+    return y == 0;
+}
+fn is_left_col() bool {
+    return px == 0;
+}
+fn is_to_process(step: i16) bool {
+    return (step % column_reduce == px);
+}
+fn is_last_step(step: i16) bool {
+    return (step == column_reduce - 1);
+}
+
+task row_recieve(){
+
+    const recv_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &recv_buffer, .extent = nprobe * 2 });
+    const in_dsd  = @get_dsd(fabin_dsd, .{
+            .fabric_color = C_r, .extent = nprobe * 2,
+            .input_queue = recv_iq
+            });   
+    @fmovs(recv_dsd, in_dsd, .{async = true} );
+    recv_step += 1;
+    @activate(row_reduce)
+    
+}
+task row_reduce(){
+    process_step += 1;
+}
+task column_redu(){
+
+}
+
+
+
+comptime {
+    // sanity checks
+    @initialize();
+    //
+    
+}
+comptime{
+
+}

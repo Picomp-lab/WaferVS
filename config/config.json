@@ -2,15 +2,15 @@
   "global_config": {
     "description": "向量检索与模型推理联合配置文件",
     "query_precision": 32,
-    "batch_size": 2,
+    "batch_size": 5,
     "sequence_length": 64
   },
   "hardware_layout": {
-    "width": 16,
+    "width": 11,
     "height": 24,
     "rows_embedding": 4,
-    "rows_selection": 2,
-    "rows_lut": 1,
+    "rows_selection": 1,
+    "rows_lut": 2,
     "rows_retrieval": 1
   },
   "embedding_config": {
@@ -32,6 +32,7 @@
     "group_number": 2
   },
   "selection_config": {
-    "num_centroids": 100
+    "num_centroids": 100,
+    "column_reduce": 2
   }
 }

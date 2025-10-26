@@ -7,9 +7,9 @@ param pe_width: i16;               // e.g., 128
 param pe_height: i16;              // e.g., 4
 param batch_size: i16;
 // param C_ramp_to_west: color;
-param C_recv : color;
+// param C_recv : color;
 param C_send : color;
-param C_transmit: color;
+// param C_transmit: color;
 param px: i16;
 param num_centroids_per_pe: i16; // e.g., 10
 
@@ -17,23 +17,10 @@ param dim: i16;                    // embedding dimension (e.g., 384)
 param nprobe: i16;                 // requested top-n lists per query
 
 const send_oq: output_queue = @get_output_queue(2);
-const recv_iq: input_queue = @get_input_queue(3);
+// const recv_iq: input_queue = @get_input_queue(3);
 // const send_west_oq: output_queue = @get_output_queue(4);
-
 const exit_task_id:   local_task_id = @get_local_task_id(9);
-
-const recv_task_id: local_task_id = @get_local_task_id(10);
-// const recv_task_id: data_task_id =
-//   if      (@is_arch("wse2")) @get_data_task_id(C_recv)
-//   else if (@is_arch("wse3")) @get_data_task_id(recv_iq);
-
-// const send_task_id: data_task_id =
-//   if      (@is_arch("wse2")) @get_data_task_id(C_send)
-//   else if (@is_arch("wse3")) @get_data_task_id(send_oq);
-
-// const recv_east_task_id: data_task_id =
-//   if      (@is_arch("wse2")) @get_data_task_id(C_east_to_west)
-//   else if (@is_arch("wse3")) @get_data_task_id(transfer_iq);
+// const recv_task_id: local_task_id = @get_local_task_id(10);
 
 // imports
 const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
@@ -43,7 +30,7 @@ const simprint = @import_module("<simprint>", .{ .enable = true });
 
 // small helpers / constants
 const f16_zero: f32 = 0.0;
-const cluster_size = batch_size * nprobe;
+// const cluster_size = batch_size * nprobe;
 
 var num_centroids: [1]u32; 
 var ptr_num_centroids: [*]u32 = &num_centroids;
@@ -56,7 +43,7 @@ var ptr_centroids: [*]f32 = &centroids_mem;
 
 // Query buffer (host writes batch of queries here)
 // var query_mem: [  batch_size) *   dim)]f32 = @zeros([  batch_size) *   dim)]f32);
-var query_mem: [batch_size *  dim]f32 = @zeros([ batch_size *dim]f32);
+var query_mem: [dim]f32 = @zeros([dim]f32);
 var ptr_queries: [*]f32 = &query_mem;
 // var query_dsd = @get_dsd(mem1d_dsd, .{.base_address = &query_mem, .extent= batch_size, .stride = dim});
 
@@ -64,26 +51,27 @@ var ptr_queries: [*]f32 = &query_mem;
 // dist: f32 (smaller = closer for L2); id: i16 (or i16 if < 65536)
 // var local_topk_ids: [ cluster_size]i16 = @zeros([cluster_size]i16);
 // var local_topk_dists: [ cluster_size]f32 = @zeros([cluster_size]f32);
-var local_topk_pairs: [cluster_size * 2]f32 = @zeros([cluster_size * 2]f32);
+var local_topk_pairs: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
 var ptr_local_tiok_pairs: [*]f32 = &local_topk_pairs;
 
-var ptr_local_topk_ids: [*]i16 = &local_topk_ids;
-var ptr_local_topk_dists: [*]f32 = &local_topk_dists;
+// var ptr_local_topk_ids: [*]i16 = &local_topk_ids;
+// var ptr_local_topk_dists: [*]f32 = &local_topk_dists;
 
 // Row-level and global-level topk (output aggregation)
 // row_topk: one per row (pe_width PEs -> 1 row leader produces this)
-var row_topk_ids: [ cluster_size]i16 = @zeros([ cluster_size]i16);
-var row_topk_dists: [   cluster_size]f32 = @zeros([   cluster_size]f32);
+// var row_topk_ids: [ cluster_size]i16 = @zeros([ cluster_size]i16);
+// var row_topk_dists: [   cluster_size]f32 = @zeros([   cluster_size]f32);
 
 // global final topk
-var global_topk_ids: [cluster_size]i16 = @zeros([   cluster_size]i16);
-var ptr_global_topk_ids: [*]i16 = &global_topk_ids;
-var global_topk_dists: [cluster_size]f32 = @zeros([  cluster_size]f32);
-var ptr_global_topk_dists: [*]f32 = &global_topk_dists;
+// var global_topk_ids: [cluster_size]i16 = @zeros([   cluster_size]i16);
+// var ptr_global_topk_ids: [*]i16 = &global_topk_ids;
+// var global_topk_dists: [cluster_size]f32 = @zeros([  cluster_size]f32);
+// var ptr_global_topk_dists: [*]f32 = &global_topk_dists;
 
-var recv_buf: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
-var merged: [cluster_size * 2]f32 = @zeros([cluster_size * 2]f32);
-
+// var recv_buf: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
+// var ptr_recv_buf: [*]f32 = &recv_buf;
+// var merged: [cluster_size * 2]f32 = @zeros([cluster_size * 2]f32);
+// var ptr_merged: [*]f32 = &merged;
 fn get_id_index(idx: i16) i16 {
     return idx * 2;
 }
@@ -99,11 +87,9 @@ fn topk_init(q_idx: i16) void {
     for (@range(i16, nprobe)) |i| {
         const id_idx = offset + get_id_index(i);
         const dist_idx = offset + get_dist_index(i);
-
         local_topk_pairs[id_idx] = @as(f32,-1);        // id
         local_topk_pairs[dist_idx] = INF_F32; // dist
     }
-
 }
 
 fn topk_try_insert(q_idx: i16, c_idx: i16, candidate_dist: f32) void {
@@ -153,164 +139,6 @@ fn l2_sq_dist(q_idx: i16, c_idx: i16) f32 {
     return acc;
 }
 
-fn merge_topk_inplace_packed(
-    local_topk: *[nprobe * 2]f16,   
-    recv_topk:  *[nprobe * 2]f16,   
-    local_offset: i16               // 以“pair”为单位的偏移，只作用在 local_topk
-) void {
-    // 临时缓冲
-    var tmp: [nprobe * 2]f16;
-
-    var i: i16 = 0;            // local 的 pair 游标（0..nprobe）
-    var j: i16 = 0;            // recv  的 pair 游标（0..nprobe）
-    var k: i16 = 0;            // tmp   的 pair 游标（0..nprobe）
-
-    // 以 pair 为单位合并
-    while (k < nprobe) : (k += 1) {
-        if (i >= nprobe) {
-            // local 用尽 -> 拷 recv
-            tmp[2*k + 0] = (*recv_topk)[2*j + 0];
-            tmp[2*k + 1] = (*recv_topk)[2*j + 1];
-            j += 1;
-        } else if (j >= nprobe) {
-            // recv 用尽 -> 拷 local（带偏移）
-            const l_base = 2 * (local_offset + i);
-            tmp[2*k + 0] = (*local_topk)[l_base + 0];
-            tmp[2*k + 1] = (*local_topk)[l_base + 1];
-            i += 1;
-        } else {
-            // 两边都还有：比较距离（偶数位是 dist，奇数位是 id）
-            const l_base = 2 * (local_offset + i);
-            const da = (*local_topk)[l_base + 0];
-            const db = (*recv_topk)[2*j + 0];
-
-            // NaN 视为 +inf，防止异常值打乱有序性
-            const da_nan = da != da;
-            const db_nan = db != db;
-
-            if (da_nan or (!db_nan and da <= db)) {
-                // 取 local
-                tmp[2*k + 0] = da;
-                tmp[2*k + 1] = (*local_topk)[l_base + 1];
-                i += 1;
-            } else {
-                // 取 recv
-                tmp[2*k + 0] = db;
-                tmp[2*k + 1] = (*recv_topk)[2*j + 1];
-                j += 1;
-            }
-        }
-    }
-
-    // 覆盖写回 recv_topk
-    var t: i16 = 0;
-    while (t < nprobe * 2) : (t += 1) {
-        (*recv_topk)[t] = tmp[t];
-    }
-}
-
-///////      ring reduce task      ///////
-// var step: i16 = 0;
-// task reduce() void {
-//     const in_dsd  = @get_dsd(fabin_dsd, .{
-//                 .fabric_color = C_west_to_east, .extent = nprobe * 2,
-//                 .input_queue = recv_west_iq
-//             });
-//     step +=1;
-//     symprint.fmt("PE {} reduce step {}\n", .{px, step});
-//     // 每 batch_size 个 PE 一组
-//     const group_id = px / batch_size;
-//     const group_start = group_id * batch_size;
-//     const group_end = group_start + batch_size - 1;
-//     const in_group_idx = px % batch_size;
-//     const query_to_send = (2 * batch_size - step - in_group_idx) % batch_size;
-//     const query_to_process = ( 2 * batch_size - step - in_group_idx - 1) % batch_size;
-//     if(step < batch_size){
-//         // ===== 1️⃣ 组内 ring 归并 =====
-//         // 先处理后发送，处理batch_size -1 次，发送 batch_size - 2  次
-//         // send the data of reduce_num - (step+in_group_idx)
-
-//         @fmovs(&recv_buf, in_dsd,  nprobe * 2);
-//         // TODO: 单个query 的结果归并
-//         merge_topk_inplace_packed(&ptr_local_topk_pairs[query_to_process * nprobe * 2],
-//                                   &recv_buf,
-//                                   query_to_process * nprobe);
-//         // TODO: 环形左发右收
-//         if (in_group_idx < batch_size -1) {
-//             const out_dsd = @get_dsd(fabout_dsd, .{
-//                             .fabric_color = C_east_to_west, .extent = nprobe * 2,
-//                             .output_queue = send_east_oq
-//                         });
-            
-//             @fmovs(out_dsd, &recv_buf, nprobe * 2, 
-//             .{
-//                 .async = true,
-//                 .activate = reduce_task_id
-//             });
-//         }else{//最后一个PE向左发送数据
-//             const out_dsd = @get_dsd(fabout_dsd, .{
-//                             .fabric_color = C_east_to_west, .extent = nprobe * 2,
-//                             .output_queue = transfer_oq
-//                         });
-//             @fmovs(out_dsd, ptr_local_topk_dists,
-//             .{
-//                 .async = true,
-//                 .activate = reduce_task_id
-//             });
-//         }
-//     }else{
-//         symprint.fmt("PE {} reduce done\n", .{px});
-//     }
-// }
-
-// Merge multiple sorted lists of ids/dists from PEs in a row into one sorted list
-fn row_merge_skeleton(row_leader_base_local_results: [*]i16,   // pointer to ids from PEs in row
-                      row_leader_base_local_dists: [*]f32,    // pointer to dists from PEs
-                      num_pe_in_row: i16,
-                      out_row_ids: [*]i16,
-                      out_row_dists: [*]f32) void {
-
-    // naive k-way merge: merge iteratively
-    // Start with first PE's list
-    // NOTE: layout of input: for PE p, its block is at offset p * nprobe
-    // We'll use temporary arrays of size nprobe for iterative merging.
-    // var tmp_ids1: [  nprobe)]i16 = @zeros([  nprobe)]i16);
-    // var tmp_dists1: [  nprobe)]f32 = @zeros([  nprobe)]f32);
-    // var tmp_ids2: [  nprobe)]i16 = @zeros([  nprobe)]i16);
-    // var tmp_dists2: [  nprobe)]f32 = @zeros([  nprobe)]f32);
-
-    // // copy first PE
-    // var p = 0;
-    // while (p < num_pe_in_row) {
-    //     // src pointers within row_leader_base_local_results / dists:
-    //     const src_ids = row_leader_base_local_results +   p) *   nprobe);
-    //     const src_dists = row_leader_base_local_dists +   p) *   nprobe);
-
-    //     if (p == 0) {
-    //         // copy to tmp1
-    //         for (@range(i16, nprobe)) |i| {
-    //             tmp_ids1[ i)] = src_ids[ i)];
-    //             tmp_dists1[ i)] = src_dists[ i)];
-    //         }
-    //     } else {
-    //         // merge tmp1 and src -> tmp2, then swap
-    //         merge_two_sorted_ids_dists(tmp_ids1[0..], tmp_dists1[0..], src_ids, src_dists, tmp_ids2[0..], tmp_dists2[0..]);
-    //         // swap tmp1/tmp2
-    //         for (@range(i16, nprobe)) |i| {
-    //             tmp_ids1[ i)] = tmp_ids2[ i)];
-    //             tmp_dists1[ i)] = tmp_dists2[ i)];
-    //         }
-    //     }
-    //     p += 1;
-    // }
-
-    // // write result to out_row
-    // for (@range(i16, nprobe)) |i| {
-    //     out_row_ids[ i)] = tmp_ids1[ i)];
-    //     out_row_dists[ i)] = tmp_dists1[ i)];
-    // }
-}
-
 task exit_task() void {
     sys_mod.unblock_cmd_stream();
 }
@@ -337,6 +165,9 @@ fn compute_local_topk_for_all_queries() void {
 
 fn ivf_select() void {
     // compute per-PE local topk for the whole batch
+    simprint.fmt(
+        "PE {d} ivf_select, batch_size {d}",
+        .{@as(u16,px), @as(u16,batch_size)});
     compute_local_topk_for_all_queries();
     const send_dsd = @get_dsd(fabout_dsd, .{
                     .fabric_color = C_send, .extent = nprobe * 2,
@@ -344,12 +175,19 @@ fn ivf_select() void {
                   });
     const query_to_send = (batch_size + px%batch_size - 1) % batch_size;
     const bias = query_to_send * nprobe * 2;
-    var out_dsd = @get_dsd(mem1d_dsd, .{
+    var data_dsd = @get_dsd(mem1d_dsd, .{
         .tensor_access = |i| {nprobe * 2} -> local_topk_pairs[bias+i]
     });
+    simprint.fmt(
+        "PE {d} send topk {d}, dist {f}",
+        .{@as(u16,px),@as(u16,local_topk_pairs[bias]), local_topk_pairs[bias+1]});
     
-    @fmovs(send_dsd, out_dsd, .{ .async = true, .activate = recv_task_id });
-    
+    // @fmovs(send_dsd, out_dsd, .{ .async = true, .activate = recv_task_id });
+    @fmovs(send_dsd, data_dsd);
+    // simprint.fmt(
+    //     "PE {d} sent data",
+    //     .{@as(u16,px)});
+    // @activate(recv_task_id);
 
     // TODO: replace with actual fabric calls:
     // const num_pe_in_row: i16 = pe_width;
@@ -359,26 +197,15 @@ fn ivf_select() void {
     // aggregate_row_and_column(num_pe_in_row, num_rows);
 
     // done; host can read `global_topk_ids` and `global_topk_dists`.
-    sys_mod.unblock_cmd_stream();
-}
-
-fn transfer() void {
-    const in_dsd  = @get_dsd(fabin_dsd, .{
-                    .fabric_color = C_east_to_west, .extent = nprobe * 2,
-                    .input_queue = transfer_iq
-                  });
-    const out_dsd = @get_dsd(fabout_dsd, .{
-                    .fabric_color = C_west_to_east, .extent = nprobe * 2,
-                    .output_queue = transfer_oq
-                  });
-    @fmovs(ptr_global_topk_dists, in_dsd, nprobe * 2,
-    .{
-        .async = true
-    });
+    // sys_mod.unblock_cmd_stream();
 }
 
 var query_step: i16 = 0;
 task recv() void {
+    simprint.fmt(
+        "PE {d} recv step {d}",
+        .{@as(u16,px), @as(u16,query_step)});
+
     const in_dsd  = @get_dsd(fabin_dsd, .{
                     .fabric_color = C_recv, .extent = nprobe * 2,
                     .input_queue = recv_iq
@@ -387,20 +214,18 @@ task recv() void {
                     .fabric_color = C_send, .extent = nprobe * 2,
                     .output_queue = send_oq
                   });
-    // symprint.fmt(
-    //     "PE {d} recv step {d}", 
-    //     .{px, query_step});
-    @fmovs(&recv_buf[0], in_dsd);
+    const recv_mem_dsd = @get_dsd(mem1d_dsd, .{
+        .tensor_access = |i| { nprobe * 2 } -> recv_buf[i]
+    });
+    @fmovs(recv_mem_dsd, in_dsd);
+    // @fmovs(&recv_buf[0], in_dsd);
     // --- 合并到 local_topk_pairs ---
     // 根据 step 计算对应 query 的编号
     const in_group_idx = px % batch_size;
     const query_to_process = (2 * batch_size - query_step - in_group_idx - 1) % batch_size;
 
     // 找到 local_topk_pairs 中该 query 的起始位置
-    const base = query_to_process * cluster_size * 2;
-
-    // 当前 query 对应的本地 topk 段
-    
+    const base = query_to_process * nprobe * 2;
 
     // 执行归并 (距离升序)
     var i: i16 = 0; // local index
@@ -444,13 +269,25 @@ task recv() void {
 
     // 发送更新后的结果
     query_step += 1;
-    if(query_step < batch_size-1){
+    // simprint.fmt(
+    //     "after merged : {d} is {f}",
+    //     .{@as(u16,merged[0]), merged[1]}
+    // );
+    if(query_step < batch_size -1 ){
         var merged_nprobe_dsd = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{ nprobe*2 } -> merged[i] });
-
+        // simprint.fmt("{d}start to send data", .{@as(u16,px)});
         @fmovs(out_dsd, merged_nprobe_dsd);
+        // simprint.fmt("{d}send data successfully", .{@as(u16,px)});
         @activate(recv_task_id);
+        // simprint.fmt("{d}start ", .{@as(u16,px)});
 
-    }    
+    }else{
+        // simprint.fmt("start to end the task", .{});
+        simprint.fmt(
+            "at PE {d} step {d} and is {d} ", 
+            .{@as(u16,px), @as(u16,query_step), @as(u16, batch_size -1)});
+        @activate(exit_task_id);
+    }
 }
 
 comptime {
@@ -462,6 +299,8 @@ comptime {
     @export_symbol(ptr_local_tiok_pairs, "local_topk_pairs");
     @export_symbol(ptr_global_topk_ids, "global_topk_ids");
     @export_symbol(ptr_global_topk_dists, "global_topk_dists");
+    // @export_symbol(ptr_merged, "merged");
+    // @export_symbol(ptr_recv_buf, "recv_buf");
 }
 
 comptime {
@@ -470,7 +309,7 @@ comptime {
 
     @bind_local_task(exit_task, exit_task_id);
     
-    @bind_local_task(recv, recv_task_id);
+    // @bind_local_task(recv, recv_task_id);
     // @bind_data_task(send, send_task_id);
     // only bind transfer task for non-edge PEs
     // if (px%batch_size != 0 and px%batch_size != batch_size -1){
@@ -479,7 +318,7 @@ comptime {
     
 
     if (@is_arch("wse3")) {
-        @initialize_queue(recv_iq, .{ .color = C_recv });
+        // @initialize_queue(recv_iq, .{ .color = C_recv });
         @initialize_queue(send_oq, .{ .color = C_send });
     }
 }

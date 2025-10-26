@@ -39,6 +39,7 @@ if [ -f $CONFIG ]; then
     TOPK=$(jq -r '.faiss_retrieval.topk' $CONFIG)
     P=$(jq -r '.faiss_retrieval.pq_code_size' $CONFIG)
     
+    
     # 4. global_config 模块（全局参数）
     QUERY_PRECISION=$(jq -r '.global_config.query_precision' $CONFIG)  # 修正原.TOPK错误
     BSZ=$(jq -r '.global_config.batch_size' $CONFIG)
@@ -54,6 +55,7 @@ if [ -f $CONFIG ]; then
     FFN_DIM=$(jq -r '.transformer_config.ffn_dimension' $CONFIG)
 
     NUM_CENTROIDS=$(jq -r '.selection_config.num_centroids' $CONFIG)
+    COLUMN_REDUCE=$(jq -r '.selection_config.column_reduce' $CONFIG)
 
 else
     echo "Use default test values."
@@ -93,7 +95,7 @@ pe_num_p_group=$(($P / $GROUP_NUM))
 root_1st_phase=$((pe_num_p_group / 2))
 root_2nd_phase=$(((($GROUP_NUM / 2) * pe_num_p_group) + root_1st_phase))
 
-num_centroids_per_pe=$(echo "($NUM_CENTROIDS + ($ROWS_SELECT * $WIDTH) - 1)/($ROWS_SELECT * $WIDTH)" | bc)
+num_centroids_per_pe=$(echo "($NUM_CENTROIDS + ($ROWS_SELECT * ($WIDTH -$COLUMN_REDUCE )) - 1)/($ROWS_SELECT * ($WIDTH-$COLUMN_REDUCE))" | bc)
 
 echo "P: $P"
 echo "BSZ: $BSZ"
@@ -118,8 +120,8 @@ echo "centroids_per_pe: $num_centroids_per_pe"
 echo "EMBED_DIM: $EMBED_DIM"
 
 cslc --arch=wse3 ./src/layout.csl --fabric-dims="$FABRIC_W","$FABRIC_H" --fabric-offsets=4,1 \
-    --params=num_centroids_per_pe:"$num_centroids_per_pe",WIDTH:"$WIDTH",HEIGHT:"$HEIGHT",rows_embed:"$ROWS_EMBED",rows_selector:"$ROWS_SELECT",rows_lut:"$ROW_LUT",rows_retrieval:"$ROWS_RETRIEVAL",embedding_dims:"$EMBED_DIM",nprobe:"$NPROBE",topk:"$TOPK",query_precision:"$QUERY_PRECISION",P:"$P",bsz:"$BSZ",dim_p_pe:"$dim_p_pe",pes_p_head:"$pes_p_head",pes_p_kv_head:"$pes_p_kv_head",head_dim_p_pe:"$head_dim_p_pe",seq_len_p_pe:"$seq_len_p_pe",ffn_dim_p_pe:"$ffn_dim_p_pe",pe_num_p_group:"$pe_num_p_group",root_1st_phase:"$root_1st_phase",root_2nd_phase:"$root_2nd_phase" \
-    -o out --memcpy --channels 1
+    --params=colunm_reduce:"$COLUMN_REDUCE",num_centroids_per_pe:"$num_centroids_per_pe",WIDTH:"$WIDTH",HEIGHT:"$HEIGHT",rows_embed:"$ROWS_EMBED",rows_selector:"$ROWS_SELECT",rows_lut:"$ROW_LUT",rows_retrieval:"$ROWS_RETRIEVAL",embedding_dims:"$EMBED_DIM",nprobe:"$NPROBE",topk:"$TOPK",query_precision:"$QUERY_PRECISION",P:"$P",bsz:"$BSZ",dim_p_pe:"$dim_p_pe",pes_p_head:"$pes_p_head",pes_p_kv_head:"$pes_p_kv_head",head_dim_p_pe:"$head_dim_p_pe",seq_len_p_pe:"$seq_len_p_pe",ffn_dim_p_pe:"$ffn_dim_p_pe",pe_num_p_group:"$pe_num_p_group",root_1st_phase:"$root_1st_phase",root_2nd_phase:"$root_2nd_phase" \
+    -o out --memcpy --channels 1 --max-inlined-iterations 256
 
 
 cs_python src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG

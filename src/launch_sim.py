@@ -72,7 +72,8 @@ class Config:
             "p": 8  # P参数
         }
         self.selector_config = {
-            "num_centroids" : 100
+            "num_centroids" : 100,
+            "column_reduce": 2
         }
 
 def parse_args():
@@ -163,6 +164,7 @@ def main():
     nprobe = config.faiss_retrieval["nprobe"]
     top_k = config.faiss_retrieval["topk"]
     num_centroids = config.selector_config["num_centroids"]
+    column_reduce = config.selector_config["column_reduce"]
     
     # PQ参数
     P = config.pq_config["p"]
@@ -292,18 +294,21 @@ def main():
     # -------------------------------------------------------------------------- #
     # Get the IVF list centroids from trained file
     rag_dtype = MemcpyDataType.MEMCPY_32BIT
+    width_computer = WIDTH - column_reduce  # width for computer core
+    selector_start_y = rows_embed           # selector start y position
+    num_selector_pe = rows_selector * (width_computer) # num of pe for selector
+
     centroids = np.load("data/ivf_centroids.npy")
     total_centroids, _ = centroids.shape
     centroid_ids = np.arange(total_centroids, dtype=np.int16).reshape(-1, 1)
     centroids_with_id = np.hstack((centroid_ids, centroids))
     print("Loaded centroids:", centroids.shape)
-    print("shape of centroids with id:",centroids_with_id.shape)
-    num_selector_pe = rows_selector * WIDTH # num of pe for selector
-    selector_start_y = rows_embed 
-    base_count = total_centroids // num_selector_pe
-    top_count = int(np.ceil(total_centroids / num_selector_pe))
-    padded_total = top_count * num_selector_pe
-    padding_needed = padded_total - total_centroids
+    print("shape of centroids with id:",centroids_with_id.shape) 
+
+    base_count = total_centroids // num_selector_pe # centroids per PE before padding
+    top_count = int(np.ceil(total_centroids / num_selector_pe))  # centroids per PE after padding
+    padded_total = top_count * num_selector_pe # total centroids after padding
+    padding_needed = padded_total - total_centroids # num of padding centroids
     if padding_needed > 0:
         pad_centroids = np.zeros((padding_needed, embedding_dims ), dtype=centroids.dtype)
         pad_ids = np.arange(total_centroids, total_centroids + padding_needed, dtype=np.int16).reshape(-1, 1)
@@ -313,7 +318,8 @@ def main():
     print("Original centroids:", total_centroids)
     print("Padded total centroids:", padded_total)
     print("Centroids per PE:", top_count)
-    remainder = total_centroids % num_selector_pe
+    print("Shape of centroids with id after padding:", centroids_with_id.shape)
+    remainder = total_centroids % num_selector_pe # num of PE need one more centroid
     centroids_per_pe = np.full(num_selector_pe, base_count, dtype=np.int16)
     centroids_per_pe[:remainder] += 1 
     print(f"selector's PE range start from {selector_start_y}")
@@ -323,7 +329,7 @@ def main():
     # for i in range(num_selector_pe):
     #     print(f"PE {i} hosts {centroids_per_pe[i]} centroids")
     runner.memcpy_h2d(
-        symbol_num_centroids, centroids_per_pe_u32, 0, selector_start_y, WIDTH, rows_selector, 1,
+        symbol_num_centroids, centroids_per_pe_u32, 0, selector_start_y, width_computer, rows_selector, 1,
         streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
     )
     print("send num_centroids successfully")
@@ -331,7 +337,7 @@ def main():
 
     centroids_array_u32 = input_array_to_u32(centroids_with_id.ravel(),1,1)
     runner.memcpy_h2d(
-        symbol_centroids, centroids_array_u32, 0, selector_start_y, WIDTH, rows_selector, top_count * (embedding_dims+1),
+        symbol_centroids, centroids_array_u32, 0, selector_start_y, width_computer, rows_selector, top_count * (embedding_dims+1),
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
     print("send centroids successfully")
@@ -370,7 +376,7 @@ def main():
     # Send the query to inference core
     query_embedding_u32 = input_array_to_u32(query_embedding.ravel(),1, 1)
     runner.memcpy_h2d(
-        symbol_queries, query_embedding_u32, 0, selector_start_y, WIDTH, rows_selector, num_selector_pe,
+        symbol_queries, query_embedding_u32, 0, selector_start_y, width_computer, rows_selector, bsz*embedding_dims,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
     print("send query data success")
@@ -390,16 +396,36 @@ def main():
 
     # Fetch the selected centroids
 
-    # symbol_centroids_id = runner.get_id("local_topk_ids")
-    # debug_1d_u32 = np.zeros(nprobe * bsz, dtype=np.uint32)
+    # symbol_centroids_id = runner.get_id("local_topk_pairs")
+    # debug_1d_u32 = np.zeros(nprobe * 2, dtype=np.float32)
     # runner.memcpy_d2h(
-    #     debug_1d_u32, symbol_centroids_id, 0, selector_start_y, 1, 1, nprobe,
-    #     streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
+    #     debug_1d_u32, symbol_centroids_id, 0, selector_start_y, 1, 1, nprobe * 2,
+    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     # )
-    # print("fetch centroids id successfully")
-    # for i in range(bsz):
-    #     print(f"Query {i+1} top {nprobe} centroids:", debug_1d_u32[i*nprobe:(i+1)*nprobe])
-    #     debug_1d_u32 = np.zeros(1, dtype=np.uint32)
+    # print("fetch local topk successfully")
+    # print(debug_1d_u32)
+    # # for i in range(0,nprobe*2,2):
+    # #     print(f"{debug_1d_u32[i]}, distance: {debug_1d_u32[i+1]}" )
+    # #     debug_1d_u32 = np.zeros(1, dtype=np.uint32)
+
+    # recv_buf_id = runner.get_id("recv_buf")
+    # recv_buf_array = np.zeros(nprobe * 2, dtype=np.float32)
+    # runner.memcpy_d2h(
+    #     recv_buf_array, recv_buf_id, 0, selector_start_y, 1, 1, nprobe * 2,
+    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    # )
+    # print("recv_buf is ",recv_buf_array)
+
+    merged_id = runner.get_id("merged")
+    merged_1d_f32 = np.zeros(nprobe * 2, dtype=np.float32)
+    runner.memcpy_d2h(
+        merged_1d_f32, merged_id, 0, selector_start_y, 1, 1, nprobe * 2 ,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+    print("fetch merge topk successfully")
+    print(merged_1d_f32)
+    # for i in range(0,nprobe*2,2):
+    #     print(f"Merged id {merged_1d_f32[i]} : {merged_1d_f32[i+1]}" )
     
     
     # debug_1d_u32 = np.zeros(1, dtype=np.uint32)
