@@ -6,21 +6,25 @@ param computer_width: i16;               // e.g., 128
 param height: i16;              // e.g., 4
 param column_reduce: i16;
 // param C_ramp_to_west: color;
-param C_recv : color;
-param C_send : color;
-param C_send_north: color;
+param C_row_recv : color;  //from computer
+param C_row_send : color;   // to row reducer
+param C_column_recv: color; // to north reducer
+param C_column_send: color;
 param x: i16;
 param y: i16;
 
 param dim: i16;                    // embedding dimension (e.g., 384)
 param nprobe: i16;                 // requested top-n lists per query
 
-const send_oq: output_queue = @get_output_queue(2);
-const recv_iq: input_queue = @get_input_queue(3);
-const send_north_oq: output_queue = @get_output_queue(4);
+const row_send_oq: output_queue = @get_output_queue(2);
+const row_recv_iq: input_queue = @get_input_queue(3);
+const column_send_oq: output_queue = @get_output_queue(4);
+const column_recv_iq: input_queue = @get_input_queue(5);
 
 const exit_task_id: local_task_id = @get_local_task_id(9);
-const row_reduce_task_id: local_task_id = @get_local_task_id(10);
+const row_recieve_task_id: local_task_id = @get_local_task_id(8);
+const inner_reduce_task_id: local_task_id = @get_local_task_id(10);
+const row_reduce_task_id: local_task_id = @get_local_task_id(12);
 const column_reduce_task_id: local_task_id = @get_local_task_id(11);
 
 const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
@@ -28,11 +32,19 @@ const layout_mod = @import_module("<layout>");
 const math = @import_module("<math>");
 const simprint = @import_module("<simprint>", .{ .enable = true });
 
-var recv_buffer: [nprobe * 2 * math.ceil(computer_width / 2)]f32;
+var recv_buffer: [nprobe * 2]f32;
 var local_topk_pairs: [nprobe * 2 ]f32;
+
+
+//variables to track progress
+// parameters for inner reduce
 var recv_step: i16 = 0;
 var process_step: i16 = 0;
 
+//parameters for row reduce
+const reduce_total_step: i16 = @as(i16,math.log2(column_reduce));
+const reduce_levels: i16 = @as(i16,math.log2(x+1));
+const row_reduce_steps: i16 = 0;
 
 //ultility functions
 fn is_top_row() bool {
@@ -41,40 +53,158 @@ fn is_top_row() bool {
 fn is_left_col() bool {
     return px == 0;
 }
+fn is_right_col() bool {
+    return px == column_reduce - 1;
+}
 fn is_to_process(step: i16) bool {
-    return (step % column_reduce == px);
+    //determine if this PE is responsible for processing this step
+    return (step % column_reduce == x);
 }
 fn is_last_step(step: i16) bool {
     return (step == column_reduce - 1);
 }
 
-task row_recieve(){
 
+
+// 合并两个已排序的 top-k 列表 (id, dist) 成新的 top-k
+fn merge_topk(local_pairs: [*]f32, recv_pairs: [*]f32, out_pairs: [*]f32, k: i16) void {
+    
+    var i: i16 = 0;
+    var j: i16 = 0;
+    var w: i16 = 0;
+
+    while (w < k) {
+        if (i >= k) {
+            // local 用尽
+            out_pairs[id_idx(w)]   = recv_pairs[id_idx(j)];
+            out_pairs[dist_idx(w)] = recv_pairs[dist_idx(j)];
+            j += 1;
+        } else if (j >= k) {
+            // recv 用尽
+            out_pairs[id_idx(w)]   = local_pairs[id_idx(i)];
+            out_pairs[dist_idx(w)] = local_pairs[dist_idx(i)];
+            i += 1;
+        } else {
+            const da = local_pairs[dist_idx(i)];
+            const db = recv_pairs[dist_idx(j)];
+            const da_nan = da != da;
+            const db_nan = db != db;
+
+            if (da_nan or (!db_nan and da <= db)) {
+                out_pairs[id_idx(w)]   = local_pairs[id_idx(i)];
+                out_pairs[dist_idx(w)] = local_pairs[dist_idx(i)];
+                i += 1;
+            } else {
+                out_pairs[id_idx(w)]   = recv_pairs[id_idx(j)];
+                out_pairs[dist_idx(w)] = recv_pairs[dist_idx(j)];
+                j += 1;
+            }
+        }
+        w += 1;
+    }
+}
+
+
+//indexing functions
+fn id_idx(p: i16) i16   { return 2 * p; }
+fn dist_idx(p: i16) i16 { return 2 * p + 1; }
+
+task row_recieve() void {
     const recv_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &recv_buffer, .extent = nprobe * 2 });
     const in_dsd  = @get_dsd(fabin_dsd, .{
-            .fabric_color = C_r, .extent = nprobe * 2,
-            .input_queue = recv_iq
+            .fabric_color = C_row_recv, .extent = nprobe * 2,
+            .input_queue = row_recv_iq
             });   
-    @fmovs(recv_dsd, in_dsd, .{async = true} );
+    const out_dsd = @get_dsd(fabout_dsd, .{
+            .fabric_color = C_row_send, .extent = nprobe * 2,
+            .output_queue = row_send_oq
+            });
+    @fmovs(recv_dsd, in_dsd);
+    @fmovs(out_dsd, in_dsd);
     recv_step += 1;
-    @activate(row_reduce)
-    
+    @activate(inner_reduce_task_id);
+    if(recv_step < computer_width){
+        @activate(row_recieve_task_id);
+    }
+    else{   //activate row_reduce task
+        for(@range(i16, nprobe)) |i|{
+            simprint.fmt(
+                "reducer {d}, {d} , topk is id: {f}, dist: {f}\n",
+                .{@as(u16,x),@as(u16,y), local_topk_pairs[id_idx(i)], local_topk_pairs[dist_idx(i)]}
+            );
+        }
+        @activate(exit_task_id);
+        // @activate(column_reduce_task_id);
+        // const output_dsd = @get_dsd(fabout_dsd, .{
+        //     .fabric_color = C_send, .extent = nprobe * 2,
+        //     .output_queue = send_oq
+        //     });
+
+        // const local_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &local_topk_pairs, .extent = nprobe * 2 });
+        // @fmovs(output_dsd, local_dsd);
+        // @activate(row_recieve_task_id);
+    }
+
 }
-task row_reduce(){
+
+task inner_reduce() void {
+    if (is_to_process(process_step)) {
+        var merged_pairs: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
+
+        merge_topk(&local_topk_pairs, &recv_buffer, &merged_pairs, nprobe);
+
+        // 更新本地 topk
+        for (@range(i16, nprobe * 2)) |i| {
+            local_topk_pairs[i] = merged_pairs[i];
+        }
+    }
     process_step += 1;
 }
-task column_redu(){
 
+// task row_reduce() void{
+//     const in_dsd  = @get_dsd(fabin_dsd, .{
+//             .fabric_color = C_recv, .extent = nprobe * 2,
+//             .input_queue = recv_iq
+//             });
+//     const recv_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &recv_buffer, .extent = nprobe * 2 });
+//     @fmovs(recv_dsd, in_dsd );
+//     // if ( row_reduce_step < ){
+//     //     var merged_pairs: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
+//     // }
+// }
+// task column_redu() void{
+
+// }
+task exit_task() void {
+    simprint.fmt(
+        "finish reduction with result {f}, {f}, {f}, {f}",
+        .{local_topk_pairs[0], local_topk_pairs[1], local_topk_pairs[2], local_topk_pairs[3]}
+    );
+    sys_mod.unblock_cmd_stream();
+}
+fn start_reduce() void{
+    simprint.fmt(
+        "start reduction at PE {d}, {d}",
+        .{@as(u16,x),@as(u16,y)}
+    );
+    @activate(row_recieve_task_id);
 }
 
-
-
 comptime {
-    // sanity checks
-    @initialize();
+    @bind_local_task(exit_task, exit_task_id);
+    @bind_local_task(row_recieve, row_recieve_task_id);
+    @bind_local_task(inner_reduce, inner_reduce_task_id);
+    // @bind_local_task(row_reduce, row_reduce_task_id);
+    // @bind_local_task(column_redu, column_reduce_task_id);
+    if (@is_arch("wse3")){
+        @initialize_queue(row_recv_iq,.{.color = C_row_recv});
+        @initialize_queue(row_send_oq,.{.color = C_row_send});
+        @initialize_queue(column_send_oq,.{.color = C_column_send});
+        @initialize_queue(column_recv_iq,.{.color = C_column_recv});
+    }
     //
     
 }
 comptime{
-
+    @export_symbol(start_reduce);
 }

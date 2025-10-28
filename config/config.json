@@ -33,6 +33,6 @@
   },
   "selection_config": {
     "num_centroids": 100,
-    "column_reduce": 2
+    "column_reduce": 1
   }
 }

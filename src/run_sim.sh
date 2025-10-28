@@ -120,7 +120,7 @@ echo "centroids_per_pe: $num_centroids_per_pe"
 echo "EMBED_DIM: $EMBED_DIM"
 
 cslc --arch=wse3 ./src/layout.csl --fabric-dims="$FABRIC_W","$FABRIC_H" --fabric-offsets=4,1 \
-    --params=colunm_reduce:"$COLUMN_REDUCE",num_centroids_per_pe:"$num_centroids_per_pe",WIDTH:"$WIDTH",HEIGHT:"$HEIGHT",rows_embed:"$ROWS_EMBED",rows_selector:"$ROWS_SELECT",rows_lut:"$ROW_LUT",rows_retrieval:"$ROWS_RETRIEVAL",embedding_dims:"$EMBED_DIM",nprobe:"$NPROBE",topk:"$TOPK",query_precision:"$QUERY_PRECISION",P:"$P",bsz:"$BSZ",dim_p_pe:"$dim_p_pe",pes_p_head:"$pes_p_head",pes_p_kv_head:"$pes_p_kv_head",head_dim_p_pe:"$head_dim_p_pe",seq_len_p_pe:"$seq_len_p_pe",ffn_dim_p_pe:"$ffn_dim_p_pe",pe_num_p_group:"$pe_num_p_group",root_1st_phase:"$root_1st_phase",root_2nd_phase:"$root_2nd_phase" \
+    --params=column_reduce:"$COLUMN_REDUCE",num_centroids_per_pe:"$num_centroids_per_pe",WIDTH:"$WIDTH",HEIGHT:"$HEIGHT",rows_embed:"$ROWS_EMBED",rows_selector:"$ROWS_SELECT",rows_lut:"$ROW_LUT",rows_retrieval:"$ROWS_RETRIEVAL",embedding_dims:"$EMBED_DIM",nprobe:"$NPROBE",topk:"$TOPK",query_precision:"$QUERY_PRECISION",P:"$P",bsz:"$BSZ",dim_p_pe:"$dim_p_pe",pes_p_head:"$pes_p_head",pes_p_kv_head:"$pes_p_kv_head",head_dim_p_pe:"$head_dim_p_pe",seq_len_p_pe:"$seq_len_p_pe",ffn_dim_p_pe:"$ffn_dim_p_pe",pe_num_p_group:"$pe_num_p_group",root_1st_phase:"$root_1st_phase",root_2nd_phase:"$root_2nd_phase" \
     -o out --memcpy --channels 1 --max-inlined-iterations 256
 
 

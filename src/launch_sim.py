@@ -3,6 +3,7 @@ import os
 import struct
 import argparse
 import numpy as np
+import time
 
 from cerebras.sdk.sdk_utils import input_array_to_u32, memcpy_view, calculate_cycles
 from cerebras.sdk.debug.debug_util import debug_util
@@ -73,7 +74,7 @@ class Config:
         }
         self.selector_config = {
             "num_centroids" : 100,
-            "column_reduce": 2
+            "column_reduce": 1
         }
 
 def parse_args():
@@ -369,18 +370,22 @@ def main():
     # ------------------------------ Select IVF List---------------------------- #
     # -------------------------------------------------------------------------- #
     #TODO
-    query_embedding = np.full((bsz * num_selector_pe, embedding_dims), 1, dtype=np.float32)
+    query_embedding = np.full((num_selector_pe, embedding_dims), 1, dtype=np.float32)
     print("Shape:", query_embedding.shape)
     # print("Example [0][:10]:", query_embedding[0][:10]) 
 
     # Send the query to inference core
     query_embedding_u32 = input_array_to_u32(query_embedding.ravel(),1, 1)
     runner.memcpy_h2d(
-        symbol_queries, query_embedding_u32, 0, selector_start_y, width_computer, rows_selector, bsz*embedding_dims,
+        symbol_queries, query_embedding_u32, 0, selector_start_y, width_computer, rows_selector, embedding_dims,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
     print("send query data success")
 
+    # runner.launch("ivf_select", nonblock = False)
+    print("start time is", time.time())
+    runner.launch("start_reduce", nonblock = True)
+    print("launched start_reduce", time.time())
     runner.launch("ivf_select", nonblock = False)
 
     print("launch ivf_select successfully")
@@ -416,14 +421,14 @@ def main():
     # )
     # print("recv_buf is ",recv_buf_array)
 
-    merged_id = runner.get_id("merged")
-    merged_1d_f32 = np.zeros(nprobe * 2, dtype=np.float32)
-    runner.memcpy_d2h(
-        merged_1d_f32, merged_id, 0, selector_start_y, 1, 1, nprobe * 2 ,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
-    print("fetch merge topk successfully")
-    print(merged_1d_f32)
+    # merged_id = runner.get_id("merged")
+    # merged_1d_f32 = np.zeros(nprobe * 2, dtype=np.float32)
+    # runner.memcpy_d2h(
+    #     merged_1d_f32, merged_id, 0, selector_start_y, 1, 1, nprobe * 2 ,
+    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    # )
+    # print("fetch merge topk successfully")
+    # print(merged_1d_f32)
     # for i in range(0,nprobe*2,2):
     #     print(f"Merged id {merged_1d_f32[i]} : {merged_1d_f32[i+1]}" )
     
