@@ -86,6 +86,7 @@ const C_BD: color = @get_color(9);
 
 const C_selector_row_1: color = @get_color(10); //color for selector row
 const C_selector_row_2: color = @get_color(13);
+const C_trnasmit_row: color = @get_color(14); //color for selector transmit row
 const C_selector_column_send: color = @get_color(11); //color for selector last column
 const C_selector_column_recv: color = @get_color(12); //color for selector last column recv
 
@@ -150,6 +151,7 @@ layout {
                             .px= px,
                             .C_send = C_selector_row_send,
                             .C_recv = C_selector_row_recv,
+                            .C_transmit = C_trnasmit_row,
                             .pe_width= WIDTH,
                             .pe_height = HEIGHT,
                             .dim = embedding_dims,
@@ -159,6 +161,7 @@ layout {
                         });
                         @set_color_config(px,py,C_selector_row_1,.{.routes=RX_R_TX_E});
                         @set_color_config(px,py,C_selector_row_2,.{.routes=RX_W_TX_R});
+                        @set_color_config(px,py,C_trnasmit_row,.{.routes=RX_W_TX_E});
                     }else{
                         const C_selector_row_send = C_selector_row_2;
                         const C_selector_row_recv = C_selector_row_1;
@@ -166,6 +169,7 @@ layout {
                             .px= px,
                             .C_send = C_selector_row_send,
                             .C_recv = C_selector_row_recv,
+                            .C_transmit = C_trnasmit_row,
                             .pe_width= WIDTH,
                             .pe_height = HEIGHT,
                             .dim = embedding_dims,
@@ -175,6 +179,7 @@ layout {
                         });
                         @set_color_config(px,py,C_selector_row_2,.{.routes=RX_R_TX_E});
                         @set_color_config(px,py,C_selector_row_1,.{.routes=RX_W_TX_R});
+                        @set_color_config(px,py,C_trnasmit_row,.{.routes=RX_W_TX_E});
                     }
                 }else{   // columns for reduce
                     if(px % 2 ==0){

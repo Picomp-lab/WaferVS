@@ -382,11 +382,12 @@ def main():
     )
     print("send query data success")
 
-    # runner.launch("ivf_select", nonblock = False)
-    print("start time is", time.time())
-    runner.launch("start_reduce", nonblock = True)
-    print("launched start_reduce", time.time())
-    runner.launch("ivf_select", nonblock = False)
+    runner.launch("ivf_select", nonblock = True)
+    # print("start time is", time.time())
+    #
+    # print("launched start_reduce", time.time())
+    # runner.launch("ivf_select", nonblock = True)
+    runner.launch("start_reduce", nonblock = False)
 
     print("launch ivf_select successfully")
     # Fetch the  num_centroids send 

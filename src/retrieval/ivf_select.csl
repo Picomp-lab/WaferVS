@@ -10,6 +10,7 @@ param pe_height: i16;              // e.g., 4
 // param C_recv : color;
 param C_send : color;
 param C_recv: color;
+param C_transmit: color;
 param px: i16;
 param num_centroids_per_pe: i16; // e.g., 10
 
@@ -18,6 +19,7 @@ param nprobe: i16;                 // requested top-n lists per query
 
 const send_oq: output_queue = @get_output_queue(2);
 const recv_iq: input_queue = @get_input_queue(3);
+const transmit_oq: output_queue = @get_output_queue(4);
 const exit_task_id:   local_task_id = @get_local_task_id(9);
 const recv_task_id: data_task_id = 
     if      (@is_arch("wse2")) @get_data_task_id(C_recv)
@@ -43,11 +45,26 @@ var ptr_centroids: [*]f32 = &centroids_mem;
 var query_mem: [dim]f32 = @zeros([dim]f32);
 var ptr_queries: [*]f32 = &query_mem;
 
-var recv_buffer: [nprobe * 2]f32;
+var recv_buffer = @zeros([1]f32);
+var transmit_buffer = @zeros([1]f32);
+
+const out_dsd = @get_dsd(fabout_dsd, .{
+                .fabric_color = C_send, .extent = 1,
+                .output_queue = send_oq
+              });
+const transmit_dsd = @get_dsd(fabout_dsd, .{
+                .fabric_color = C_transmit, .extent = 1,
+                .output_queue = transmit_oq
+              });
+const src_dsd = @get_dsd(mem1d_dsd, 
+                .{ .base_address = &recv_buffer, .extent = 1 });
+const transmit_buf_dsd = @get_dsd(mem1d_dsd, 
+                .{ .base_address = &transmit_buffer, .extent = 1 });
 var local_topk_pairs: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
 var ptr_local_tiok_pairs: [*]f32 = &local_topk_pairs;
 
-var data_send_step: i16 = 0;
+var data_send_step: u16 = 0;
+var dist_step: u16 = 0;
 
 fn get_id_index(idx: i16) i16 {
     return idx * 2;
@@ -116,62 +133,70 @@ fn l2_sq_dist(c_idx: i16) f32 {
 }
 
 task exit_task() void {
+    simprint.fmt("ivf_select done, total dist steps: {d}", .{@as(u16,dist_step)});
     sys_mod.unblock_cmd_stream();
 }
 
 // Compute local Top-K for ALL queries on this PE
 fn compute_local_topk_for_all_queries() void {
-    topk_init();
+    // topk_init();
+    // send_data(@as(f32,px));
 
     for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
-        const dist = l2_sq_dist( c);
-        topk_try_insert (c, dist);
+        dist_step += 1;
+        const dist = l2_sq_dist(c);
+        send_data( ptr_centroids[c * (dim + 1)]);
+        send_data( dist);
+        // topk_try_insert (c, dist);
     }
+    // for (@range(i16, @as(i16, 2))) |c| {
+    //     dist_step += 1;
+    //     const dist = l2_sq_dist(c);
+    //     send_data( ptr_centroids[c * (dim + 1)]);
+    //     send_data( dist);
+    //     // topk_try_insert (c, dist);
+    // }
 }
 
 fn ivf_select() void {
     simprint.fmt("ivf_select start", .{});
     compute_local_topk_for_all_queries();
-    const out_dsd = @get_dsd(fabout_dsd, .{
-                    .fabric_color = C_send, .extent = nprobe * 2,
-                    .output_queue = send_oq
-                  });
-
-    const data_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &local_topk_pairs, .extent = nprobe * 2 });
-    simprint.fmt(
-        "ivf_select done, local topk first 4 pairs: {f}, {f}, {f}, {f}", 
-        .{local_topk_pairs[0], local_topk_pairs[1], local_topk_pairs[2], local_topk_pairs[3]});
-    @fmovs(out_dsd, data_dsd, .{ .async = true});
+    // const data_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &local_topk_pairs, .extent = nprobe * 2 });
+    // simprint.fmt(
+    //     "ivf_select done, local topk first 4 pairs: {f}, {f}, {f}, {f}", 
+    //     .{local_topk_pairs[0], local_topk_pairs[1], local_topk_pairs[2], local_topk_pairs[3]});
+    // @fmovs(out_dsd, data_dsd, .{ .async = true});
 
 }
 
-task recv() void {
+fn send_data(x: f32) void{
     simprint.fmt(
-        "recv task activated, step {d}", 
-        .{data_send_step});
-    const in_dsd  = @get_dsd(fabin_dsd, .{
-                    .fabric_color = C_recv, .extent = nprobe * 2,
-                    .input_queue = recv_iq
-                  });
-    const out_dsd = @get_dsd(fabout_dsd, .{
-                    .fabric_color = C_send, .extent = nprobe * 2,
-                    .output_queue = send_oq
-                  });
-    const recv_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &recv_buffer, .extent = nprobe * 2 });
+        "PE{d} send_data task activated at dist_step {d},  data sent: {f}", 
+        .{@as(u16,px), @as(u16,dist_step), x});
+    recv_buffer[0] = x;
+    
+    @fmovs(out_dsd, src_dsd);
+}
 
-    @fmovs(recv_dsd, in_dsd);   // fabric -> mem
-    @fmovs(out_dsd, recv_dsd);
+fn transmit_date(x: f32) void{
+    simprint.fmt(
+        "PE{d} transmit_data task activated at dist_step {d},  data transmitted: {f}", 
+        .{@as(u16,px), @as(u16,dist_step), x});
+    transmit_buffer[0] = x;
+    @fmovs(transmit_dsd, transmit_buf_dsd);
+}
+
+task recv(x: f32) void {
+    simprint.fmt(
+        "PE {d} recv task activated, step {d}, data received: {f}", 
+        .{@as(u16,px),data_send_step, x});
+
+    transmit(x);
     data_send_step += 1;
-    if(data_send_step < px){
-        simprint.fmt(
-            "recv task activated again, step {d}", 
-            .{data_send_step});
-        @activate(recv_task_id);}
-
-    else{
-        @activate(exit_task_id);
-    }
+    if(data_send_step == @as(u16, px*nprobe)){
+        @activate(exit_task_id);}
 }
+
 
 comptime {
     @export_symbol(ptr_num_centroids,"num_centroids");
@@ -179,7 +204,7 @@ comptime {
     @export_symbol(ptr_queries, "queries");
     // @export_symbol(ptr_local_topk_ids, "local_topk_ids");
     // @export_symbol(ptr_local_topk_dists, "local_topk_dists");
-    @export_symbol(ptr_local_tiok_pairs, "local_topk_pairs");
+    // @export_symbol(ptr_local_topk_pairs, "local_topk_pairs");
     // @export_symbol(ptr_global_topk_ids, "global_topk_ids");
     // @export_symbol(ptr_global_topk_dists, "global_topk_dists");
     // @export_symbol(ptr_merged, "merged");
@@ -187,7 +212,7 @@ comptime {
 }
 
 comptime {
-    // @bind_local_task(exit_task, exit_task_id);
+    @bind_local_task(exit_task, exit_task_id);
 
     @bind_data_task(recv, recv_task_id);
 
