@@ -1,228 +1,361 @@
 // ivf_select.csl
+// ============================================================================
+// IVF-Select with 2D Tree Reduction over a Subgrid (px,py are GLOBAL coords).
+// - Supports subgrid offset: only PEs in [x_start..x_start+sub_width-1] ×
+//   [y_start..y_start+sub_height-1] run the logic.
+// - Horizontal (row-wise) binary-tree reduce, then Vertical (col-wise) reduce.
+// - Receiving uses a thin blocking wrapper `recv_blocking_into`.
+//   Replace its internals with your project's actual RX API if needed.
+// ============================================================================
+
 param memcpy_params: comptime_struct;
 
-// algorithm / layout parameters
+// -------- Wafer / Subgrid geometry --------
+param pe_width: i16;                // full wafer width (unused by logic)
+param pe_height: i16;               // full wafer height (unused by logic)
 
-param pe_width: i16;               // e.g., 128
-param pe_height: i16;              // e.g., 4
-
-// param C_ramp_to_west: color;
-// param C_recv : color;
+// Colors (may be used by your message layer behind send/recv)
 param C_send : color;
-param C_recv: color;
+param C_recv : color;
 param C_transmit: color;
-param px: i16;
-param num_centroids_per_pe: i16; // e.g., 10
 
-param dim: i16;                    // embedding dimension (e.g., 384)
-param nprobe: i16;                 // requested top-n lists per query
+// -------- GLOBAL coordinates of this PE --------
+param px: i16;                      // GLOBAL column index
+param py: i16;                      // GLOBAL row index
 
-const send_oq: output_queue = @get_output_queue(2);
-const recv_iq: input_queue = @get_input_queue(3);
-const transmit_oq: output_queue = @get_output_queue(4);
-const exit_task_id:   local_task_id = @get_local_task_id(9);
-const recv_task_id: data_task_id = 
-    if      (@is_arch("wse2")) @get_data_task_id(C_recv)
-    else if (@is_arch("wse3")) @get_data_task_id(recv_iq);
-// imports
-const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+// -------- Subgrid placement (GLOBAL) --------
+param x_start: i16;                 // subgrid global x start (inclusive)
+param y_start: i16;                 // subgrid global y start (inclusive)
+param sub_width: i16;               // subgrid width
+param sub_height: i16;              // subgrid height
+
+// -------- Algorithm parameters --------
+param num_centroids_per_pe: i16;    // per-PE centroids
+param dim: i16;                     // embedding dimension (e.g., 384)
+param nprobe: i16;                  // Top-K (pairs) per PE/query
+
+const exit_task_id: local_task_id = @get_local_task_id(9);
+
+// -------- Imports --------
+const sys_mod  = @import_module("<memcpy/memcpy>", memcpy_params);
 const math_lib = @import_module("<math>");
 const simprint = @import_module("<simprint>", .{ .enable = true });
+const mp       = @import_module("<message_passing>",
+                      .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
 
-
-// small helpers / constants
+// -------- Small helpers / constants --------
 const f16_zero: f32 = 0.0;
 
-
-var num_centroids: [1]u32; 
+// -------- Host-populated globals --------
+var num_centroids: [1]u32;
 var ptr_num_centroids: [*]u32 = &num_centroids;
 
-// Global centroids buffer (host will memcpy into this region prior to run)
-
-var centroids_mem: [(dim +1)* num_centroids_per_pe]f32;
+// Centroids are laid out as [(id | dim floats)...] with (dim+1) stride
+var centroids_mem: [(dim + 1) * num_centroids_per_pe]f32;
 var ptr_centroids: [*]f32 = &centroids_mem;
 
 var query_mem: [dim]f32 = @zeros([dim]f32);
 var ptr_queries: [*]f32 = &query_mem;
 
-var recv_buffer = @zeros([1]f32);
+// -------- Work buffers --------
+var recv_buffer = @zeros([nprobe * 2]f32);  // incoming peer TopK buffer
+var ptr_recv_buffer : [*]f32 = &recv_buffer;
+var local_topk_pairs   = @zeros([nprobe * 2]f32);  // this PE's TopK, then merged
+var ptr_local_topk_pairs: [*]f32 = &local_topk_pairs;
+
+// (Optional) tiny buffer example
 var transmit_buffer = @zeros([1]f32);
+const transmit_buf_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &transmit_buffer, .extent = 1 });
 
-const out_dsd = @get_dsd(fabout_dsd, .{
-                .fabric_color = C_send, .extent = 1,
-                .output_queue = send_oq
-              });
-const transmit_dsd = @get_dsd(fabout_dsd, .{
-                .fabric_color = C_transmit, .extent = 1,
-                .output_queue = transmit_oq
-              });
-const src_dsd = @get_dsd(mem1d_dsd, 
-                .{ .base_address = &recv_buffer, .extent = 1 });
-const transmit_buf_dsd = @get_dsd(mem1d_dsd, 
-                .{ .base_address = &transmit_buffer, .extent = 1 });
-var local_topk_pairs: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
-var ptr_local_tiok_pairs: [*]f32 = &local_topk_pairs;
-
+// -------- Debug counters --------
 var data_send_step: u16 = 0;
 var dist_step: u16 = 0;
 
-fn get_id_index(idx: i16) i16 {
-    return idx * 2;
-}
+// ============================================================================
+// Index helpers for pair layout [id0, dist0, id1, dist1, ...]
+// ============================================================================
+fn get_id_index(idx: i16)  i16 { return idx * 2; }
+fn get_dist_index(idx: i16) i16 { return idx * 2 + 1; }
 
-fn get_dist_index(idx: i16) i16 {
-    return idx * 2 + 1;
-}
-
+// ============================================================================
+// Top-K primitives
+// ============================================================================
 fn topk_init() void {
-    // initialize dists to +inf and ids to -1
-    // const offset =   q_idx *   nprobe *2;
     const INF_F32: f32 = @bitcast(f32, @as(u32, 0x7F800000));
     for (@range(i16, nprobe)) |i| {
-        const id_idx =  get_id_index(i);
-        const dist_idx =  get_dist_index(i);
-        local_topk_pairs[id_idx] = @as(f32,-1);        // id
-        local_topk_pairs[dist_idx] = INF_F32; // dist
+        local_topk_pairs[get_id_index(i)]   = @as(f32, -1);
+        local_topk_pairs[get_dist_index(i)] = INF_F32;
     }
-}
-
-fn topk_try_insert(c_idx: i16, candidate_dist: f32) void {
-
-    const candidate_id: f32 = @as(f32,(ptr_centroids[c_idx * (dim + 1)]));
-
-    const worst = local_topk_pairs[ get_dist_index(nprobe - 1)];
-    if (candidate_dist >= worst) return;
-
-    var pos: i16 = -1;
-    for (@range(i16, nprobe)) |i| {
-        const d = local_topk_pairs[ get_dist_index(i)];
-        if (candidate_dist < d) {
-            pos = i;
-            break;
-        }
-    }
-    if (pos == -1) return;
-
-    var i = @as(i16, nprobe - 1);
-    while (i > pos) : (i -= 1) {
-        const from =   get_dist_index(i - 1);
-        const to =   get_dist_index(i);
-        local_topk_pairs[to - 1] = local_topk_pairs[from - 1]; // id
-        local_topk_pairs[to] = local_topk_pairs[from];         // dist
-    }
-
-    const id_pos =   get_id_index(pos);
-    const dist_pos =   get_dist_index(pos);
-    local_topk_pairs[id_pos] = candidate_id;
-    local_topk_pairs[dist_pos] = candidate_dist;
 }
 
 fn l2_sq_dist(c_idx: i16) f32 {
-    // pointers into flat arrays
-    const c_base =   c_idx  * (dim+1) + 1; // skip the first element (centroid id);
-
+    // centroid layout: [id, c0, c1, ..., c{dim-1}]
+    const c_base = c_idx * (dim + 1) + 1; // skip id
     var acc: f32 = 0.0;
     for (@range(i16, dim)) |d| {
-        var qv: f32 = ptr_queries[ d ];
-        var cv: f32 = ptr_centroids[c_base + d ];
+        var qv: f32 = ptr_queries[d];
+        var cv: f32 = ptr_centroids[c_base + d];
         var diff: f32 = qv - cv;
-        // multiply-accumulate
         acc += diff * diff;
     }
     return acc;
 }
 
+fn topk_try_insert(c_idx: i16, candidate_dist: f32) void {
+    const candidate_id: f32 = @as(f32, (ptr_centroids[c_idx * (dim + 1)]));
+    const worst = local_topk_pairs[get_dist_index(nprobe - 1)];
+    if (candidate_dist >= worst) return;
+
+    var pos: i16 = -1;
+    for (@range(i16, nprobe)) |i| {
+        const d = local_topk_pairs[get_dist_index(i)];
+        if (candidate_dist < d) { pos = i; break; }
+    }
+    if (pos == -1) return;
+
+    var i = @as(i16, nprobe - 1);
+    while (i > pos) : (i -= 1) {
+        const from = get_dist_index(i - 1);
+        const to   = get_dist_index(i);
+        local_topk_pairs[to - 1] = local_topk_pairs[from - 1]; // id
+        local_topk_pairs[to]     = local_topk_pairs[from];     // dist
+    }
+
+    local_topk_pairs[get_id_index(pos)]   = candidate_id;
+    local_topk_pairs[get_dist_index(pos)] = candidate_dist;
+}
+
+fn compute_local_topk_for_all_queries() void {
+    topk_init();
+    simprint.fmt(
+        "PE({d}, {d}) need to process {d} data",
+        .{@as(u16,px), @as(u16, py), @as(u16, ptr_num_centroids[0])}
+    );
+    for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+        const dist = l2_sq_dist(c);
+        topk_try_insert(c, dist);
+    }
+    simprint.fmt(
+        "PE({d}, {d}) complete the result {f} {f} {f} {f} {f} {f} {f} {f} {f} {f}",
+        .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+          local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7],local_topk_pairs[8], local_topk_pairs[9]}
+    );
+}
+
+// ============================================================================
+// Two-way Top-K merge: A <- merge_k(A, B)
+// ============================================================================
+fn merge_topk_pairs_inplace(A: [*]f32, B: [*]f32, k: i16) void {
+    var tmp: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
+    var ia: i16 = 0;
+    var ib: i16 = 0;
+    var it: i16 = 0;
+
+    while (it < k and ia < k and ib < k) : (it += 1) {
+        const da = A[get_dist_index(ia)];
+        const db = B[get_dist_index(ib)];
+        if (da <= db) {
+            tmp[get_id_index(it)]   = A[get_id_index(ia)];
+            tmp[get_dist_index(it)] = da;
+            ia += 1;
+        } else {
+            tmp[get_id_index(it)]   = B[get_id_index(ib)];
+            tmp[get_dist_index(it)] = db;
+            ib += 1;
+        }
+    }
+    while (it < k and ia < k) : (it += 1) {
+        tmp[get_id_index(it)]   = A[get_id_index(ia)];
+        tmp[get_dist_index(it)] = A[get_dist_index(ia)];
+        ia += 1;
+    }
+    while (it < k and ib < k) : (it += 1) {
+        tmp[get_id_index(it)]   = B[get_id_index(ib)];
+        tmp[get_dist_index(it)] = B[get_dist_index(ib)];
+        ib += 1;
+    }
+    for (@range(i16, k)) |i| {
+        A[get_id_index(i)]   = tmp[get_id_index(i)];
+        A[get_dist_index(i)] = tmp[get_dist_index(i)];
+    }
+    simprint.fmt(
+        "PE({d}, {d}) merge the result {f} {f} {f} {f} {f} {f} {f} {f} {f} {f}",
+        .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+          local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7],local_topk_pairs[8], local_topk_pairs[9]}
+    );
+    
+}
+
+// ============================================================================
+// RX thin wrapper (blocking):
+// ============================================================================
+fn recv_blocking_into(buf: anytype) void {
+    // If your API differs (e.g., returns length or has a different param order),
+    mp.recv_message(buf,.{.unblock = @get_local_task_id(8) });
+
+}
+
+// ============================================================================
+// 1D Binary-tree reduce on ROW (horizontal): right -> left
+// Uses LOCAL indices (lx) for stride logic; SEND uses GLOBAL coords (px,py).
+// Only runs if this PE is inside the subgrid.
+// ============================================================================
+fn reduce_along_cols() void {
+    const K: u16 = @as(u16, nprobe * 2);
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+
+    if (lx < 0 or lx >= sub_width or ly < 0 or ly >= sub_height) return;
+
+    var stride: i16 = 1;
+    while (stride < sub_width) : (stride <<= 1) {
+        const block = stride << 1;
+        const in_block_pos = lx % block;
+
+        if (in_block_pos == stride) {
+            // Sender -> left partner (GLOBAL coords)
+            const partner_local_x = lx - stride;
+            if (partner_local_x >= 0) {
+                const dest_col = px - stride;
+                mp.send_message(@as(u16, dest_col), @as(u16, py),
+                             ptr_local_topk_pairs , K, .{});
+                data_send_step += 1;
+            }
+            // Senders stop participating further.
+            return;
+        } else if (in_block_pos == 0) {
+            // Receiver <- right partner (if exists inside subgrid)
+            const partner_local_x = lx + stride;
+            if (partner_local_x < sub_width) {
+                var sc: u16 = 0;
+                var sr: u16 = 0;
+                recv_blocking_into(ptr_recv_buffer);
+                merge_topk_pairs_inplace(ptr_local_topk_pairs , &recv_buffer, nprobe);
+            }
+            // Continue to next stride if receiver
+        } else {
+            // Neither sender nor receiver (e.g., "orphan" due to width not power of 2)
+            return;
+        }
+    }
+}
+
+// ============================================================================
+// 1D Binary-tree reduce on COLUMN (vertical): down -> up
+// Only LOCAL column leaders (lx==0 after horizontal reduce) should call this.
+// ============================================================================
+fn reduce_along_rows() void {
+    simprint.fmt(
+        "PE ({d},{d}) start to reduce along row",
+        .{@as(u16,px), @as(u16,py)}
+    );
+    const K: u16 = @as(u16, nprobe * 2);
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+
+    if (lx < 0 or lx >= sub_width or ly < 0 or ly >= sub_height) return;
+
+    var stride: i16 = 1;
+    while (stride < sub_height) : (stride <<= 1) {
+        const block = stride << 1;
+        const in_block_pos = ly % block;
+
+        if (in_block_pos == stride) {
+            // Sender -> upper partner (GLOBAL coords)
+            const partner_local_y = ly - stride;
+            if (partner_local_y >= 0) {
+                const dest_row = py - stride;
+                mp.send_message(@as(u16, px), @as(u16, dest_row),
+                             ptr_local_topk_pairs, K, .{});
+                data_send_step += 1;
+            }
+            return;
+        } else if (in_block_pos == 0) {
+            // Receiver <- lower partner (if exists inside subgrid)
+            const partner_local_y = ly + stride;
+            if (partner_local_y < sub_height) {
+                var sc: u16 = 0;
+                var sr: u16 = 0;
+                recv_blocking_into(ptr_recv_buffer);
+                merge_topk_pairs_inplace(&local_topk_pairs, &recv_buffer, nprobe);
+            }
+        } else {
+            return;
+        }
+    }
+}
+
+// ============================================================================
+// Tasks / Top-level kernel
+// ============================================================================
 task exit_task() void {
-    simprint.fmt("ivf_select done, total dist steps: {d}", .{@as(u16,dist_step)});
+    simprint.fmt("PE ({d},{d}) exit",
+        .{@as(u16, px), @as(u16, py)});
     sys_mod.unblock_cmd_stream();
 }
 
-// Compute local Top-K for ALL queries on this PE
-fn compute_local_topk_for_all_queries() void {
-    // topk_init();
-    // send_data(@as(f32,px));
-
-    for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
-        dist_step += 1;
-        const dist = l2_sq_dist(c);
-        send_data( ptr_centroids[c * (dim + 1)]);
-        send_data( dist);
-        // topk_try_insert (c, dist);
-    }
-    // for (@range(i16, @as(i16, 2))) |c| {
-    //     dist_step += 1;
-    //     const dist = l2_sq_dist(c);
-    //     send_data( ptr_centroids[c * (dim + 1)]);
-    //     send_data( dist);
-    //     // topk_try_insert (c, dist);
-    // }
-}
-
 fn ivf_select() void {
-    simprint.fmt("ivf_select start", .{});
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+
+    // If this PE is not inside the subgrid, do nothing.
+    if (lx < 0 or lx >= sub_width or ly < 0 or ly >= sub_height) {
+        return;
+    }
+
+    simprint.fmt("ivf_select start: global=({d},{d}) local=({d},{d}) sub=({d}x{d} at {d},{d})\n",
+        .{@as(u16, px), @as(u16, py),
+          @as(u16, lx), @as(u16, ly),
+          @as(u16, sub_width), @as(u16, sub_height),
+          @as(u16, x_start), @as(u16, y_start)});
+
+    mp.init();
+
+    // 1) Local Top-K
     compute_local_topk_for_all_queries();
-    // const data_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &local_topk_pairs, .extent = nprobe * 2 });
-    // simprint.fmt(
-    //     "ivf_select done, local topk first 4 pairs: {f}, {f}, {f}, {f}", 
-    //     .{local_topk_pairs[0], local_topk_pairs[1], local_topk_pairs[2], local_topk_pairs[3]});
-    // @fmovs(out_dsd, data_dsd, .{ .async = true});
 
+    // 2) Horizontal (row-wise) tree reduce
+    reduce_along_cols();
+
+    // 3) Vertical (col-wise) tree reduce: only local column leaders (lx==0)
+    if (lx == 0) {
+        reduce_along_rows();
+    }
+
+    // 4) Global root for this subgrid is (lx,ly) == (0,0) i.e., (px,py) == (x_start,y_start)
+    if (lx == 0 and ly == 0) {
+        simprint.fmt(
+            "GLOBAL TOPK ready at root ({d},{d})",
+            .{@as(u16, px), @as(u16, py)});
+        // Host can read "local_topk_pairs" from this tile via exported symbol.
+        // Or transmit via a known color/channel if desired.
+    }
+    @activate(exit_task_id);
+
+    // sys_mod.unblock_cmd_stream();
 }
 
-fn send_data(x: f32) void{
-    simprint.fmt(
-        "PE{d} send_data task activated at dist_step {d},  data sent: {f}", 
-        .{@as(u16,px), @as(u16,dist_step), x});
-    recv_buffer[0] = x;
-    
-    @fmovs(out_dsd, src_dsd);
-}
-
-fn transmit_date(x: f32) void{
-    simprint.fmt(
-        "PE{d} transmit_data task activated at dist_step {d},  data transmitted: {f}", 
-        .{@as(u16,px), @as(u16,dist_step), x});
-    transmit_buffer[0] = x;
-    @fmovs(transmit_dsd, transmit_buf_dsd);
-}
-
-task recv(x: f32) void {
-    simprint.fmt(
-        "PE {d} recv task activated, step {d}, data received: {f}", 
-        .{@as(u16,px),data_send_step, x});
-
-    transmit(x);
-    data_send_step += 1;
-    if(data_send_step == @as(u16, px*nprobe)){
-        @activate(exit_task_id);}
-}
-
-
+// ============================================================================
+// Exported symbols
+// ============================================================================
 comptime {
-    @export_symbol(ptr_num_centroids,"num_centroids");
-    @export_symbol(ptr_centroids, "centroids");
-    @export_symbol(ptr_queries, "queries");
-    // @export_symbol(ptr_local_topk_ids, "local_topk_ids");
-    // @export_symbol(ptr_local_topk_dists, "local_topk_dists");
-    // @export_symbol(ptr_local_topk_pairs, "local_topk_pairs");
-    // @export_symbol(ptr_global_topk_ids, "global_topk_ids");
-    // @export_symbol(ptr_global_topk_dists, "global_topk_dists");
-    // @export_symbol(ptr_merged, "merged");
-    // @export_symbol(ptr_recv_buf, "recv_buf");
+    @export_symbol(ptr_num_centroids,      "num_centroids");
+    @export_symbol(ptr_centroids,          "centroids");
+    @export_symbol(ptr_queries,            "queries");
+    @export_symbol(ptr_local_topk_pairs,   "local_topk_pairs");
 }
 
+// ============================================================================
+// Bind tasks
+// ============================================================================
 comptime {
     @bind_local_task(exit_task, exit_task_id);
-
-    @bind_data_task(recv, recv_task_id);
-
-    if (@is_arch("wse3")) {
-        @initialize_queue(recv_iq, .{ .color = C_recv });
-        @initialize_queue(send_oq, .{ .color = C_send });
-    }
+    // All send/recv queues are owned by <message_passing> and your fabric config.
 }
 
-// export symbol for host to call
+// ============================================================================
+// Export entry
+// ============================================================================
 comptime {
     @export_symbol(ivf_select);
 }

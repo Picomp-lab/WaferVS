@@ -1,11 +1,66 @@
 param memcpy_params: comptime_struct;
+param px: i16;
+param py: i16;
+param sub_dim: u16;
+param nprobe: u16;
+param chunk_len: u16;
+
+//input
+var codebook_chunk_flat: [chunk_len * sub_dim]f32 = @zeros([chunk_len * sub_dim]f32);
+var ptr_codebook_chunk_flat: [*]f32 = &codebook_chunk_flat;
+
+var residual_sub: [nprobe * sub_dim]f32 = @zeros([nprobe * sub_dim]f32);
+var ptr_residual_sub: [*]f32 = &residual_sub;
+
+
+// output
+var lut: [nprobe * chunk_len]f32 = @zeros([nprobe * chunk_len]f32);
+var ptr_lut: [*]f32 = &lut;
+
+
+// import module
+const simprint = @import_module("<simprint>", .{ .enable = true });
 const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
 
-fn build_lut() void{
-    sys_mod.unblock_cmd_stream();
+// utilities
+fn flat_idx(k: i16, t: i16, stride: i16) i16 {
+    // 返回 k * stride + t
+    return k * stride + t;
+}
+
+
+// -------------------- 入口任务 --------------------
+fn build_lut() void {
+    // 允许 Host 流式下发
+
+    // ===== 3) 读入 codebook_chunk（拍平成 1D：长度 k_len*dsub 的 f32）=====
+
+    // =====  计算 LUT 段 =====
+    for (@range(i16, chunk_len)) |k| {
+        var acc: f32 = 0.0;
+
+        // codebook_chunk 的第 k 个码字向量在拍平数组中的起始偏移
+        const row_off: i16 = k * @as(i16,sub_dim);
+
+        // L2 距离平方
+        for (@range(i16, sub_dim)) |t| {
+            const cb = codebook_chunk_flat[row_off + t];
+            const diff = residual_sub[t] - cb;
+            acc += diff * diff;
+        }
+        lut[k] = acc;
+    }
+    simprint.fmt(
+        "PE ({d}, {d}) finish its lut ",
+        .{@as(u16,px), @as(u16, py)}
+    );
+
+ 
 }
 
 comptime {
+    @export_symbol(ptr_codebook_chunk_flat, "codebook_chunk_flat");
+    @export_symbol(ptr_lut, "lut");
     @export_symbol(build_lut);
 
 }

@@ -7,9 +7,15 @@ print("数据类型:", centroids.dtype)
 
 
 print(f"总质心数: {total_centroids}")
-print(f"质心示例: {centroids[0]}")
+# print(f"质心示例: {centroids[0]}")
 
-# index = faiss.read_index("data/ivf_pq_index.faiss")
+index = faiss.read_index("data/ivf_pq_index.faiss")
+pq = index.pq
+ks = 1 << pq.nbits
+print("ks is ", ks)## the dimension of code
+codebooks = faiss.vector_to_array(pq.centroids).reshape(pq.M, ks, pq.dsub)
+print(" The shape of Codebook", codebooks.shape)
+
 
 # print("Index type:", type(index))
 # print("维度 d:", index.d)

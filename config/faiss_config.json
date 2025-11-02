@@ -10,7 +10,9 @@
     },
     "pq_params": {
         "m": 8,
-        "bits": 8
+        "sub_dim":48,
+        "bits": 8,
+        "chunks":256
     }
 }
     

@@ -295,7 +295,8 @@ def main():
     # -------------------------------------------------------------------------- #
     # Get the IVF list centroids from trained file
     rag_dtype = MemcpyDataType.MEMCPY_32BIT
-    width_computer = WIDTH - column_reduce  # width for computer core
+    # width_computer = WIDTH - column_reduce  # width for computer core
+    width_computer = WIDTH   # width for computer core
     selector_start_y = rows_embed           # selector start y position
     num_selector_pe = rows_selector * (width_computer) # num of pe for selector
 
@@ -370,78 +371,66 @@ def main():
     # ------------------------------ Select IVF List---------------------------- #
     # -------------------------------------------------------------------------- #
     #TODO
-    query_embedding = np.full((num_selector_pe, embedding_dims), 1, dtype=np.float32)
-    print("Shape:", query_embedding.shape)
+    query_embedding = np.full(embedding_dims, 1, dtype=np.float32)
+    query_embedding_list = np.tile(query_embedding, num_selector_pe)
+    print("Shape:", query_embedding_list.shape)
     # print("Example [0][:10]:", query_embedding[0][:10]) 
 
     # Send the query to inference core
-    query_embedding_u32 = input_array_to_u32(query_embedding.ravel(),1, 1)
+    query_embedding_list_u32 = input_array_to_u32(query_embedding_list.ravel(),1, 1)
     runner.memcpy_h2d(
-        symbol_queries, query_embedding_u32, 0, selector_start_y, width_computer, rows_selector, embedding_dims,
+        symbol_queries, query_embedding_list_u32, 0, selector_start_y, width_computer, rows_selector, embedding_dims,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
     print("send query data success")
 
-    runner.launch("ivf_select", nonblock = True)
-    # print("start time is", time.time())
+    print("start time is", time.time())
+
+    
     #
-    # print("launched start_reduce", time.time())
+    print("launched start_reduce", time.time())
     # runner.launch("ivf_select", nonblock = True)
-    runner.launch("start_reduce", nonblock = False)
-
+    # runner.launch("start_reduce", nonblock = False)
+    task_handle = runner.launch("ivf_select", nonblock = False)
     print("launch ivf_select successfully")
-    # Fetch the  num_centroids send 
-    # debug_1d_u32 = np.zeros(1, dtype=np.uint32)
-    # runner.memcpy_d2h(
-    #     debug_1d_u32, symbol_centroids, 0, selector_start_y, 1, 1, 1,
-    #     streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
-    # )
-    # print("fetch num_centroids successfully")
-    # print("First centroid data:", debug_1d_u32[0])
-        
+    # runner.task_wait(task_handle)
 
-    # Fetch the selected centroids
 
-    # symbol_centroids_id = runner.get_id("local_topk_pairs")
-    # debug_1d_u32 = np.zeros(nprobe * 2, dtype=np.float32)
-    # runner.memcpy_d2h(
-    #     debug_1d_u32, symbol_centroids_id, 0, selector_start_y, 1, 1, nprobe * 2,
-    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    # )
-    # print("fetch local topk successfully")
-    # print(debug_1d_u32)
-    # # for i in range(0,nprobe*2,2):
-    # #     print(f"{debug_1d_u32[i]}, distance: {debug_1d_u32[i+1]}" )
-    # #     debug_1d_u32 = np.zeros(1, dtype=np.uint32)
+    selector_result_array = np.zeros(nprobe * 2, dtype=np.float32)
+    selector_symbol = runner.get_id("local_topk_pairs")
+    runner.memcpy_d2h(
+        selector_result_array, selector_symbol, 0, selector_start_y, 1, 1, nprobe * 2,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+    print("fetch centroids successfully")
+    print(selector_result_array)
+    centroid_indices = selector_result_array[::2].astype(int)
+    print("选中的 centroid 索引:", centroid_indices)
+    selected_centroids = centroids[centroid_indices]
+    print("提取的 centroid 向量形状:", selected_centroids.shape)
 
-    # recv_buf_id = runner.get_id("recv_buf")
-    # recv_buf_array = np.zeros(nprobe * 2, dtype=np.float32)
-    # runner.memcpy_d2h(
-    #     recv_buf_array, recv_buf_id, 0, selector_start_y, 1, 1, nprobe * 2,
-    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    # )
-    # print("recv_buf is ",recv_buf_array)
-
-    # merged_id = runner.get_id("merged")
-    # merged_1d_f32 = np.zeros(nprobe * 2, dtype=np.float32)
-    # runner.memcpy_d2h(
-    #     merged_1d_f32, merged_id, 0, selector_start_y, 1, 1, nprobe * 2 ,
-    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    # )
-    # print("fetch merge topk successfully")
-    # print(merged_1d_f32)
-    # for i in range(0,nprobe*2,2):
-    #     print(f"Merged id {merged_1d_f32[i]} : {merged_1d_f32[i+1]}" )
+    residuals = selected_centroids   # (nprobe, dim)
+    print("提取的 centroid 向量形状:", selected_centroids.shape)
     
+    # -------------------------------------------------------------------------- #
+    # ------------------------------ LUT build--------------- #
+    # -------------------------------------------------------------------------- #
+    # TODO 
+    ### set the parameter to config
+    m = 8
+    dsub = embedding_dims / m
+    ## read the data set
+    index = faiss.read_index("data/ivf_pq_index.faiss")
+    pq = index.pq
+    ks = 1 << pq.nbits
+    print("ks is ", ks)## the dimension of code
+    codebooks = faiss.vector_to_array(pq.centroids).reshape(pq.M, ks, pq.dsub)
+    print(" The shape of Codebook", codebooks.shape)
     
-    # debug_1d_u32 = np.zeros(1, dtype=np.uint32)
-    # runner.memcpy_d2h(
-    #     debug_1d_u32, symbol_centroids, 0, selector_start_y, 1, 1, 1,
-    #     streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
-    # )
-    # print("fetch centroids successfully")
-    # assert debug_1d_u32[0] == centroids_array_u32[0]    
-    # print("verify centroids successfully")
+
+    
+
+
 
 
     # -------------------------------------------------------------------------- #

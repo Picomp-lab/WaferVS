@@ -56,6 +56,8 @@ param column_reduce: i16; //column for reduce in selector
 
 // Parameters for LUT
 param rows_lut: i16; //rows for lut
+param sub_dim: i16;
+param chunk_len: i16;
 
 // Parameters for retrieval
 param rows_retrieval: i16; //rows for retrieval;
@@ -124,7 +126,8 @@ layout {
     const RX_R_TX_N = .{.rx = .{RAMP}, .tx=.{NORTH}};
     const RX_S_TX_N = .{.rx = .{SOUTH}, .tx=.{NORTH}};
 
-    const width_computer = WIDTH - column_reduce;
+    // const width_computer = WIDTH - column_reduce;
+    const width_computer = WIDTH;
 
     
 
@@ -143,96 +146,30 @@ layout {
                     
                 });
             }else if (py < rows_embed + rows_selector){
-                if(px < width_computer ){  // columns for compute
-                    if(px %2 ==0){
-                        const C_selector_row_send = C_selector_row_1;
-                        const C_selector_row_recv = C_selector_row_2;
-                        @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
-                            .px= px,
-                            .C_send = C_selector_row_send,
-                            .C_recv = C_selector_row_recv,
-                            .C_transmit = C_trnasmit_row,
-                            .pe_width= WIDTH,
-                            .pe_height = HEIGHT,
-                            .dim = embedding_dims,
-                            .num_centroids_per_pe = num_centroids_per_pe,
-                            .nprobe=nprobe,
-                            .memcpy_params = memcpy_params,
-                        });
-                        @set_color_config(px,py,C_selector_row_1,.{.routes=RX_R_TX_E});
-                        @set_color_config(px,py,C_selector_row_2,.{.routes=RX_W_TX_R});
-                        @set_color_config(px,py,C_trnasmit_row,.{.routes=RX_W_TX_E});
-                    }else{
-                        const C_selector_row_send = C_selector_row_2;
-                        const C_selector_row_recv = C_selector_row_1;
-                        @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
-                            .px= px,
-                            .C_send = C_selector_row_send,
-                            .C_recv = C_selector_row_recv,
-                            .C_transmit = C_trnasmit_row,
-                            .pe_width= WIDTH,
-                            .pe_height = HEIGHT,
-                            .dim = embedding_dims,
-                            .num_centroids_per_pe = num_centroids_per_pe,
-                            .nprobe=nprobe,
-                            .memcpy_params = memcpy_params,
-                        });
-                        @set_color_config(px,py,C_selector_row_2,.{.routes=RX_R_TX_E});
-                        @set_color_config(px,py,C_selector_row_1,.{.routes=RX_W_TX_R});
-                        @set_color_config(px,py,C_trnasmit_row,.{.routes=RX_W_TX_E});
-                    }
-                }else{   // columns for reduce
-                    if(px % 2 ==0){
-                        const C_selector_row_send = C_selector_row_1;
-                        const C_selector_row_recv = C_selector_row_2;
-                        @set_tile_code(px,py,"retrieval/reduce.csl", .{
-                            .computer_width = width_computer,
-                            .height= rows_selector,
-                            .column_reduce= column_reduce,
-                            .x= px - width_computer,
-                            .y= py - rows_embed,
-                            .C_row_recv= C_selector_row_send,
-                            .C_row_send= C_selector_row_recv,
-                            .C_column_recv = C_selector_column_recv,
-                            .C_column_send = C_selector_column_send,
-                            .width_computer= width_computer,
-                            .dim = embedding_dims,
-                            .nprobe=nprobe,
-                            .memcpy_params = memcpy_params,
-                        });
-                        @set_color_config(px,py,C_selector_row_1,.{.routes=RX_R_TX_E});
-                        @set_color_config(px,py,C_selector_row_2,.{.routes=RX_W_TX_R});
-                        // @set_color_config(px,py,C_selector_column_send,.{.routes=RX_R_TX_N});
-                        // @set_color_config(px,py,C_selector_column_recv,.{.routes=RX_S_TX_R});
-                    }else{
-                        const C_selector_row_send = C_selector_row_2;
-                        const C_selector_row_recv = C_selector_row_1;
-                        @set_tile_code(px,py,"retrieval/reduce.csl", .{
-                            .computer_width = width_computer,
-                            .height= rows_selector,
-                            .column_reduce= column_reduce,
-                            .x= px - width_computer,
-                            .y= py - rows_embed,
-                            .C_row_recv= selector_row_send,
-                            .C_row_send= selector_row_recv,
-                            .C_column_recv = C_selector_column_recv,
-                            .C_column_send = C_selector_column_send,
-                            .width_computer= width_computer,
-                            .dim = embedding_dims,
-                            .nprobe=nprobe,
-                            .memcpy_params = memcpy_params,
-                        });
-                        @set_color_config(px,py,C_selector_row_2,.{.routes=RX_R_TX_E});
-                        @set_color_config(px,py,C_selector_row_1,.{.routes=RX_W_TX_R});
-                        // @set_color_config(px,py,C_selector_column_send,.{.routes=RX_R_TX_N});
-                        // @set_color_config(px,py,C_selector_column_recv,.{.routes=RX_S_TX_R});
-                    }
-                }
+                // columns for compute
+ 
+                @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
+                    .px = px,
+                    .py = py,
+                    .x_start = 0,
+                    .y_start = rows_embed,
+                    .sub_width= WIDTH,
+                    .sub_height = rows_selector,
+                    .dim = embedding_dims,
+                    .num_centroids_per_pe = num_centroids_per_pe,
+                    .nprobe=nprobe,
+                    .memcpy_params = memcpy_params,
+                });
+
 
             }else if(py < rows_embed + rows_selector + rows_lut){
                 @set_tile_code(px,py,"retrieval/lut_build.csl", .{
                     .memcpy_params = memcpy_params,
-
+                    .px = px,
+                    .py = py,
+                    .sub_dim = sub_dim,
+                    .nprobe = nprobe,
+                    .chunk_len = chunk_len
                 });
             }else if(py < rows_embed+ rows_selector + rows_lut + rows_retrieval){
                 @set_tile_code(px, py, "retrieval/pq_scan.csl", .{
@@ -318,6 +255,9 @@ layout {
     @export_name("recv_buf",[*]f32,true);
 
 
+    // export for lut
+    @export_name("codebook_chunk_flat",[*]f32, true);
+    @export_name("lut", [*]f32, true);
     // export functions
     @export_name("embedding_query",fn()void);
 

@@ -27,7 +27,7 @@ if [ -f $CONFIG ]; then
     HEIGHT=$(jq -r '.hardware_layout.height' $CONFIG)
     ROWS_EMBED=$(jq -r '.hardware_layout.rows_embedding' $CONFIG)
     ROWS_SELECT=$(jq -r '.hardware_layout.rows_selection' $CONFIG)
-    ROW_LUT=$(jq -r '.hardware_layout.rows_lut' $CONFIG)
+    ROWS_LUT=$(jq -r '.hardware_layout.rows_lut' $CONFIG)
     ROWS_RETRIEVAL=$(jq -r '.hardware_layout.rows_retrieval' $CONFIG)
     
     # 2. embedding_config 模块（向量嵌入参数）
@@ -63,7 +63,7 @@ else
     HEIGHT=24
     ROWS_EMBED=4
     ROWS_SELECT=4
-    ROW_LUT=4
+    ROWS_LUT=4
     ROWS_RETRIEVAL=4
     EMBED_DIM=128
     NPROBE=5
@@ -81,6 +81,14 @@ else
     NUM_CENTROIDS=100
 fi
 
+if [ -f $FAISS_CONFIG ]; then
+    echo "Use faiss config values from $FAISS_CONFIG."
+    SUB_DIM=$(jq -r '.pq_params.sub_dim' $FAISS_CONFIG)
+    NLIST=$(jq -r '.ivf_params.nlist' $FAISS_CONFIG)
+    CHUNKS=$(jq -r '.pq_params.chunks' $FAISS_CONFIG)
+    SUB_SPACE=$(jq -r '.pq_params.m' $FAISS_CONFIG)
+fi
+
 FABRIC_W=$(($WIDTH + 7))
 FABRIC_H=$(($HEIGHT + 2))
 
@@ -95,7 +103,11 @@ pe_num_p_group=$(($P / $GROUP_NUM))
 root_1st_phase=$((pe_num_p_group / 2))
 root_2nd_phase=$(((($GROUP_NUM / 2) * pe_num_p_group) + root_1st_phase))
 
-num_centroids_per_pe=$(echo "($NUM_CENTROIDS + ($ROWS_SELECT * ($WIDTH -$COLUMN_REDUCE )) - 1)/($ROWS_SELECT * ($WIDTH-$COLUMN_REDUCE))" | bc)
+# num_centroids_per_pe=$(echo "($NUM_CENTROIDS + ($ROWS_SELECT * ($WIDTH -$COLUMN_REDUCE )) - 1)/($ROWS_SELECT * ($WIDTH-$COLUMN_REDUCE))" | bc)
+num_centroids_per_pe=$(( (NUM_CENTROIDS + (ROWS_SELECT * WIDTH) - 1) / (ROWS_SELECT * WIDTH) ))
+num_pe_group=$(( ($WIDTH * $ROWS_LUT) / $SUB_SPACE ))
+num_chunk_per_pe=$(( ($CHUNKS + $num_pe_group - 1) / $num_pe_group ))
+
 
 echo "P: $P"
 echo "BSZ: $BSZ"
@@ -114,15 +126,49 @@ echo "WIDTH: $WIDTH"
 echo "HEIGHT: $HEIGHT"
 echo "ROWS_EMBED: $ROWS_EMBED"
 echo "ROWS_SELECT: $ROWS_SELECT"
-echo "ROWS_LUT: $ROW_LUT"
+echo "ROWS_LUT: $ROWS_LUT"
 echo "ROWS_RETRIEVAL: $ROWS_RETRIEVAL"
 echo "centroids_per_pe: $num_centroids_per_pe"
 echo "EMBED_DIM: $EMBED_DIM"
 
-cslc --arch=wse3 ./src/layout.csl --fabric-dims="$FABRIC_W","$FABRIC_H" --fabric-offsets=4,1 \
-    --params=column_reduce:"$COLUMN_REDUCE",num_centroids_per_pe:"$num_centroids_per_pe",WIDTH:"$WIDTH",HEIGHT:"$HEIGHT",rows_embed:"$ROWS_EMBED",rows_selector:"$ROWS_SELECT",rows_lut:"$ROW_LUT",rows_retrieval:"$ROWS_RETRIEVAL",embedding_dims:"$EMBED_DIM",nprobe:"$NPROBE",topk:"$TOPK",query_precision:"$QUERY_PRECISION",P:"$P",bsz:"$BSZ",dim_p_pe:"$dim_p_pe",pes_p_head:"$pes_p_head",pes_p_kv_head:"$pes_p_kv_head",head_dim_p_pe:"$head_dim_p_pe",seq_len_p_pe:"$seq_len_p_pe",ffn_dim_p_pe:"$ffn_dim_p_pe",pe_num_p_group:"$pe_num_p_group",root_1st_phase:"$root_1st_phase",root_2nd_phase:"$root_2nd_phase" \
-    -o out --memcpy --channels 1 --max-inlined-iterations 256
+echo "SubDim: $SUB_DIM"
+echo "NLIST: $NLIST"
+echo "CHUNKS: $CHUNKS"
+echo "CHUNK_LEN: $num_chunk_per_pe"
+echo "NUM_PE_GROUP: $num_pe_group"
+echo "SUB_SPACE: $SUB_SPACE"
 
+PARAMS="chunk_len:$num_chunk_per_pe,\
+sub_dim:$SUB_DIM,\
+column_reduce:$COLUMN_REDUCE,\
+num_centroids_per_pe:$num_centroids_per_pe,\
+WIDTH:$WIDTH,\
+HEIGHT:$HEIGHT,\
+rows_embed:$ROWS_EMBED,\
+rows_selector:$ROWS_SELECT,\
+rows_lut:$ROWS_LUT,\
+rows_retrieval:$ROWS_RETRIEVAL,\
+embedding_dims:$EMBED_DIM,\
+nprobe:$NPROBE,\
+topk:$TOPK,\
+query_precision:$QUERY_PRECISION,\
+P:$P,\
+bsz:$BSZ,\
+dim_p_pe:$dim_p_pe,\
+pes_p_head:$pes_p_head,\
+pes_p_kv_head:$pes_p_kv_head,\
+head_dim_p_pe:$head_dim_p_pe,\
+seq_len_p_pe:$seq_len_p_pe,\
+ffn_dim_p_pe:$ffn_dim_p_pe,\
+pe_num_p_group:$pe_num_p_group,\
+root_1st_phase:$root_1st_phase,\
+root_2nd_phase:$root_2nd_phase"
+
+cslc --arch=wse3 ./src/layout.csl \
+  --fabric-dims="$FABRIC_W","$FABRIC_H" \
+  --fabric-offsets=4,1 \
+  --params="$PARAMS" \
+  -o out --memcpy --channels 1 --max-inlined-iterations 512
 
 cs_python src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG
 # python3 src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG

@@ -26,13 +26,20 @@ const row_recieve_task_id: local_task_id = @get_local_task_id(8);
 const inner_reduce_task_id: local_task_id = @get_local_task_id(10);
 const row_reduce_task_id: local_task_id = @get_local_task_id(12);
 const column_reduce_task_id: local_task_id = @get_local_task_id(11);
+const start_reminder_task_id: local_task_id = @get_local_task_id(13);
+const data_recv_task_id: data_task_id =
+    if      (@is_arch("wse2")) @get_data_task_id(C_row_recv)
+    else if (@is_arch("wse3")) @get_data_task_id(row_recv_iq);  
 
 const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
 const layout_mod = @import_module("<layout>");
 const math = @import_module("<math>");
 const simprint = @import_module("<simprint>", .{ .enable = true });
+const mp = @import_module("<message_passing>", .{ .enable_asserts = true,
+                          .input_queue_id = 2, .output_queue_id = 3 });
 
 var recv_buffer: [nprobe * 2]f32;
+var ptr_recv_buffer: [*]f32 = &recv_buffer;
 var local_topk_pairs: [nprobe * 2 ]f32;
 
 
@@ -45,6 +52,7 @@ var process_step: i16 = 0;
 const reduce_total_step: i16 = @as(i16,math.log2(column_reduce));
 const reduce_levels: i16 = @as(i16,math.log2(x+1));
 const row_reduce_steps: i16 = 0;
+
 
 //ultility functions
 fn is_top_row() bool {
@@ -104,63 +112,81 @@ fn merge_topk(local_pairs: [*]f32, recv_pairs: [*]f32, out_pairs: [*]f32, k: i16
     }
 }
 
-
 //indexing functions
 fn id_idx(p: i16) i16   { return 2 * p; }
 fn dist_idx(p: i16) i16 { return 2 * p + 1; }
 
-task row_recieve() void {
-    const recv_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &recv_buffer, .extent = nprobe * 2 });
-    const in_dsd  = @get_dsd(fabin_dsd, .{
-            .fabric_color = C_row_recv, .extent = nprobe * 2,
-            .input_queue = row_recv_iq
-            });   
-    const out_dsd = @get_dsd(fabout_dsd, .{
-            .fabric_color = C_row_send, .extent = nprobe * 2,
-            .output_queue = row_send_oq
-            });
-    @fmovs(recv_dsd, in_dsd);
-    @fmovs(out_dsd, in_dsd);
-    recv_step += 1;
-    @activate(inner_reduce_task_id);
-    if(recv_step < computer_width){
-        @activate(row_recieve_task_id);
-    }
-    else{   //activate row_reduce task
-        for(@range(i16, nprobe)) |i|{
-            simprint.fmt(
-                "reducer {d}, {d} , topk is id: {f}, dist: {f}\n",
-                .{@as(u16,x),@as(u16,y), local_topk_pairs[id_idx(i)], local_topk_pairs[dist_idx(i)]}
-            );
-        }
-        @activate(exit_task_id);
-        // @activate(column_reduce_task_id);
-        // const output_dsd = @get_dsd(fabout_dsd, .{
-        //     .fabric_color = C_send, .extent = nprobe * 2,
-        //     .output_queue = send_oq
-        //     });
+// task row_recieve() void {
+//     const recv_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &recv_buffer, .extent = nprobe * 2 });
+//     const in_dsd  = @get_dsd(fabin_dsd, .{
+//             .fabric_color = C_row_recv, .extent = nprobe * 2,
+//             .input_queue = row_recv_iq
+//             });   
+//     const out_dsd = @get_dsd(fabout_dsd, .{
+//             .fabric_color = C_row_send, .extent = nprobe * 2,
+//             .output_queue = row_send_oq
+//             });
+//     @fmovs(recv_dsd, in_dsd);
+//     @fmovs(out_dsd, in_dsd);
+//     recv_step += 1;
+//     @activate(inner_reduce_task_id);
+//     if(recv_step < computer_width){
+//         @activate(row_recieve_task_id);
+//     }
+//     else{   //activate row_reduce task
+//         for(@range(i16, nprobe)) |i|{
+//             simprint.fmt(
+//                 "reducer {d}, {d} , topk is id: {f}, dist: {f}\n",
+//                 .{@as(u16,x),@as(u16,y), local_topk_pairs[id_idx(i)], local_topk_pairs[dist_idx(i)]}
+//             );
+//         }
+//         @activate(exit_task_id);
+//         // @activate(column_reduce_task_id);
+//         // const output_dsd = @get_dsd(fabout_dsd, .{
+//         //     .fabric_color = C_send, .extent = nprobe * 2,
+//         //     .output_queue = send_oq
+//         //     });
 
-        // const local_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &local_topk_pairs, .extent = nprobe * 2 });
-        // @fmovs(output_dsd, local_dsd);
-        // @activate(row_recieve_task_id);
-    }
+//         // const local_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &local_topk_pairs, .extent = nprobe * 2 });
+//         // @fmovs(output_dsd, local_dsd);
+//         // @activate(row_recieve_task_id);
+//     }
 
+// }
+
+// task inner_reduce() void {
+//     if (is_to_process(process_step)) {
+//         var merged_pairs: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
+
+//         merge_topk(&local_topk_pairs, &recv_buffer, &merged_pairs, nprobe);
+
+//         // 更新本地 topk
+//         for (@range(i16, nprobe * 2)) |i| {
+//             local_topk_pairs[i] = merged_pairs[i];
+//         }
+//     }
+//     process_step += 1;
+// }
+
+
+task data_receive(x: f32) void{
+    simprint.fmt(
+        "data receive at PE {d}, {d} with data {f}",
+        .{@as(u16,layout_mod.get_x_coord()),@as(u16,layout_mod.get_y_coord()), x}
+    );
 }
 
-task inner_reduce() void {
-    if (is_to_process(process_step)) {
-        var merged_pairs: [nprobe * 2]f32 = @zeros([nprobe * 2]f32);
+task start_reminder() void{
+    // mp.init();
+    simprint.fmt(
+        "start reminder at PE {d}, {d}",
+        .{@as(u16,x),@as(u16,y)}
+    );
+    sys_mod.unblock_cmd_stream();
 
-        merge_topk(&local_topk_pairs, &recv_buffer, &merged_pairs, nprobe);
-
-        // 更新本地 topk
-        for (@range(i16, nprobe * 2)) |i| {
-            local_topk_pairs[i] = merged_pairs[i];
-        }
-    }
-    process_step += 1;
+    // mp.recv_message(ptr_recv_buffer, .{ .activate = exit_task_id });
+    // @activate(row_recieve_task_id);
 }
-
 // task row_reduce() void{
 //     const in_dsd  = @get_dsd(fabin_dsd, .{
 //             .fabric_color = C_recv, .extent = nprobe * 2,
@@ -182,18 +208,24 @@ task exit_task() void {
     );
     sys_mod.unblock_cmd_stream();
 }
+
 fn start_reduce() void{
     simprint.fmt(
         "start reduction at PE {d}, {d}",
         .{@as(u16,x),@as(u16,y)}
     );
-    @activate(row_recieve_task_id);
+    // @activate(row_recieve_task_id);
+    @activate(start_reminder_task_id);
 }
 
 comptime {
     @bind_local_task(exit_task, exit_task_id);
-    @bind_local_task(row_recieve, row_recieve_task_id);
-    @bind_local_task(inner_reduce, inner_reduce_task_id);
+    // @bind_local_task(row_recieve, row_recieve_task_id);
+    // @bind_local_task(inner_reduce, inner_reduce_task_id);
+    @bind_local_task(start_reminder, start_reminder_task_id);
+    @bind_data_task(data_receive, data_recv_task_id);
+    // @activate(start_reminder_task_id);
+    
     // @bind_local_task(row_reduce, row_reduce_task_id);
     // @bind_local_task(column_redu, column_reduce_task_id);
     if (@is_arch("wse3")){
