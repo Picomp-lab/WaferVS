@@ -345,7 +345,7 @@ fn ivf_select() void {
 
     // 1) Local Top-K
     compute_local_topk_for_all_queries();
-    // timer.stop(1);
+    timer.stop(1);
     timer.elapsed(1, compute_temp);
 
 
@@ -357,6 +357,8 @@ fn ivf_select() void {
     if (lx == 0) {
         reduce_along_rows();
     }
+    timer.stop(2);
+    timer.stop(0);
     timer.elapsed(2, reduce_temp);
     timer.elapsed(0, total_temp);
 
