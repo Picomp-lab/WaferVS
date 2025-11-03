@@ -501,7 +501,6 @@ def main():
     )
     print("[Selector] send query data success")
 
-
     runner.launch("ivf_select", nonblock = True)
     # runner.launch("start_reduce", nonblock = False)
     # task_handle = runner.launch("ivf_select", nonblock = False)

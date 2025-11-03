@@ -14,7 +14,6 @@ param y_start: i16;
 param width: i16;
 param height: i16;
 
-
 var PQcode: [prefetch_list * chunk_list * (m+1) ]i16 = @zeros([prefetch_list * chunk_list * (m+1) ]i16);
 var ptr_PQcode: [*]i16 = &PQcode;
 var lut_scan: [ks * m]f32 = @zeros([ks * m]f32) ;

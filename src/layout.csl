@@ -188,7 +188,7 @@ layout {
                     .ks = ks,
                     .px= px,
                     .py = py,
-                    .x_start = 0,
+                    .x_start = 0,    
                     .y_start = scan_start,
                     .width = WIDTH,
                     .height = rows_retrieval,
