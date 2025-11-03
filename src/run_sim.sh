@@ -87,6 +87,7 @@ if [ -f $FAISS_CONFIG ]; then
     NLIST=$(jq -r '.ivf_params.nlist' $FAISS_CONFIG)
     CHUNKS=$(jq -r '.pq_params.chunks' $FAISS_CONFIG)
     SUB_SPACE=$(jq -r '.pq_params.m' $FAISS_CONFIG)
+    NQ=$(jq -r '.vector_params.nq' $FAISS_CONFIG)
 fi
 
 FABRIC_W=$(($WIDTH + 7))
@@ -108,7 +109,19 @@ num_centroids_per_pe=$(( (NUM_CENTROIDS + (ROWS_SELECT * WIDTH) - 1) / (ROWS_SEL
 num_pe_group=$(( ($WIDTH * $ROWS_LUT) / $SUB_SPACE ))
 num_chunk_per_pe=$(( ($CHUNKS + $num_pe_group - 1) / $num_pe_group ))
 
-
+# parameters for pq_scan
+# 每个 PE 的可用内存上限（字节）
+MEM_LIMIT=$((40 * 1024- $CHUNKS * $SUB_SPACE * 4))
+echo "MEM_LIMIT: $MEM_LIMIT"
+TOTAL_MEM=$(($WIDTH * $ROWS_RETRIEVAL * $MEM_LIMIT))
+prefetch_list=$(( ($TOTAL_MEM ) / ( $NPROBE * $NQ * ( $SUB_SPACE + 1) * 4) ))
+# the num of chunk each group holds of one list
+chunk_list=$(($NPROBE * $NQ / ($WIDTH * $ROWS_RETRIEVAL )))
+# echo "PREFETCH LIST: $prefetch_list"
+# echo "WIDTH=$WIDTH, ROWS_RETRIEVAL=$ROWS_RETRIEVAL"
+# echo "MEM_LIMIT=$MEM_LIMIT (计算后的值)"
+# echo "TOTAL_MEM=$TOTAL_MEM (分子)"
+# echo "分母: $NPROBE * $NQ * ($SUB_SPACE + 1) * 4 = $(( NPROBE * NQ * (SUB_SPACE + 1) * 4 ))"
 echo "P: $P"
 echo "BSZ: $BSZ"
 echo "DIM: $DIM"
@@ -137,8 +150,15 @@ echo "CHUNKS: $CHUNKS"
 echo "CHUNK_LEN: $num_chunk_per_pe"
 echo "NUM_PE_GROUP: $num_pe_group"
 echo "SUB_SPACE: $SUB_SPACE"
+echo "PREFETCH LIST: $prefetch_list" 
+echo "CHUNK LIST: $chunk_list"
 
-PARAMS="chunk_len:$num_chunk_per_pe,\
+
+PARAMS="chunk_list:$chunk_list,\
+prefetch_list:$prefetch_list,\
+m:$SUB_SPACE,\
+ks:$CHUNKS,\
+chunk_len:$num_chunk_per_pe,\
 sub_dim:$SUB_DIM,\
 column_reduce:$COLUMN_REDUCE,\
 num_centroids_per_pe:$num_centroids_per_pe,\

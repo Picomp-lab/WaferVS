@@ -307,15 +307,37 @@ def main():
     print("Loaded centroids:", centroids.shape)
     print("shape of centroids with id:",centroids_with_id.shape) 
 
-    base_count = total_centroids // num_selector_pe # centroids per PE before padding
-    top_count = int(np.ceil(total_centroids / num_selector_pe))  # centroids per PE after padding
-    padded_total = top_count * num_selector_pe # total centroids after padding
-    padding_needed = padded_total - total_centroids # num of padding centroids
-    if padding_needed > 0:
-        pad_centroids = np.zeros((padding_needed, embedding_dims ), dtype=centroids.dtype)
-        pad_ids = np.arange(total_centroids, total_centroids + padding_needed, dtype=np.int16).reshape(-1, 1)
-        pad_with_id = np.hstack((pad_ids, pad_centroids))
-        centroids_with_id = np.vstack((centroids_with_id, pad_with_id))
+    # ---- 计算每个 PE 的目标数量 ----
+    base_count= int(total_centroids / num_selector_pe)
+    top_count = int(np.ceil(total_centroids / num_selector_pe))  # 每个PE最终的数量（含padding）
+    padded_total = top_count * num_selector_pe
+    padding_needed = padded_total - total_centroids
+
+    # 初始化每个PE的存储（每个PE分配top_count个位置）
+    pe_centroids = [[] for _ in range(num_selector_pe)]
+    current_pe = 0  # 轮询指针
+
+    # 1. 先分配原始数据（轮询到每个PE）
+    for idx in range(total_centroids):
+        pe_centroids[current_pe].append(centroids_with_id[idx])
+        current_pe = (current_pe + 1) % num_selector_pe  # 轮询切换PE
+
+    # 2. 分配padding数据（补充每个PE到top_count）
+    pad_id = total_centroids  # padding的ID从原始总数开始
+    for pe_idx in range(num_selector_pe):
+        need = top_count - len(pe_centroids[pe_idx])  # 该PE还需要多少padding
+        if need > 0:
+            # 生成padding数据（ID+全0向量）
+            pad_ids = np.arange(pad_id, pad_id + need, dtype=np.int16).reshape(-1, 1)
+            pad_centroids = np.zeros((need, embedding_dims), dtype=centroids.dtype)
+            pad_with_id = np.hstack((pad_ids, pad_centroids))
+            # 添加到当前PE
+            pe_centroids[pe_idx].extend(pad_with_id)
+            pad_id += need  # 更新padding的ID
+
+    # 3. 合并所有PE的数据（按PE顺序拼接，每个PE内部保持顺序）
+    centroids_with_id = np.vstack([np.array(pe) for pe in pe_centroids])
+
     print("Num of PE for selector:", num_selector_pe)
     print("Original centroids:", total_centroids)
     print("Padded total centroids:", padded_total)
@@ -385,40 +407,37 @@ def main():
     print("send query data success")
 
     print("start time is", time.time())
-
-    
     #
     print("launched start_reduce", time.time())
     # runner.launch("ivf_select", nonblock = True)
     # runner.launch("start_reduce", nonblock = False)
-    task_handle = runner.launch("ivf_select", nonblock = False)
-    print("launch ivf_select successfully")
+    # task_handle = runner.launch("ivf_select", nonblock = False)
+    # print("launch ivf_select successfully")
     # runner.task_wait(task_handle)
 
 
     selector_result_array = np.zeros(nprobe * 2, dtype=np.float32)
     selector_symbol = runner.get_id("local_topk_pairs")
-    runner.memcpy_d2h(
-        selector_result_array, selector_symbol, 0, selector_start_y, 1, 1, nprobe * 2,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
+    # runner.memcpy_d2h(
+    #     selector_result_array, selector_symbol, 0, selector_start_y, 1, 1, nprobe * 2,
+    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    # )
     print("fetch centroids successfully")
     print(selector_result_array)
     centroid_indices = selector_result_array[::2].astype(int)
+    centroid_indices = [45, 97, 44, 4, 6]
     print("选中的 centroid 索引:", centroid_indices)
     selected_centroids = centroids[centroid_indices]
     print("提取的 centroid 向量形状:", selected_centroids.shape)
 
-    residuals = selected_centroids   # (nprobe, dim)
-    print("提取的 centroid 向量形状:", selected_centroids.shape)
-    
+
     # -------------------------------------------------------------------------- #
     # ------------------------------ LUT build--------------- #
     # -------------------------------------------------------------------------- #
     # TODO 
     ### set the parameter to config
     m = 8
-    dsub = embedding_dims / m
+    dsub = int(embedding_dims / m)
     ## read the data set
     index = faiss.read_index("data/ivf_pq_index.faiss")
     pq = index.pq
@@ -426,9 +445,49 @@ def main():
     print("ks is ", ks)## the dimension of code
     codebooks = faiss.vector_to_array(pq.centroids).reshape(pq.M, ks, pq.dsub)
     print(" The shape of Codebook", codebooks.shape)
-    
 
     
+    num_pe_lut = WIDTH * rows_lut
+    num_pe_group = num_pe_lut / m   ## PEs per group for lut
+    lut_start_y = rows_embed + rows_selector
+    chunk_len = int(ks / num_pe_group) 
+    num_codebook_chunks = int(chunk_len * dsub) ## number of data per PE receive
+    print("chunk length is ", chunk_len)
+    
+    codebook_send = codebooks.ravel()
+    codebook_symbol = runner.get_id("codebook_chunk_flat")
+    runner.memcpy_h2d(
+        codebook_symbol, codebook_send, 0, lut_start_y, WIDTH, rows_lut, num_codebook_chunks,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+    print("codebook send successfully")
+
+
+    residuals = query_embedding[None, :] - selected_centroids
+    residuals_array = np.reshape(residuals, (m, nprobe, dsub))
+    residuals_array = np.repeat(residuals_array, repeats = num_pe_group, axis = 0)
+    residuals_array= residuals_array.ravel()
+
+    print("[LUT]  Shape of residuals_array is ", residuals_array.shape)
+    residuals_symbol = runner.get_id("residual")
+    runner.memcpy_h2d(
+        residuals_symbol, residuals_array, 0, lut_start_y, WIDTH, rows_lut, nprobe * dsub,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+
+    runner.launch("build_lut", nonblock = False)
+    print("launch lut builder successfully")
+    ## get the output
+    lut = runner.get_id("lut")
+    lut_result = np.zeros(nprobe * num_pe_lut * chunk_len, dtype=np.float32)
+    lut_symbol = runner.get_id("lut")
+    runner.memcpy_d2h(
+        lut_result, lut_symbol, 0, lut_start_y, WIDTH, rows_lut, nprobe * chunk_len,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+
+    print("[LUT]  get the result successfully")
+
 
 
 

@@ -350,6 +350,7 @@ comptime {
 // ============================================================================
 comptime {
     @bind_local_task(exit_task, exit_task_id);
+    
     // All send/recv queues are owned by <message_passing> and your fabric config.
 }
 

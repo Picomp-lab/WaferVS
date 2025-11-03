@@ -62,6 +62,11 @@ param chunk_len: i16;
 // Parameters for retrieval
 param rows_retrieval: i16; //rows for retrieval;
 param topk: i16;
+param prefetch_list: i16;
+param chunk_list: i16; //the num of chunk each group holds of one list
+param m: i16;
+param ks: i16;
+
 
 //initialize color 
 const C_1st_RD_0: color = @get_color(8);
@@ -128,6 +133,7 @@ layout {
 
     // const width_computer = WIDTH - column_reduce;
     const width_computer = WIDTH;
+    const scan_start = rows_embed+ rows_selector + rows_lut + rows_retrieval;
 
     
 
@@ -172,9 +178,21 @@ layout {
                     .chunk_len = chunk_len
                 });
             }else if(py < rows_embed+ rows_selector + rows_lut + rows_retrieval){
+                
                 @set_tile_code(px, py, "retrieval/pq_scan.csl", .{
                     .topk=topk,
                     .memcpy_params = memcpy_params,
+                    .prefetch_list = prefetch_list,
+                    .chunk_list = chunk_list,
+                    .m= m,
+                    .ks = ks,
+                    .px=px,
+                    .py = py,
+                    .x_start = 0,
+                    .y_start = scan_start,
+                    .width = WIDTH,
+                    .height = rows_retrieval,
+
                 });
             }else{    //initialize communication for waferllm
                 const quotient_x: i16 = @as(i16, math.floor_f16(@as(f16, px) / @as(f16, pe_num_p_group))); // belong to which group in x 
@@ -258,10 +276,17 @@ layout {
     // export for lut
     @export_name("codebook_chunk_flat",[*]f32, true);
     @export_name("lut", [*]f32, true);
+    @export_name("build_lut",fn()void);
+    @export_name("residual",[*]f32,true);
+
+    // export for retrieval
+    @export_name("PQcode",[*]i16, true);
+    @export_name("lut_scan", [*]f32, true);
+    @export_name("retrieval_topk", [*]f32, true);
+
     // export functions
     @export_name("embedding_query",fn()void);
 
-    @export_name("build_lut",fn()void);
     @export_name("scan_pq",fn()void);
 
 

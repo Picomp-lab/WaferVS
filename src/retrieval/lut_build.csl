@@ -54,6 +54,7 @@ fn build_lut() void {
         "PE ({d}, {d}) finish its lut ",
         .{@as(u16,px), @as(u16, py)}
     );
+    sys_mod.unblock_cmd_stream();
 
  
 }
@@ -61,6 +62,7 @@ fn build_lut() void {
 comptime {
     @export_symbol(ptr_codebook_chunk_flat, "codebook_chunk_flat");
     @export_symbol(ptr_lut, "lut");
+    @export_symbol(ptr_residual_sub, "residual");
     @export_symbol(build_lut);
 
 }

@@ -1,12 +1,115 @@
-param topk: i16=32;
+//pq_scan.csl
+param topk: i16;
 param memcpy_params: comptime_struct;
+param prefetch_list: i16; // the num of clusters prefetch
+param chunk_list: i16; // the number of chunks each PE holds of one cluster
+param m: i16;
+// param in_group_id: i16;
+// param group_id: i16;
+param ks: i16;
+param px: i16;
+param py: i16;
+param x_start: i16;                 // subgrid global x start (inclusive)
+param y_start: i16;  
+param width: i16;
+param heigth: i16;
+
+
+var PQcode: [prefetch_list * chunk_list * (m+1) ]i16 = @zeros([prefetch_list * chunk_list * (m+1) ]i16);
+var ptr_PQcode: [*]i16 = &PQcode;
+var lut_scan: [ks * m]f32 = @zeros([ks * m]f32) ;
+var ptr_lut_scan: [*]f32 = &lut_scan;
+var local_topk_pairs: [topk * 2]f32 = @zeros([topk * 2]f32);
+var ptr_local_topk_pairs: [*]f32 = &local_topk_pairs;
 
 const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const mp       = @import_module("<message_passing>",
+                      .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
+const simprint = @import_module("<simprint>", .{ .enable = true });
+const math = @import_module("<math>");
+const INF_F32: f32 = math.POSITIVE_INF(f32);
+inline fn dist_idx(idx: i16)  i16 { return idx * 2; }
+inline fn id_idx(idx: i16) i16 { return idx * 2 + 1; }
 
-fn scan_pq() void{
+fn topk_init() void {
 
+    var i: i16 = 0;
+    while (i < topk): (i += 1) {
+        local_topk_pairs[dist_idx(i)] = INF_F32;
+        local_topk_pairs[id_idx(i)]   = -1.0;
+    }
+}
+
+fn topk_insert_sorted(dist: f32, id_val: f32) void {
+    // 快速路径：若最后一位还是 INF，说明还有空位；找到第一个 INF 插入
+    var i: i16 = 0;
+    while (i < topk): (i += 1) {
+        if (local_topk_pairs[dist_idx(i)] == INF_F32) {
+            // 找到空位：从后往前挪，给定序插入
+            var j: i16 = i;
+            while (j > 0 and dist < local_topk_pairs[dist_idx(j - 1)]): (j -= 1) {
+                local_topk_pairs[dist_idx(j)] = local_topk_pairs[dist_idx(j - 1)];
+                local_topk_pairs[id_idx(j)]   = local_topk_pairs[id_idx(j - 1)];
+            }
+            local_topk_pairs[dist_idx(j)] = dist;
+            local_topk_pairs[id_idx(j)]   = id_val;
+            return;
+        }
+    }
+    // 已满：若不优于最后一项，丢弃
+    if (dist >= local_topk_pairs[dist_idx(topk - 1)]) return;
+
+    // 需要插入：从后往前挪，覆盖最后一项
+    var k: i16 = topk - 1;
+    while (k > 0 and dist < local_topk_pairs[dist_idx(k - 1)]): (k -= 1) {
+        local_topk_pairs[dist_idx(k)] = local_topk_pairs[dist_idx(k - 1)];
+        local_topk_pairs[id_idx(k)]   = local_topk_pairs[id_idx(k - 1)];
+    }
+    local_topk_pairs[dist_idx(k)] = dist;
+    local_topk_pairs[id_idx(k)]   = id_val;
+}
+
+fn scan_pq() void {
+   
+    const total_items: i16 = prefetch_list * chunk_list;
+
+    // 初始化本地 TopK
+    topk_init();
+
+    // 主循环：扫描所有 (prefetch_list * chunk_list) 条 PQ 记录
+    var item: i16 = 0;
+    while (item < total_items): (item += 1) {
+        const base: i16 =  item * (m + 1);
+        const id_f: f32 =  @as(f32, PQcode[base + 0]);
+
+        // 累距离
+        var acc: f32 = 0.0;
+
+        var j: i16 = 0;
+        while (j < m): (j += 1) {
+            var code: i16 = PQcode[base + 1 + j];
+
+            // LUT 索引：列优先（第 j 个子量化器）* ks + 码字
+            // 保护一下：若 code 越界则跳过或夹到合法范围
+            var c: i16 = code;
+            if (c < 0) { c = 0; }
+            if (c >= ks) { c = ks - 1; }
+
+            const lut_idx: i16 =  j * ks + c;
+            acc += lut_scan[lut_idx];
+        }
+
+        // 插入到本地 TopK（升序：距离小更好）
+        topk_insert_sorted(acc, id_f);
+    }
+    simprint.fmt(
+        "scan complete",.{}
+    );
+    sys_mod.unblock_cmd_stream();
 }
 comptime {
     @export_symbol(scan_pq);
-
+    @export_symbol(ptr_PQcode, "PQcode");
+    @export_symbol(ptr_lut_scan, "lut_scan");
+    @export_symbol(ptr_local_topk_pairs,"retrieval_topk");
 }
