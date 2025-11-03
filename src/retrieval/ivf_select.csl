@@ -42,9 +42,18 @@ const math_lib = @import_module("<math>");
 const simprint = @import_module("<simprint>", .{ .enable = true });
 const mp       = @import_module("<message_passing>",
                       .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
-const timer = @import_module("<timer>", .{.timerCount = 3});
+const timestamp = @import_module("<time>");
 // -------- Small helpers / constants --------
 const f16_zero: f32 = 0.0;
+var tsc_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_start_buf = @zeros([timestamp.tsc_size_words]u16);
+
+var timer_buf = @zeros([3]f32);
+var ptr_timer_buf: [*]f32 = &timer_buf;
+
+var tsc_ref_buf = @zeros([timestamp.tsc_size_words]u16);
+var time_ref_f32 = @zeros([2]f32);
+var ptr_time_ref: [*]f32 = &time_ref_f32;
 
 // -------- Host-populated globals --------
 var num_centroids: [1]u32;
@@ -65,20 +74,8 @@ var ptr_local_topk_pairs: [*]f32 = &local_topk_pairs;
 
 // -------- Time buffers --------
 
-var time_compute_buf =  @zeros(timer.timerType);
-var time_reduce_buf = @zeros(timer.timerType);
-var time_total_buf = @zeros(timer.timerType);
-
-var compute_temp= &time_compute_buf;
-var reduce_temp = &time_reduce_buf;
-var total_temp = &time_total_buf;
-
-var time_compute_out: [2]u32;
-var ptr_time_compute_buf: [*]u32 = &time_compute_out;
-var time_reduce_out: [2]u32;
-var ptr_time_reduce_buf: [*]u32 = &time_reduce_out;
-var time_total_out: [2]u32;
-var ptr_time_total_buf: [*]u32 = &time_total_out;
+var tsc_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_start_buf = @zeros([timestamp.tsc_size_words]u16);
 
 // (Optional) tiny buffer example
 var transmit_buffer = @zeros([1]f32);
