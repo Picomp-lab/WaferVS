@@ -133,7 +133,7 @@ layout {
 
     // const width_computer = WIDTH - column_reduce;
     const width_computer = WIDTH;
-    const scan_start = rows_embed+ rows_selector + rows_lut + rows_retrieval;
+    const scan_start = rows_embed+ rows_selector + rows_lut ;
 
     
 
@@ -186,7 +186,7 @@ layout {
                     .chunk_list = chunk_list,
                     .m= m,
                     .ks = ks,
-                    .px=px,
+                    .px= px,
                     .py = py,
                     .x_start = 0,
                     .y_start = scan_start,
@@ -271,13 +271,16 @@ layout {
     @export_name("query_vector",[*]f16, true);
     @export_name("merged",[*]f32,true);
     @export_name("recv_buf",[*]f32,true);
-
+    @export_name("selector_time_total_buf", [*]u32, true);
+    @export_name("selector_time_compute_buf", [*]u32, true);
+    @export_name("selector_time_reduce_buf", [*]u32, true);
 
     // export for lut
     @export_name("codebook_chunk_flat",[*]f32, true);
     @export_name("lut", [*]f32, true);
     @export_name("build_lut",fn()void);
     @export_name("residual",[*]f32,true);
+
 
     // export for retrieval
     @export_name("PQcode",[*]i16, true);
@@ -287,7 +290,7 @@ layout {
     // export functions
     @export_name("embedding_query",fn()void);
 
-    @export_name("scan_pq",fn()void);
+    @export_name("pq_scan_main",fn()void);
 
 
 

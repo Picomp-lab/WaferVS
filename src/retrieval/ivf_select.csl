@@ -42,7 +42,7 @@ const math_lib = @import_module("<math>");
 const simprint = @import_module("<simprint>", .{ .enable = true });
 const mp       = @import_module("<message_passing>",
                       .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
-
+const timer = @import_module("<timer>", .{.timerCount = 3});
 // -------- Small helpers / constants --------
 const f16_zero: f32 = 0.0;
 
@@ -63,6 +63,23 @@ var ptr_recv_buffer : [*]f32 = &recv_buffer;
 var local_topk_pairs   = @zeros([nprobe * 2]f32);  // this PE's TopK, then merged
 var ptr_local_topk_pairs: [*]f32 = &local_topk_pairs;
 
+// -------- Time buffers --------
+
+var time_compute_buf =  @zeros(timer.timerType);
+var time_reduce_buf = @zeros(timer.timerType);
+var time_total_buf = @zeros(timer.timerType);
+
+var compute_temp= &time_compute_buf;
+var reduce_temp = &time_reduce_buf;
+var total_temp = &time_total_buf;
+
+var time_compute_out: [2]u32;
+var ptr_time_compute_buf: [*]u32 = &time_compute_out;
+var time_reduce_out: [2]u32;
+var ptr_time_reduce_buf: [*]u32 = &time_reduce_out;
+var time_total_out: [2]u32;
+var ptr_time_total_buf: [*]u32 = &time_total_out;
+
 // (Optional) tiny buffer example
 var transmit_buffer = @zeros([1]f32);
 const transmit_buf_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &transmit_buffer, .extent = 1 });
@@ -71,6 +88,12 @@ const transmit_buf_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &transmit_buffer
 var data_send_step: u16 = 0;
 var dist_step: u16 = 0;
 
+
+fn convert_u16_to_u32(input: [*]u16, output: [*]u32) void {
+    output[0] = (@as(u32, input[1]) << 16) | @as(u32, input[0]);
+    // 第二个u32：高16位 = time_u16[2]，低16位填0
+    output[1] = (@as(u32, input[2]) & 0xFFFF);
+}
 // ============================================================================
 // Index helpers for pair layout [id0, dist0, id1, dist1, ...]
 // ============================================================================
@@ -135,11 +158,11 @@ fn compute_local_topk_for_all_queries() void {
         const dist = l2_sq_dist(c);
         topk_try_insert(c, dist);
     }
-    simprint.fmt(
-        "PE({d}, {d}) complete the result {f} {f} {f} {f} {f} {f} {f} {f} {f} {f}",
-        .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
-          local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7],local_topk_pairs[8], local_topk_pairs[9]}
-    );
+    // simprint.fmt(
+    //     "PE({d}, {d}) complete the result {f} {f} {f} {f} {f} {f} {f} {f} {f} {f}",
+    //     .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+    //       local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7],local_topk_pairs[8], local_topk_pairs[9]}
+    // );
 }
 
 // ============================================================================
@@ -178,11 +201,11 @@ fn merge_topk_pairs_inplace(A: [*]f32, B: [*]f32, k: i16) void {
         A[get_id_index(i)]   = tmp[get_id_index(i)];
         A[get_dist_index(i)] = tmp[get_dist_index(i)];
     }
-    simprint.fmt(
-        "PE({d}, {d}) merge the result {f} {f} {f} {f} {f} {f} {f} {f} {f} {f}",
-        .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
-          local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7],local_topk_pairs[8], local_topk_pairs[9]}
-    );
+    // simprint.fmt(
+    //     "PE({d}, {d}) merge the result {f} {f} {f} {f} {f} {f} {f} {f} {f} {f}",
+    //     .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+    //       local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7],local_topk_pairs[8], local_topk_pairs[9]}
+    // );
     
 }
 
@@ -289,12 +312,21 @@ fn reduce_along_rows() void {
 // Tasks / Top-level kernel
 // ============================================================================
 task exit_task() void {
+    convert_u16_to_u32(compute_temp, ptr_time_compute_buf);
+    convert_u16_to_u32(reduce_temp, ptr_time_reduce_buf);
+    convert_u16_to_u32(total_temp, ptr_time_total_buf);
+    simprint.fmt(
+        "PE ({d},{d}) compute time is {d} {d} {d}",
+        .{@as(u16, px), @as(u16, py), time_compute_buf[0], time_compute_buf[1], time_compute_buf[2]});
+
     simprint.fmt("PE ({d},{d}) exit",
         .{@as(u16, px), @as(u16, py)});
     sys_mod.unblock_cmd_stream();
 }
 
 fn ivf_select() void {
+    timer.start(0); // total time
+    timer.start(1); // compute time 
     const lx: i16 = px - x_start;
     const ly: i16 = py - y_start;
 
@@ -313,14 +345,20 @@ fn ivf_select() void {
 
     // 1) Local Top-K
     compute_local_topk_for_all_queries();
+    // timer.stop(1);
+    timer.elapsed(1, compute_temp);
+
 
     // 2) Horizontal (row-wise) tree reduce
+    timer.start(2);
     reduce_along_cols();
 
     // 3) Vertical (col-wise) tree reduce: only local column leaders (lx==0)
     if (lx == 0) {
         reduce_along_rows();
     }
+    timer.elapsed(2, reduce_temp);
+    timer.elapsed(0, total_temp);
 
     // 4) Global root for this subgrid is (lx,ly) == (0,0) i.e., (px,py) == (x_start,y_start)
     if (lx == 0 and ly == 0) {
@@ -339,10 +377,14 @@ fn ivf_select() void {
 // Exported symbols
 // ============================================================================
 comptime {
+    // timer.timerCount = 2;
     @export_symbol(ptr_num_centroids,      "num_centroids");
     @export_symbol(ptr_centroids,          "centroids");
     @export_symbol(ptr_queries,            "queries");
     @export_symbol(ptr_local_topk_pairs,   "local_topk_pairs");
+    @export_symbol(ptr_time_total_buf,     "selector_time_total_buf");
+    @export_symbol(ptr_time_compute_buf,   "selector_time_compute_buf");
+    @export_symbol(ptr_time_reduce_buf,    "selector_time_reduce_buf");
 }
 
 // ============================================================================
@@ -351,7 +393,6 @@ comptime {
 comptime {
     @bind_local_task(exit_task, exit_task_id);
     
-    // All send/recv queues are owned by <message_passing> and your fabric config.
 }
 
 // ============================================================================

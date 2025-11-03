@@ -18,7 +18,7 @@
     "feature_dimension": 64
   },
   "faiss_retrieval": {
-    "nprobe": 5,
+    "nprobe": 4,
     "topk": 5,
     "pq_code_size": 8
   },

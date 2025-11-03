@@ -4,6 +4,7 @@ import struct
 import argparse
 import numpy as np
 import time
+import math
 
 from cerebras.sdk.sdk_utils import input_array_to_u32, memcpy_view, calculate_cycles
 from cerebras.sdk.debug.debug_util import debug_util
@@ -128,6 +129,100 @@ def embed_single_query(query, tokenizer, model):
     
     # 转换为numpy数组并返回
     return embeddings.cpu().numpy()[0]  # [0]用于取出单个向量
+
+
+def load_pqcodes_for_lists(index, list_ids):
+    """
+    读取指定 list_ids 的 PQ codes 和 IDs
+    
+    Args:
+        index: faiss.IndexIVFPQ 对象
+        list_ids: list 或 np.ndarray[int]，要加载的 list 编号
+        
+    Returns:
+        pq_codes: np.ndarray[uint8], shape=(total_vectors, M)
+        ids: np.ndarray[int64], shape=(total_vectors,)
+        offsets: dict[list_id -> (start_idx, end_idx)] 方便定位每个list
+    """
+    pq = index.pq
+    invlists = index.invlists
+
+    all_codes = []
+    all_ids = []
+    offsets = {}
+    cursor = 0
+
+    for lid in list_ids:
+        size = invlists.list_size(lid)
+        if size == 0:
+            offsets[lid] = (cursor, cursor)
+            continue
+
+        # 读取PQ压缩码
+        codes_ptr = invlists.get_codes(lid)
+        codes = faiss.rev_swig_ptr(codes_ptr, size * pq.M)
+        codes = np.frombuffer(codes, dtype=np.uint8).reshape(size, pq.M)
+
+        # 读取ID
+        ids_ptr = invlists.get_ids(lid)
+        ids = faiss.rev_swig_ptr(ids_ptr, size)
+        ids = np.array(ids, dtype=np.int64)
+
+        # 记录偏移范围
+        offsets[lid] = (cursor, cursor + size)
+        cursor += size
+
+        all_codes.append(codes)
+        all_ids.append(ids)
+
+    if len(all_codes) == 0:
+        return np.empty((0, pq.M), np.uint8), np.empty((0,), np.int64), offsets
+
+    pq_codes = np.vstack(all_codes)
+    ids = np.concatenate(all_ids)
+    return pq_codes, ids, offsets
+
+def split_and_replicate_pqcodes(pq_codes_i16, group_num, nprobe):
+    """
+    将 PQ codes 均分成 group_num 份，每份复制 nprobe 次
+    Args:
+        pq_codes_i16: np.ndarray[int16], shape=(N, M)
+        group_num: int, 组数 (通常 = WIDTH * rows_retrieval // nprobe)
+        nprobe: int, 每组复制次数
+    Returns:
+        pq_codes_grouped: np.ndarray[int16], shape=(group_num * nprobe, top_count, M)
+                          每组 + 每 probe 的 PQcodes (已padding)
+        chunk_len: int, 每组持有的chunk长度（已padding）
+    """
+    total_vecs, M = pq_codes_i16.shape
+    base_count = total_vecs // group_num
+    top_count = math.ceil(total_vecs / group_num)
+    padding_needed = top_count * group_num - total_vecs
+
+    # 填充（padding）
+    if padding_needed > 0:
+        pad = np.zeros((padding_needed, M), dtype=np.int16)
+        pq_codes_i16 = np.vstack([pq_codes_i16, pad])
+
+    print(f"[INFO] PQ total: {total_vecs}, each group: {top_count}, padded: {padding_needed}")
+
+    # 均分成 group_num 份
+    pq_groups = np.split(pq_codes_i16, group_num)
+
+    # 每份复制 nprobe 次
+    pq_replicated = []
+    for g in range(group_num):
+        for p in range(nprobe):
+            pq_replicated.append(pq_groups[g])
+    pq_codes_grouped = np.stack(pq_replicated, axis=0)  # [group_num*nprobe, top_count, M]
+
+    return pq_codes_grouped, top_count
+
+def parse_tsc_48bit(tsc_buf, freq_hz=None):
+    """安全解析 [3]u16 → 48-bit 时间戳"""
+    lo, mid, hi = map(int, tsc_buf[:3])
+    value_48 = (hi << 32) | (mid << 16) | lo
+    return value_48 if freq_hz is None else value_48 / freq_hz
 
 def main():
     args = parse_args()
@@ -395,7 +490,7 @@ def main():
     #TODO
     query_embedding = np.full(embedding_dims, 1, dtype=np.float32)
     query_embedding_list = np.tile(query_embedding, num_selector_pe)
-    print("Shape:", query_embedding_list.shape)
+    print("[Selector] Shape:", query_embedding_list.shape)
     # print("Example [0][:10]:", query_embedding[0][:10]) 
 
     # Send the query to inference core
@@ -404,33 +499,62 @@ def main():
         symbol_queries, query_embedding_list_u32, 0, selector_start_y, width_computer, rows_selector, embedding_dims,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
-    print("send query data success")
+    print("[Selector] send query data success")
 
-    print("start time is", time.time())
-    #
-    print("launched start_reduce", time.time())
-    # runner.launch("ivf_select", nonblock = True)
+
+    runner.launch("ivf_select", nonblock = True)
     # runner.launch("start_reduce", nonblock = False)
     # task_handle = runner.launch("ivf_select", nonblock = False)
     # print("launch ivf_select successfully")
     # runner.task_wait(task_handle)
 
-
     selector_result_array = np.zeros(nprobe * 2, dtype=np.float32)
     selector_symbol = runner.get_id("local_topk_pairs")
-    # runner.memcpy_d2h(
-    #     selector_result_array, selector_symbol, 0, selector_start_y, 1, 1, nprobe * 2,
-    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    # )
-    print("fetch centroids successfully")
+    runner.memcpy_d2h(
+        selector_result_array, selector_symbol, 0, selector_start_y, 1, 1, nprobe * 2,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+    print("[Selector] fetch centroids successfully")
     print(selector_result_array)
     centroid_indices = selector_result_array[::2].astype(int)
-    centroid_indices = [45, 97, 44, 4, 6]
-    print("选中的 centroid 索引:", centroid_indices)
+    # centroid_indices = [45, 97, 44, 4]
+    print("[Selector] 选中的 centroid 索引:", centroid_indices)
     selected_centroids = centroids[centroid_indices]
-    print("提取的 centroid 向量形状:", selected_centroids.shape)
+    print("[Selector] 提取的 centroid 向量形状:", selected_centroids.shape)
+
+    #get the time breakdown
+    selector_total_time_buf32   = np.zeros(2, dtype=np.uint32)
+    selector_compute_time_buf32 = np.zeros(2, dtype=np.uint32)
+    selector_reduce_time_buf32  = np.zeros(2, dtype=np.uint32)
+
+    symbol_selector_time_total = runner.get_id("selector_time_total_buf")
+    symbol_selector_time_compute = runner.get_id("selector_time_compute_buf")
+    symbol_selector_time_reduce = runner.get_id("selector_time_reduce_buf")
+
+    runner.memcpy_d2h(
+        selector_total_time_buf32, symbol_selector_time_total, 0, selector_start_y, 1, 1, 2,
+        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    )
+    runner.memcpy_d2h(
+        selector_compute_time_buf32, symbol_selector_time_compute, 0, selector_start_y, 1, 1, 2,
+        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    )
+    runner.memcpy_d2h(
+        selector_reduce_time_buf32, symbol_selector_time_reduce, 0, selector_start_y, 1, 1, 2,
+        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    )   
+    selector_total_time_buf   = selector_total_time_buf32.view(np.uint16)[:3]
+    selector_compute_time_buf = selector_compute_time_buf32.view(np.uint16)[:3]
+    selector_reduce_time_buf  = selector_reduce_time_buf32.view(np.uint16)[:3]
 
 
+    selector_total_time   = parse_tsc_48bit(selector_total_time_buf)
+    selector_compute_time = parse_tsc_48bit(selector_compute_time_buf)
+    selector_reduce_time  = parse_tsc_48bit(selector_reduce_time_buf)
+
+    print(f"[Selector] total time: {selector_total_time} cycles")
+    print(f"[Selector] compute time: {selector_compute_time} cycles")
+    print(f"[Selector] reduce time: {selector_reduce_time} cycles")
     # -------------------------------------------------------------------------- #
     # ------------------------------ LUT build--------------- #
     # -------------------------------------------------------------------------- #
@@ -442,9 +566,9 @@ def main():
     index = faiss.read_index("data/ivf_pq_index.faiss")
     pq = index.pq
     ks = 1 << pq.nbits
-    print("ks is ", ks)## the dimension of code
+    print("[LUT] ks is ", ks)## the dimension of code
     codebooks = faiss.vector_to_array(pq.centroids).reshape(pq.M, ks, pq.dsub)
-    print(" The shape of Codebook", codebooks.shape)
+    print("[LUT] The shape of Codebook", codebooks.shape)
 
     
     num_pe_lut = WIDTH * rows_lut
@@ -452,7 +576,7 @@ def main():
     lut_start_y = rows_embed + rows_selector
     chunk_len = int(ks / num_pe_group) 
     num_codebook_chunks = int(chunk_len * dsub) ## number of data per PE receive
-    print("chunk length is ", chunk_len)
+    print("[LUT] chunk length is ", chunk_len)
     
     codebook_send = codebooks.ravel()
     codebook_symbol = runner.get_id("codebook_chunk_flat")
@@ -460,7 +584,7 @@ def main():
         codebook_symbol, codebook_send, 0, lut_start_y, WIDTH, rows_lut, num_codebook_chunks,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
-    print("codebook send successfully")
+    print("[LUT] codebook send successfully")
 
 
     residuals = query_embedding[None, :] - selected_centroids
@@ -475,10 +599,9 @@ def main():
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
 
-    runner.launch("build_lut", nonblock = False)
+    # runner.launch("build_lut", nonblock = False)
     print("launch lut builder successfully")
     ## get the output
-    lut = runner.get_id("lut")
     lut_result = np.zeros(nprobe * num_pe_lut * chunk_len, dtype=np.float32)
     lut_symbol = runner.get_id("lut")
     runner.memcpy_d2h(
@@ -488,6 +611,34 @@ def main():
 
     print("[LUT]  get the result successfully")
 
+
+
+    # -------------------------------------------------------------------------- #
+    # ------------------------------ PQ Scan--------------- #
+    # -------------------------------------------------------------------------- #
+
+    # TODO: Implement the PQ scan logic
+    # 1. Prepare the input data for the scan
+    # 2. Launch the scan kernel
+    # 3. Retrieve the results
+    lut_start_y = rows_embed + rows_selector + rows_lut
+
+    pq_codes, ids, offsets = load_pqcodes_for_lists(index, centroid_indices)
+    print("[PQ scan] Loaded PQ codes shape:", pq_codes.shape)
+    group_num = WIDTH * rows_retrieval // nprobe
+    print("[PQ scan] group num is ", group_num)
+    symbol_pq_codes = runner.get_id("PQcode")
+    pq_codes_i16 = pq_codes.astype(np.int16) # Convert to int16 for transfer
+    pq_codes_grouped, chunk_len = split_and_replicate_pqcodes(pq_codes_i16, group_num, nprobe)
+    print("[PQ scan] PQ codes grouped shape:", pq_codes_grouped.shape)
+    pq_code_u32 = input_array_to_u32(pq_codes_grouped.ravel(), 1, 1)
+    runner.memcpy_h2d(
+        symbol_pq_codes, pq_code_u32, 0, lut_start_y, WIDTH, rows_retrieval, pq_codes_grouped.shape[1] * pq_codes_grouped.shape[2],
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+
+    # runner.launch("pq_scan_main", nonblock = False)
+    print("[PQ scan] launch pq scan successfully")
 
 
 
