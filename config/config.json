@@ -6,7 +6,7 @@
     "sequence_length": 64
   },
   "hardware_layout": {
-    "width": 8,
+    "width": 16,
     "height": 24,
     "rows_embedding": 4,
     "rows_selection": 1,

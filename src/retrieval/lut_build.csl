@@ -30,6 +30,30 @@ const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
 const timestamp = @import_module("<time>");
 
 
+// -------- Time buffer for memcpy --------
+var tsc_memcpy_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_f32 = @zeros([3]f32);
+var ptr_tsc_memcpy: [*]f32 = &tsc_memcpy_f32;
+
+
+fn tik(id: i16) void {
+    if (id == 0) {
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_memcpy_start_buf);
+    }
+    
+
+}
+
+fn toc(id: i16) void {
+    if (id == 0) {
+        timestamp.get_timestamp(&tsc_memcpy_end_buf);
+        timestamp.disable_tsc();
+        f_memcpy_timestamps();
+    }
+}
+
 // utilities
 fn flat_idx(k: i16, t: i16, stride: i16) i16 {
     // 返回 k * stride + t
@@ -54,6 +78,25 @@ fn f_compute_timestamps() void {
     lo_ = tsc_end_buf[1];
     hi_ = tsc_end_buf[2];
     time_compute_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+fn f_memcpy_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_memcpy_start_buf[0];
+    hi_ = tsc_memcpy_start_buf[1];
+    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_memcpy_start_buf[2];
+    hi_ = tsc_memcpy_end_buf[0];
+    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_memcpy_end_buf[1];
+    hi_ = tsc_memcpy_end_buf[2];
+    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
 
 }
 
@@ -99,5 +142,8 @@ comptime {
     @export_symbol(ptr_residual_sub, "residual");
     @export_symbol(start);
     @export_symbol(ptr_time_compute, "lut_time_compute");
+    @export_symbol(ptr_tsc_memcpy,          "lut_time_memcpy_buf");
+    @export_symbol(tik);
+    @export_symbol(toc);
 
 }

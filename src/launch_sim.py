@@ -451,6 +451,8 @@ def main():
     centroids_per_pe_u32 = input_array_to_u32(centroids_per_pe,1,1)
     # for i in range(num_selector_pe):
     #     print(f"PE {i} hosts {centroids_per_pe[i]} centroids")
+    # runner.call("tik",[0],nonblock=True)
+    # runner.launch("tik", np.int16(0), nonblock=True)
     runner.memcpy_h2d(
         symbol_num_centroids, centroids_per_pe_u32, 0, selector_start_y, width_computer, rows_selector, 1,
         streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
@@ -464,8 +466,20 @@ def main():
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
     print("send centroids successfully")
+    # runner.call("toc",[0],nonblock=True)
+    # runner.launch("toc", np.int16(0), nonblock=True)
+    # selector_memcpy_time = np.zeros(3*WIDTH * rows_selector, dtype=np.float32)
+    # runner.memcpy_d2h(
+    #     selector_memcpy_time, runner.get_id("selector_time_memcpy_buf"), 0, selector_start_y, width_computer, rows_selector, 3,
+    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    # )
+    # selector_memcpy_hwl = selector_memcpy_time.view(np.float32).reshape( WIDTH, rows_selector, 3)
+    # selector_memcpy_time_count = []
+    # for i in range(WIDTH):
+    #     for j in range(rows_selector):
+    #         selector_memcpy_time_count.append(calculate_cycles(selector_memcpy_hwl[i, j, :]))
 
-
+    # print("[Selector] Selector memcpy time count:", selector_memcpy_time_count)
     # -------------------------------------------------------------------------- #
     # ------------------------------ Embedding query---------------------------- #
     # -------------------------------------------------------------------------- #

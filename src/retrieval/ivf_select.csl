@@ -58,6 +58,13 @@ var ptr_time_reduce: [*]f32 = &time_reduce_f32;
 var time_total_f32 = @zeros([3]f32);
 var ptr_time_total: [*]f32 = &time_total_f32;
 
+// -------- Time buffer for memcpy --------
+
+var tsc_memcpy_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_f32 = @zeros([3]f32);
+var ptr_tsc_memcpy: [*]f32 = &tsc_memcpy_f32;
+
 // -------- Host-populated globals --------
 var num_centroids: [1]u32;
 var ptr_num_centroids: [*]u32 = &num_centroids;
@@ -151,6 +158,22 @@ fn l2_sq_dist(c_idx: i16) f32 {
 
 //     return acc;
 // }
+fn tik(id: i16) void {
+    if (id == 0) {
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_memcpy_start_buf);
+    }
+    
+
+}
+
+fn toc(id: i16) void {
+    if (id == 0) {
+        timestamp.get_timestamp(&tsc_memcpy_end_buf);
+        timestamp.disable_tsc();
+        f_memcpy_timestamps();
+    }
+}
 
 fn topk_try_insert(c_idx: i16, candidate_dist: f32) void {
     const candidate_id: f32 = @as(f32, (ptr_centroids[c_idx * (dim + 1)]));
@@ -394,6 +417,25 @@ fn f_total_timestamps() void {
     time_total_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
 
 }
+
+fn f_memcpy_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_memcpy_start_buf[0];
+    hi_ = tsc_memcpy_start_buf[1];
+    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_memcpy_start_buf[2];
+    hi_ = tsc_memcpy_end_buf[0];
+    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_memcpy_end_buf[1];
+    hi_ = tsc_memcpy_end_buf[2];
+    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
 // ============================================================================
 // Tasks / Top-level kernel
 // ============================================================================
@@ -477,7 +519,8 @@ comptime {
     @export_symbol(ptr_local_topk_pairs,   "local_topk_pairs");
     @export_symbol(ptr_time_total,          "selector_time_total_buf");
     @export_symbol(ptr_time_compute,        "selector_time_compute_buf");
-    @export_symbol(ptr_time_reduce,          "selector_time_reduce_buf");
+    @export_symbol(ptr_time_reduce,         "selector_time_reduce_buf");
+    @export_symbol(ptr_tsc_memcpy,          "selector_time_memcpy_buf");
 }
 
 // ============================================================================
@@ -493,4 +536,6 @@ comptime {
 // ============================================================================
 comptime {
     @export_symbol(start);
+    @export_symbol(tik);
+    @export_symbol(toc);
 }
