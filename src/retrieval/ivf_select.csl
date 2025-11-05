@@ -45,15 +45,18 @@ const mp       = @import_module("<message_passing>",
 const timestamp = @import_module("<time>");
 // -------- Small helpers / constants --------
 const f16_zero: f32 = 0.0;
-var tsc_end_buf = @zeros([timestamp.tsc_size_words]u16);
+
+// -------- Time buffers --------
 var tsc_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_compute_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_reduce_end_buf = @zeros([timestamp.tsc_size_words]u16);
 
-var timer_buf = @zeros([3]f32);
-var ptr_timer_buf: [*]f32 = &timer_buf;
-
-var tsc_ref_buf = @zeros([timestamp.tsc_size_words]u16);
-var time_ref_f32 = @zeros([2]f32);
-var ptr_time_ref: [*]f32 = &time_ref_f32;
+var time_compute_f32 = @zeros([3]f32);
+var ptr_time_compute: [*]f32 = &time_compute_f32;
+var time_reduce_f32 = @zeros([3]f32);
+var ptr_time_reduce: [*]f32 = &time_reduce_f32;
+var time_total_f32 = @zeros([3]f32);
+var ptr_time_total: [*]f32 = &time_total_f32;
 
 // -------- Host-populated globals --------
 var num_centroids: [1]u32;
@@ -72,10 +75,12 @@ var ptr_recv_buffer : [*]f32 = &recv_buffer;
 var local_topk_pairs   = @zeros([nprobe * 2]f32);  // this PE's TopK, then merged
 var ptr_local_topk_pairs: [*]f32 = &local_topk_pairs;
 
-// -------- Time buffers --------
 
-var tsc_end_buf = @zeros([timestamp.tsc_size_words]u16);
-var tsc_start_buf = @zeros([timestamp.tsc_size_words]u16);
+// -------- DSD fabric --------
+// const query_dsd     = @get_dsd(mem1d_dsd, .{ .base_address = query_base_addr, .extent = dim });
+// const centroid_dsd  = @get_dsd(mem1d_dsd, .{ .base_address = centroid_base_addr, .extent = dim });
+
+
 
 // (Optional) tiny buffer example
 var transmit_buffer = @zeros([1]f32);
@@ -120,6 +125,32 @@ fn l2_sq_dist(c_idx: i16) f32 {
     }
     return acc;
 }
+
+// fn l2_sq_dist_dsd(c_idx: i16) f32 {
+//     // 建立两个 DSD 描述符：分别指向 query 和该 centroid 的向量部分
+//     const centroid_base_addr = &ptr_centroids[c_idx * (dim + 1) + 1];
+//     const query_base_addr    = &ptr_queries[0];
+
+//     const query_dsd     = @get_dsd(mem1d_dsd, .{ .base_address = query_base_addr, .extent = dim });
+//     const centroid_dsd  = @get_dsd(mem1d_dsd, .{ .base_address = centroid_base_addr, .extent = dim });
+
+//     // 中间流 buffer，用于 (q - c)
+//     var diff_buf: [dim]f32 = @zeros([dim]f32);
+//     const diff_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &diff_buf, .extent = dim });
+
+//     // (1) diff = query - centroid
+//     @fsubs(diff_dsd, query_dsd, centroid_dsd, .{ .async = true });
+
+//     // (2) diff = diff * diff
+//     @fmuls(diff_dsd, diff_dsd, diff_dsd, .{ .async = true });
+
+//     // (3) 对 diff_dsd 进行归约求和
+//     var acc: f32 = 0.0;
+//     const acc_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &acc, .extent = 1 });
+//     @fadds_reduce(acc_dsd, diff_dsd, .{});
+
+//     return acc;
+// }
 
 fn topk_try_insert(c_idx: i16, candidate_dist: f32) void {
     const candidate_id: f32 = @as(f32, (ptr_centroids[c_idx * (dim + 1)]));
@@ -305,71 +336,134 @@ fn reduce_along_rows() void {
     }
 }
 
+fn f_compute_timestamps() void {
+    // Implementation for computing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_compute_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_compute_end_buf[0];
+    time_compute_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_compute_end_buf[1];
+    hi_ = tsc_compute_end_buf[2];
+    time_compute_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+fn f_reduce_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_compute_end_buf[0];
+    hi_ = tsc_compute_end_buf[1];
+    time_reduce_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_compute_end_buf[2];
+    hi_ = tsc_reduce_end_buf[0];
+    time_reduce_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_reduce_end_buf[1];
+    hi_ = tsc_reduce_end_buf[2];
+    time_reduce_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+fn f_total_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_total_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_reduce_end_buf[0];
+    time_total_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_reduce_end_buf[1];
+    hi_ = tsc_reduce_end_buf[2];
+    time_total_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
 // ============================================================================
 // Tasks / Top-level kernel
 // ============================================================================
 task exit_task() void {
-    convert_u16_to_u32(compute_temp, ptr_time_compute_buf);
-    convert_u16_to_u32(reduce_temp, ptr_time_reduce_buf);
-    convert_u16_to_u32(total_temp, ptr_time_total_buf);
-    simprint.fmt(
-        "PE ({d},{d}) compute time is {d} {d} {d}",
-        .{@as(u16, px), @as(u16, py), time_compute_buf[0], time_compute_buf[1], time_compute_buf[2]});
+
+    timestamp.disable_tsc();
+    f_compute_timestamps();
+    f_reduce_timestamps();
+    f_total_timestamps();
 
     simprint.fmt("PE ({d},{d}) exit",
         .{@as(u16, px), @as(u16, py)});
+    
     sys_mod.unblock_cmd_stream();
 }
 
-fn ivf_select() void {
-    timer.start(0); // total time
-    timer.start(1); // compute time 
-    const lx: i16 = px - x_start;
-    const ly: i16 = py - y_start;
+fn start(id: i16) void {
+    if( id == @as(i16, 0 )){
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_start_buf);
+        // timer.start(0); // total time
+        // timer.start(1); // compute time 
+        const lx: i16 = px - x_start;
+        const ly: i16 = py - y_start;
 
-    // If this PE is not inside the subgrid, do nothing.
-    if (lx < 0 or lx >= sub_width or ly < 0 or ly >= sub_height) {
-        return;
+        // If this PE is not inside the subgrid, do nothing.
+        if (lx < 0 or lx >= sub_width or ly < 0 or ly >= sub_height) {
+            return;
+        }
+
+        simprint.fmt("ivf_select start: global=({d},{d}) local=({d},{d}) sub=({d}x{d} at {d},{d})\n",
+            .{@as(u16, px), @as(u16, py),
+            @as(u16, lx), @as(u16, ly),
+            @as(u16, sub_width), @as(u16, sub_height),
+            @as(u16, x_start), @as(u16, y_start)});
+
+        mp.init();
+
+        // 1) Local Top-K
+        compute_local_topk_for_all_queries();
+        // timer.stop(1);
+        // timer.elapsed(1, compute_temp);
+
+        timestamp.get_timestamp(&tsc_compute_end_buf);
+        // 2) Horizontal (row-wise) tree reduce
+        // timer.start(2);
+        reduce_along_cols();
+
+        // 3) Vertical (col-wise) tree reduce: only local column leaders (lx==0)
+        if (lx == 0) {
+            reduce_along_rows();
+        }
+        // timer.stop(2);
+        // timer.stop(0);
+        // timer.elapsed(2, reduce_temp);
+        // timer.elapsed(0, total_temp);
+
+        // 4) Global root for this subgrid is (lx,ly) == (0,0) i.e., (px,py) == (x_start,y_start)
+        if (lx == 0 and ly == 0) {
+            simprint.fmt(
+                "GLOBAL TOPK ready at root ({d},{d})",
+                .{@as(u16, px), @as(u16, py)});
+            // Host can read "local_topk_pairs" from this tile via exported symbol.
+            // Or transmit via a known color/channel if desired.
+        }
+        timestamp.get_timestamp(&tsc_reduce_end_buf);
+        @activate(exit_task_id);
+
     }
-
-    simprint.fmt("ivf_select start: global=({d},{d}) local=({d},{d}) sub=({d}x{d} at {d},{d})\n",
-        .{@as(u16, px), @as(u16, py),
-          @as(u16, lx), @as(u16, ly),
-          @as(u16, sub_width), @as(u16, sub_height),
-          @as(u16, x_start), @as(u16, y_start)});
-
-    mp.init();
-
-    // 1) Local Top-K
-    compute_local_topk_for_all_queries();
-    timer.stop(1);
-    timer.elapsed(1, compute_temp);
-
-
-    // 2) Horizontal (row-wise) tree reduce
-    timer.start(2);
-    reduce_along_cols();
-
-    // 3) Vertical (col-wise) tree reduce: only local column leaders (lx==0)
-    if (lx == 0) {
-        reduce_along_rows();
-    }
-    timer.stop(2);
-    timer.stop(0);
-    timer.elapsed(2, reduce_temp);
-    timer.elapsed(0, total_temp);
-
-    // 4) Global root for this subgrid is (lx,ly) == (0,0) i.e., (px,py) == (x_start,y_start)
-    if (lx == 0 and ly == 0) {
-        simprint.fmt(
-            "GLOBAL TOPK ready at root ({d},{d})",
-            .{@as(u16, px), @as(u16, py)});
-        // Host can read "local_topk_pairs" from this tile via exported symbol.
-        // Or transmit via a known color/channel if desired.
-    }
-    @activate(exit_task_id);
-
-    // sys_mod.unblock_cmd_stream();
+    sys_mod.unblock_cmd_stream();
 }
 
 // ============================================================================
@@ -381,9 +475,9 @@ comptime {
     @export_symbol(ptr_centroids,          "centroids");
     @export_symbol(ptr_queries,            "queries");
     @export_symbol(ptr_local_topk_pairs,   "local_topk_pairs");
-    @export_symbol(ptr_time_total_buf,     "selector_time_total_buf");
-    @export_symbol(ptr_time_compute_buf,   "selector_time_compute_buf");
-    @export_symbol(ptr_time_reduce_buf,    "selector_time_reduce_buf");
+    @export_symbol(ptr_time_total,          "selector_time_total_buf");
+    @export_symbol(ptr_time_compute,        "selector_time_compute_buf");
+    @export_symbol(ptr_time_reduce,          "selector_time_reduce_buf");
 }
 
 // ============================================================================
@@ -398,5 +492,5 @@ comptime {
 // Export entry
 // ============================================================================
 comptime {
-    @export_symbol(ivf_select);
+    @export_symbol(start);
 }

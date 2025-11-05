@@ -265,27 +265,31 @@ layout {
     @export_name("pe_centroid_start",*i16,true);
     @export_name("pe_centroid_count",*i16,true);
 
-    @export_name("ivf_select",fn()void);
+    @export_name("start",fn(i16)void);
     
     @export_name("sym_query",[*]f16,true);
     @export_name("query_vector",[*]f16, true);
     @export_name("merged",[*]f32,true);
     @export_name("recv_buf",[*]f32,true);
-    @export_name("selector_time_total_buf", [*]u32, true);
-    @export_name("selector_time_compute_buf", [*]u32, true);
-    @export_name("selector_time_reduce_buf", [*]u32, true);
+    @export_name("selector_time_total_buf", [*]f32, true);
+    @export_name("selector_time_compute_buf", [*]f32, true);
+    @export_name("selector_time_reduce_buf", [*]f32, true);
 
     // export for lut
     @export_name("codebook_chunk_flat",[*]f32, true);
     @export_name("lut", [*]f32, true);
     @export_name("build_lut",fn()void);
     @export_name("residual",[*]f32,true);
+    @export_name("lut_time_compute", [*]f32, true);
 
 
     // export for retrieval
     @export_name("PQcode",[*]i16, true);
     @export_name("lut_scan", [*]f32, true);
     @export_name("retrieval_topk", [*]f32, true);
+    @export_name("scan_time_compute", [*]f32, true);
+    @export_name("scan_time_reduce", [*]f32, true);
+    @export_name("scan_time_total", [*]f32, true);
 
     // export functions
     @export_name("embedding_query",fn()void);

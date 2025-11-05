@@ -146,6 +146,9 @@ def load_pqcodes_for_lists(index, list_ids):
     """
     pq = index.pq
     invlists = index.invlists
+    print("list_ids dtype:", getattr(list_ids, "dtype", type(list_ids)))
+    print("list_ids example:", list_ids[:10] if hasattr(list_ids, "__getitem__") else list_ids)
+
 
     all_codes = []
     all_ids = []
@@ -153,6 +156,7 @@ def load_pqcodes_for_lists(index, list_ids):
     cursor = 0
 
     for lid in list_ids:
+        lid = int(lid)
         size = invlists.list_size(lid)
         if size == 0:
             offsets[lid] = (cursor, cursor)
@@ -501,7 +505,9 @@ def main():
     )
     print("[Selector] send query data success")
 
-    runner.launch("ivf_select", nonblock = True)
+    runner.launch("start", np.int16(0), nonblock=False)
+
+    # runner.launch("ivf_select", nonblock = False)
     # runner.launch("start_reduce", nonblock = False)
     # task_handle = runner.launch("ivf_select", nonblock = False)
     # print("launch ivf_select successfully")
@@ -521,39 +527,46 @@ def main():
     selected_centroids = centroids[centroid_indices]
     print("[Selector] 提取的 centroid 向量形状:", selected_centroids.shape)
 
-    #get the time breakdown
-    selector_total_time_buf32   = np.zeros(2, dtype=np.uint32)
-    selector_compute_time_buf32 = np.zeros(2, dtype=np.uint32)
-    selector_reduce_time_buf32  = np.zeros(2, dtype=np.uint32)
+    # get the time breakdown
+    selector_total_time_buf32   = np.zeros((WIDTH*rows_selector*3), dtype=np.uint32)
+    selector_compute_time_buf32 = np.zeros((WIDTH*rows_selector*3), dtype=np.uint32)
+    selector_reduce_time_buf32  = np.zeros((WIDTH*rows_selector*3), dtype=np.uint32)
 
     symbol_selector_time_total = runner.get_id("selector_time_total_buf")
     symbol_selector_time_compute = runner.get_id("selector_time_compute_buf")
     symbol_selector_time_reduce = runner.get_id("selector_time_reduce_buf")
 
     runner.memcpy_d2h(
-        selector_total_time_buf32, symbol_selector_time_total, 0, selector_start_y, 1, 1, 2,
+        selector_total_time_buf32, symbol_selector_time_total, 0, selector_start_y, WIDTH, rows_selector, 3,
         streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
     )
     runner.memcpy_d2h(
-        selector_compute_time_buf32, symbol_selector_time_compute, 0, selector_start_y, 1, 1, 2,
+        selector_compute_time_buf32, symbol_selector_time_compute, 0, selector_start_y, WIDTH, rows_selector, 3,
         streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
     )
     runner.memcpy_d2h(
-        selector_reduce_time_buf32, symbol_selector_time_reduce, 0, selector_start_y, 1, 1, 2,
+        selector_reduce_time_buf32, symbol_selector_time_reduce, 0, selector_start_y, WIDTH, rows_selector, 3,
         streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
     )   
-    selector_total_time_buf   = selector_total_time_buf32.view(np.uint16)[:3]
-    selector_compute_time_buf = selector_compute_time_buf32.view(np.uint16)[:3]
-    selector_reduce_time_buf  = selector_reduce_time_buf32.view(np.uint16)[:3]
+    timer_selector_compute_hwl = selector_compute_time_buf32.view(np.float32).reshape((WIDTH, rows_selector, 3))
+    timer_selector_reduce_hwl = selector_reduce_time_buf32.view(np.float32).reshape((WIDTH, rows_selector, 3))
+    timer_selector_total_hwl = selector_total_time_buf32.view(np.float32).reshape((WIDTH, rows_selector, 3))
 
+    timer_selector_compute_hwl= timer_selector_compute_hwl.view(np.float32).reshape((WIDTH, rows_selector, 3))
+    timer_selector_reduce_hwl = timer_selector_reduce_hwl.view(np.float32).reshape((WIDTH, rows_selector, 3))
+    timer_selector_total_hwl = timer_selector_total_hwl.view(np.float32).reshape((WIDTH, rows_selector, 3))
 
-    selector_total_time   = parse_tsc_48bit(selector_total_time_buf)
-    selector_compute_time = parse_tsc_48bit(selector_compute_time_buf)
-    selector_reduce_time  = parse_tsc_48bit(selector_reduce_time_buf)
+    selector_cycles_count = np.zeros((WIDTH, rows_selector, 3))
+    for i in range(WIDTH):
+        for j in range(rows_selector):
+            selector_cycles_count[i, j, 0] =  calculate_cycles(timer_selector_compute_hwl[i, j, :])
+            selector_cycles_count[i, j, 1] = calculate_cycles(timer_selector_reduce_hwl[i, j, :])
+            selector_cycles_count[i, j, 2] = calculate_cycles(timer_selector_total_hwl[i, j, :])
+    selector_cycles_mean = selector_cycles_count.mean(axis=(0, 1))
+    print("[Selector] Compute Cycles count:", selector_cycles_mean[0])
+    print("[Selector] Reduce Cycles count:", selector_cycles_mean[1])
+    print("[Selector] Total Cycles count:", selector_cycles_mean[2])
 
-    print(f"[Selector] total time: {selector_total_time} cycles")
-    print(f"[Selector] compute time: {selector_compute_time} cycles")
-    print(f"[Selector] reduce time: {selector_reduce_time} cycles")
     # -------------------------------------------------------------------------- #
     # ------------------------------ LUT build--------------- #
     # -------------------------------------------------------------------------- #
@@ -576,7 +589,8 @@ def main():
     chunk_len = int(ks / num_pe_group) 
     num_codebook_chunks = int(chunk_len * dsub) ## number of data per PE receive
     print("[LUT] chunk length is ", chunk_len)
-    
+
+   ## send the data
     codebook_send = codebooks.ravel()
     codebook_symbol = runner.get_id("codebook_chunk_flat")
     runner.memcpy_h2d(
@@ -598,8 +612,26 @@ def main():
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
 
+    #########   launch the task
     # runner.launch("build_lut", nonblock = False)
+    runner.launch("start", np.int16(1), nonblock=False)
+
     print("launch lut builder successfully")
+
+    lut_compute_time = np.zeros(WIDTH * rows_lut * 3, dtype=np.float32)
+    lut_time_compute_symbol = runner.get_id("lut_time_compute")
+    runner.memcpy_d2h(
+        lut_compute_time, lut_time_compute_symbol, 0, lut_start_y, WIDTH, rows_lut, 3,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+    lut_compute_time_hwl = lut_compute_time.view(np.float32).reshape(WIDTH, rows_lut, 3)
+    lut_average_compute_time = [WIDTH * rows_lut]
+    for i in range(WIDTH):
+        for j in range(rows_lut):
+            count_cycle = calculate_cycles(lut_compute_time_hwl[i, j, :])
+            lut_average_compute_time.append(count_cycle)
+    print("[LUT] Average compute cycles:", np.mean(lut_average_compute_time))
+
     ## get the output
     lut_result = np.zeros(nprobe * num_pe_lut * chunk_len, dtype=np.float32)
     lut_symbol = runner.get_id("lut")
@@ -620,7 +652,7 @@ def main():
     # 1. Prepare the input data for the scan
     # 2. Launch the scan kernel
     # 3. Retrieve the results
-    lut_start_y = rows_embed + rows_selector + rows_lut
+    scan_start_y = rows_embed + rows_selector + rows_lut
 
     pq_codes, ids, offsets = load_pqcodes_for_lists(index, centroid_indices)
     print("[PQ scan] Loaded PQ codes shape:", pq_codes.shape)
@@ -632,16 +664,51 @@ def main():
     print("[PQ scan] PQ codes grouped shape:", pq_codes_grouped.shape)
     pq_code_u32 = input_array_to_u32(pq_codes_grouped.ravel(), 1, 1)
     runner.memcpy_h2d(
-        symbol_pq_codes, pq_code_u32, 0, lut_start_y, WIDTH, rows_retrieval, pq_codes_grouped.shape[1] * pq_codes_grouped.shape[2],
+        symbol_pq_codes, pq_code_u32, 0, scan_start_y, WIDTH, rows_retrieval, pq_codes_grouped.shape[1] * pq_codes_grouped.shape[2],
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
 
     # runner.launch("pq_scan_main", nonblock = False)
+    runner.launch("start", np.int16(2), nonblock=False)
     print("[PQ scan] launch pq scan successfully")
 
+    time.sleep(3)
+    print("[PQ scan] wait for pq scan to complete")
 
+    scan_total_time_buf32   = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)
+    scan_compute_time_buf32 = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)
+    scan_reduce_time_buf32  = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)
 
+    symbol_scan_time_total = runner.get_id("scan_time_total")
+    symbol_scan_time_compute = runner.get_id("scan_time_compute")
+    symbol_scan_time_reduce = runner.get_id("scan_time_reduce")
 
+    runner.memcpy_d2h(
+        scan_total_time_buf32, symbol_scan_time_total, 0, scan_start_y, WIDTH, rows_retrieval, 3,
+        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    )
+    runner.memcpy_d2h(
+        scan_compute_time_buf32, symbol_scan_time_compute, 0, scan_start_y, WIDTH, rows_retrieval, 3,
+        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    )
+    runner.memcpy_d2h(
+        scan_reduce_time_buf32, symbol_scan_time_reduce, 0, scan_start_y, WIDTH, rows_retrieval, 3,
+        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    )   
+    timer_scan_compute_hwl = scan_compute_time_buf32.view(np.float32).reshape((WIDTH, rows_retrieval, 3))
+    timer_scan_reduce_hwl = scan_reduce_time_buf32.view(np.float32).reshape((WIDTH, rows_retrieval, 3))
+    timer_scan_total_hwl = scan_total_time_buf32.view(np.float32).reshape((WIDTH, rows_retrieval, 3))
+
+    scan_cycles_count = np.zeros((WIDTH, rows_retrieval, 3))
+    for i in range(WIDTH):
+        for j in range(rows_retrieval):
+            scan_cycles_count[i, j, 0] =  calculate_cycles(timer_scan_compute_hwl[i, j, :])
+            scan_cycles_count[i, j, 1] = calculate_cycles(timer_scan_reduce_hwl[i, j, :])
+            scan_cycles_count[i, j, 2] = calculate_cycles(timer_scan_total_hwl[i, j, :])
+    scan_cycles_mean = scan_cycles_count.mean(axis=(0, 1))
+    print("[Scan] Compute Cycles count:", scan_cycles_mean[0])
+    print("[Scan] Reduce Cycles count:", scan_cycles_mean[1])
+    print("[Scan] Total Cycles count:", scan_cycles_mean[2])
     # -------------------------------------------------------------------------- #
     # ------------------------------ Send parameters to inference--------------- #
     # -------------------------------------------------------------------------- #
