@@ -6,12 +6,12 @@
     "sequence_length": 64
   },
   "hardware_layout": {
-    "width": 16,
+    "width": 8,
     "height": 24,
     "rows_embedding": 4,
-    "rows_selection": 1,
+    "rows_selection": 2,
     "rows_lut": 2,
-    "rows_retrieval": 1
+    "rows_retrieval": 2
   },
   "embedding_config": {
     "embedding_dimension": 384,

@@ -120,6 +120,110 @@ fn topk_init() void {
     }
 }
 
+// the distance compute in column manage
+// fn compute_local_topk_for_all_queries() void {
+//     topk_init();
+//     simprint.fmt(
+//         "PE({d}, {d}) need to process {d} data",
+//         .{@as(u16,px), @as(u16, py), @as(u16, ptr_num_centroids[0])}
+//     );
+//     var q_dsd = @get_dsd(mem1d_dsd, .{
+//         .base_address = &query_mem,
+//         .extent = dim,
+//     });
+
+//     var diff: [num_centroids_per_pe]f32;
+//     var diff_dsd = @get_dsd(mem1d_dsd, .{
+//             .base_address = &diff,
+//             .extent = num_centroids_per_pe,
+//         });
+   
+//     var diff2: [dim]f32;
+//     var diff2_dsd = @get_dsd(mem1d_dsd, .{
+//         .base_address = &diff2,
+//         .extent = dim,
+//     });
+//     //colunm 运算
+//     var c_dsd = @get_dsd(mem1d_dsd, .{
+//         .base_address = &centroids_mem[1],
+//         .extent = num_centroids_per_pe,
+//         .stride = dim+1,
+//     });
+
+//     for (@range(i16, dim)) |c| {
+//         @fsubs(diff_dsd, c_dsd, query_mem[c]);
+//         // simprint.fmt("start to muls at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
+//         @fmuls(diff_dsd, diff_dsd, diff_dsd);
+//         @fadds(diff2_dsd, diff2_dsd, diff_dsd);
+//         c_dsd = @increment_dsd_offset(c_dsd, 1, f32);
+//     }
+//     for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+//         topk_try_insert(c, diff2[c]);
+//     }
+//     simprint.fmt(
+//         "PE({d}, {d}) complete the result {f} {f} {f} {f} {f} {f} {f} {f} ",
+//         .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+//           local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7]}
+//     );
+// }
+
+fn compute_local_topk_for_all_queries() void {
+    topk_init();
+    simprint.fmt(
+        "PE({d}, {d}) need to process {d} data",
+        .{@as(u16,px), @as(u16, py), @as(u16, ptr_num_centroids[0])}
+    );
+    var q_dsd = @get_dsd(mem1d_dsd, .{
+        .base_address = &query_mem,
+        .extent = dim,
+    });
+
+    var diff: [dim]f32;
+    var diff_dsd = @get_dsd(mem1d_dsd, .{
+            .base_address = &diff,
+            .extent = dim,
+        });
+   
+    var diff2: [dim]f32;
+    var diff2_dsd = @get_dsd(mem1d_dsd, .{
+        .base_address = &diff2,
+        .extent = dim,
+    });
+    //行运算
+    var c_dsd = @get_dsd(mem1d_dsd, .{
+        .base_address = &centroids_mem[1],
+        .extent = dim,
+        .stride = 1,
+    });
+
+    var acc: [num_centroids_per_pe]f32 = @zeros([num_centroids_per_pe]f32);
+    for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+        // var acc: f32 = 0.0;
+        // simprint.fmt("start to sub at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
+        @fsubs(diff_dsd, q_dsd, c_dsd);
+        // simprint.fmt("start to muls at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
+        @fmuls(diff2_dsd, diff_dsd, diff_dsd);
+        for (@range(i16, dim)) |i| {
+            acc[c] += diff2[i];
+        }
+        // topk_try_insert(c, acc);
+        c_dsd = @increment_dsd_offset(c_dsd, dim+1, f32);
+    }
+    simprint.fmt(
+        "PE({d}, {d}) complete finished ",
+        .{@as(u16,px), @as(u16, py)}
+    );
+    for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+        topk_try_insert(c, acc[c]);
+    }
+    simprint.fmt(
+        "PE({d}, {d}) complete the result {f} {f} {f} {f} {f} {f} {f} {f} ",
+        .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+          local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7]}
+    );
+}
+
+/////  normal operation with * -
 fn l2_sq_dist(c_idx: i16) f32 {
     // centroid layout: [id, c0, c1, ..., c{dim-1}]
     const c_base = c_idx * (dim + 1) + 1; // skip id
@@ -133,38 +237,11 @@ fn l2_sq_dist(c_idx: i16) f32 {
     return acc;
 }
 
-// fn l2_sq_dist_dsd(c_idx: i16) f32 {
-//     // 建立两个 DSD 描述符：分别指向 query 和该 centroid 的向量部分
-//     const centroid_base_addr = &ptr_centroids[c_idx * (dim + 1) + 1];
-//     const query_base_addr    = &ptr_queries[0];
-
-//     const query_dsd     = @get_dsd(mem1d_dsd, .{ .base_address = query_base_addr, .extent = dim });
-//     const centroid_dsd  = @get_dsd(mem1d_dsd, .{ .base_address = centroid_base_addr, .extent = dim });
-
-//     // 中间流 buffer，用于 (q - c)
-//     var diff_buf: [dim]f32 = @zeros([dim]f32);
-//     const diff_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &diff_buf, .extent = dim });
-
-//     // (1) diff = query - centroid
-//     @fsubs(diff_dsd, query_dsd, centroid_dsd, .{ .async = true });
-
-//     // (2) diff = diff * diff
-//     @fmuls(diff_dsd, diff_dsd, diff_dsd, .{ .async = true });
-
-//     // (3) 对 diff_dsd 进行归约求和
-//     var acc: f32 = 0.0;
-//     const acc_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &acc, .extent = 1 });
-//     @fadds_reduce(acc_dsd, diff_dsd, .{});
-
-//     return acc;
-// }
 fn tik(id: i16) void {
     if (id == 0) {
         timestamp.enable_tsc();
         timestamp.get_timestamp(&tsc_memcpy_start_buf);
     }
-    
-
 }
 
 fn toc(id: i16) void {
@@ -199,22 +276,22 @@ fn topk_try_insert(c_idx: i16, candidate_dist: f32) void {
     local_topk_pairs[get_dist_index(pos)] = candidate_dist;
 }
 
-fn compute_local_topk_for_all_queries() void {
-    topk_init();
-    simprint.fmt(
-        "PE({d}, {d}) need to process {d} data",
-        .{@as(u16,px), @as(u16, py), @as(u16, ptr_num_centroids[0])}
-    );
-    for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
-        const dist = l2_sq_dist(c);
-        topk_try_insert(c, dist);
-    }
-    // simprint.fmt(
-    //     "PE({d}, {d}) complete the result {f} {f} {f} {f} {f} {f} {f} {f} {f} {f}",
-    //     .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
-    //       local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7],local_topk_pairs[8], local_topk_pairs[9]}
-    // );
-}
+// fn compute_local_topk_for_all_queries() void {
+//     topk_init();
+//     simprint.fmt(
+//         "PE({d}, {d}) need to process {d} data",
+//         .{@as(u16,px), @as(u16, py), @as(u16, ptr_num_centroids[0])}
+//     );
+//     for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+//         const dist = l2_sq_dist(c);
+//         topk_try_insert(c, dist);
+//     }
+//     simprint.fmt(
+//         "PE({d}, {d}) complete the result {f} {f} {f} {f} {f} {f} {f} {f} ",
+//         .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+//           local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7]}
+//     );
+// }
 
 // ============================================================================
 // Two-way Top-K merge: A <- merge_k(A, B)
@@ -275,6 +352,10 @@ fn recv_blocking_into(buf: anytype) void {
 // Only runs if this PE is inside the subgrid.
 // ============================================================================
 fn reduce_along_cols() void {
+    simprint.fmt(
+        "PE ({d},{d}) start to reduce along column",
+        .{@as(u16,px), @as(u16,py)}
+    );
     const K: u16 = @as(u16, nprobe * 2);
     const lx: i16 = px - x_start;
     const ly: i16 = py - y_start;
@@ -486,6 +567,11 @@ fn start(id: i16) void {
 
         // 3) Vertical (col-wise) tree reduce: only local column leaders (lx==0)
         if (lx == 0) {
+            simprint.fmt(
+                "PE({d}, {d})  Results before reduce along rows {f} {f} {f} {f} {f} {f} {f} {f} ",
+                .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+                local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7]}
+            );
             reduce_along_rows();
         }
         // timer.stop(2);
@@ -500,6 +586,11 @@ fn start(id: i16) void {
                 .{@as(u16, px), @as(u16, py)});
             // Host can read "local_topk_pairs" from this tile via exported symbol.
             // Or transmit via a known color/channel if desired.
+            simprint.fmt(
+                "PE({d}, {d}) Global results {f} {f} {f} {f} {f} {f} {f} {f} ",
+                .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+                local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7]}
+            );
         }
         timestamp.get_timestamp(&tsc_reduce_end_buf);
         @activate(exit_task_id);

@@ -508,7 +508,7 @@ def main():
     #TODO
     query_embedding = np.full(embedding_dims, 1, dtype=np.float32)
     query_embedding_list = np.tile(query_embedding, num_selector_pe)
-    print("[Selector] Shape:", query_embedding_list.shape)
+    print("[Selector] query embeding repeat Shape:", query_embedding_list.shape)
     # print("Example [0][:10]:", query_embedding[0][:10]) 
 
     # Send the query to inference core
@@ -628,7 +628,7 @@ def main():
 
     #########   launch the task
     # runner.launch("build_lut", nonblock = False)
-    runner.launch("start", np.int16(1), nonblock=False)
+    # runner.launch("start", np.int16(1), nonblock=False)
 
     print("launch lut builder successfully")
 
@@ -672,6 +672,7 @@ def main():
     print("[PQ scan] Loaded PQ codes shape:", pq_codes.shape)
     group_num = WIDTH * rows_retrieval // nprobe
     print("[PQ scan] group num is ", group_num)
+    
     symbol_pq_codes = runner.get_id("PQcode")
     pq_codes_i16 = pq_codes.astype(np.int16) # Convert to int16 for transfer
     pq_codes_grouped, chunk_len = split_and_replicate_pqcodes(pq_codes_i16, group_num, nprobe)
@@ -683,7 +684,7 @@ def main():
     )
 
     # runner.launch("pq_scan_main", nonblock = False)
-    runner.launch("start", np.int16(2), nonblock=False)
+    # runner.launch("start", np.int16(2), nonblock=False)
     print("[PQ scan] launch pq scan successfully")
 
     time.sleep(3)
