@@ -694,7 +694,7 @@ def main():
     symbol_lut_scan = runner.get_id("lut_scan")
     lut_repeated = np.tile(lut_reordered[None, :, :], (group_num, 1, 1))
     print("[PQ scan] The lookup table repeated shape: ", lut_repeated.shape)
-    lut_reordered_flat = lut_reordered.ravel()
+    lut_reordered_flat = lut_repeated.ravel()
     runner.memcpy_h2d(
         symbol_lut_scan, lut_reordered_flat, 0, scan_start_y, WIDTH, rows_retrieval, ks*m,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
