@@ -84,10 +84,6 @@ var ptr_local_topk_pairs: [*]f32 = &local_topk_pairs;
 
 
 // -------- DSD fabric --------
-// const query_dsd     = @get_dsd(mem1d_dsd, .{ .base_address = query_base_addr, .extent = dim });
-// const centroid_dsd  = @get_dsd(mem1d_dsd, .{ .base_address = centroid_base_addr, .extent = dim });
-
-
 
 // (Optional) tiny buffer example
 var transmit_buffer = @zeros([1]f32);
@@ -120,7 +116,7 @@ fn topk_init() void {
     }
 }
 
-// the distance compute in column manage
+//  compute the distancein in column manage
 // fn compute_local_topk_for_all_queries() void {
 //     topk_init();
 //     simprint.fmt(
@@ -167,6 +163,7 @@ fn topk_init() void {
 //     );
 // }
 
+//  compute the distancein in rows manage
 fn compute_local_topk_for_all_queries() void {
     topk_init();
     simprint.fmt(
@@ -197,7 +194,19 @@ fn compute_local_topk_for_all_queries() void {
     });
 
     var acc: [num_centroids_per_pe]f32 = @zeros([num_centroids_per_pe]f32);
-    for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+    // for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+    //     // var acc: f32 = 0.0;
+    //     // simprint.fmt("start to sub at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
+    //     @fsubs(diff_dsd, q_dsd, c_dsd);
+    //     // simprint.fmt("start to muls at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
+    //     @fmuls(diff2_dsd, diff_dsd, diff_dsd);
+    //     for (@range(i16, dim)) |i| {
+    //         acc[c] += diff2[i];
+    //     }
+    //     // topk_try_insert(c, acc);
+    //     c_dsd = @increment_dsd_offset(c_dsd, dim+1, f32);
+    // }
+    for (@range(i16, num_centroids_per_pe)) |c| {
         // var acc: f32 = 0.0;
         // simprint.fmt("start to sub at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
         @fsubs(diff_dsd, q_dsd, c_dsd);
@@ -210,7 +219,7 @@ fn compute_local_topk_for_all_queries() void {
         c_dsd = @increment_dsd_offset(c_dsd, dim+1, f32);
     }
     simprint.fmt(
-        "PE({d}, {d}) complete finished ",
+        "PE({d}, {d}) compute finished ",
         .{@as(u16,px), @as(u16, py)}
     );
     for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
@@ -374,6 +383,11 @@ fn reduce_along_cols() void {
                 const dest_col = px - stride;
                 mp.send_message(@as(u16, dest_col), @as(u16, py),
                              ptr_local_topk_pairs , K, .{});
+                simprint.fmt(
+                    "PE({d}, {d})  Results send to ({d},{d}) reduce along column at stride {d} : {f} {f} {f} {f} {f} {f} {f} {f} ",
+                    .{@as(u16,px), @as(u16, py),@as(u16, dest_col), @as(u16, py),@as(u16,stride), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+                    local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7]}
+                );
                 data_send_step += 1;
             }
             // Senders stop participating further.
@@ -385,8 +399,19 @@ fn reduce_along_cols() void {
                 var sc: u16 = 0;
                 var sr: u16 = 0;
                 recv_blocking_into(ptr_recv_buffer);
+                simprint.fmt(
+                    "PE({d}, {d})  Recieve before reduce along column at stride {d} : {f} {f} {f} {f} {f} {f} {f} {f} ",
+                    .{@as(u16,px), @as(u16, py),@as(u16,stride), recv_buffer[0], recv_buffer[1],recv_buffer[2], recv_buffer[3],
+                    recv_buffer[4], recv_buffer[5],recv_buffer[6], recv_buffer[7]}
+                );
                 merge_topk_pairs_inplace(ptr_local_topk_pairs , &recv_buffer, nprobe);
+
             }
+            simprint.fmt(
+                "PE({d}, {d})  Results after reduce along column at stride {d} : {f} {f} {f} {f} {f} {f} {f} {f} ",
+                .{@as(u16,px), @as(u16, py),@as(u16,stride), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+                local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7]}
+            );
             // Continue to next stride if receiver
         } else {
             // Neither sender nor receiver (e.g., "orphan" due to width not power of 2)
@@ -563,6 +588,11 @@ fn start(id: i16) void {
         timestamp.get_timestamp(&tsc_compute_end_buf);
         // 2) Horizontal (row-wise) tree reduce
         // timer.start(2);
+        simprint.fmt(
+            "PE({d}, {d})  Results before reduce along column {f} {f} {f} {f} {f} {f} {f} {f} ",
+            .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+            local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7]}
+        );
         reduce_along_cols();
 
         // 3) Vertical (col-wise) tree reduce: only local column leaders (lx==0)

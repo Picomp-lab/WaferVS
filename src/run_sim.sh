@@ -188,7 +188,7 @@ cslc --arch=wse3 ./src/layout.csl \
   --fabric-dims="$FABRIC_W","$FABRIC_H" \
   --fabric-offsets=4,1 \
   --params="$PARAMS" \
-  -o out --memcpy --channels 1 --max-inlined-iterations 512
+  -o out --memcpy --channels 1 --max-inlined-iterations 1024
 
 cs_python src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG
 # python3 src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG

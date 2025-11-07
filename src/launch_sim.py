@@ -519,7 +519,7 @@ def main():
     )
     print("[Selector] send query data success")
 
-    runner.launch("start", np.int16(0), nonblock=False)
+    # runner.launch("start", np.int16(0), nonblock=False)
 
     # runner.launch("ivf_select", nonblock = False)
     # runner.launch("start_reduce", nonblock = False)
@@ -603,8 +603,9 @@ def main():
     chunk_len = int(ks / num_pe_group) 
     num_codebook_chunks = int(chunk_len * dsub) ## number of data per PE receive
     print("[LUT] chunk length is ", chunk_len)
+    print("[LUT] num of PE for lut: ", num_pe_lut)
 
-   ## send the data
+    ## send the data
     codebook_send = codebooks.ravel()
     codebook_symbol = runner.get_id("codebook_chunk_flat")
     runner.memcpy_h2d(
@@ -653,13 +654,18 @@ def main():
         lut_result, lut_symbol, 0, lut_start_y, WIDTH, rows_lut, nprobe * chunk_len,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
+    lut_result = lut_result.reshape(num_pe_lut, nprobe,  chunk_len)
+    lut_reordered = np.transpose(lut_result, (1, 0, 2)).reshape(nprobe, num_pe_lut * chunk_len)
+    print("[LUT] shape of lut_reordered", lut_reordered
+          )
+    
 
     print("[LUT]  get the result successfully")
 
 
 
     # -------------------------------------------------------------------------- #
-    # ------------------------------ PQ Scan--------------- #
+    # ------------------------------ PQ Scan --------------- #
     # -------------------------------------------------------------------------- #
 
     # TODO: Implement the PQ scan logic
@@ -673,6 +679,7 @@ def main():
     group_num = WIDTH * rows_retrieval // nprobe
     print("[PQ scan] group num is ", group_num)
     
+    ## load PQcode to the PE
     symbol_pq_codes = runner.get_id("PQcode")
     pq_codes_i16 = pq_codes.astype(np.int16) # Convert to int16 for transfer
     pq_codes_grouped, chunk_len = split_and_replicate_pqcodes(pq_codes_i16, group_num, nprobe)
@@ -682,13 +689,24 @@ def main():
         symbol_pq_codes, pq_code_u32, 0, scan_start_y, WIDTH, rows_retrieval, pq_codes_grouped.shape[1] * pq_codes_grouped.shape[2],
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
+    
+    ## load the LUT to the PE
+    symbol_lut_scan = runner.get_id("lut_scan")
+    lut_repeated = np.tile(lut_reordered[None, :, :], (group_num, 1, 1))
+    print("[PQ scan] The lookup table repeated shape: ", lut_repeated.shape)
+    lut_reordered_flat = lut_reordered.ravel()
+    runner.memcpy_h2d(
+        symbol_lut_scan, lut_reordered_flat, 0, scan_start_y, WIDTH, rows_retrieval, ks*m,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+    
 
     # runner.launch("pq_scan_main", nonblock = False)
-    # runner.launch("start", np.int16(2), nonblock=False)
+    runner.launch("start", np.int16(2), nonblock=False)
     print("[PQ scan] launch pq scan successfully")
 
-    time.sleep(3)
-    print("[PQ scan] wait for pq scan to complete")
+    # time.sleep(3)
+    # print("[PQ scan] wait for pq scan to complete")
 
     scan_total_time_buf32   = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)
     scan_compute_time_buf32 = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)

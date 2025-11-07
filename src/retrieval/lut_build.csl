@@ -1,9 +1,9 @@
 param memcpy_params: comptime_struct;
 param px: i16;
 param py: i16;
-param sub_dim: u16;
-param nprobe: u16;
-param chunk_len: u16;
+param sub_dim: i16;
+param nprobe: i16;
+param chunk_len: i16;
 
 //input
 var codebook_chunk_flat: [chunk_len * sub_dim]f32 = @zeros([chunk_len * sub_dim]f32);
@@ -101,27 +101,79 @@ fn f_memcpy_timestamps() void {
 }
 
 // -------------------- 入口任务 --------------------
+// fn start(id: i16) void {
+//     if( id == @as(i16, 1)){
+//     // =====  计算 LUT 段 =====
+//         simprint.fmt("lut start", .{});
+//         timestamp.enable_tsc();
+//         timestamp.get_timestamp(&tsc_start_buf);
+//         // simprint.fmt("PE ({d}, {d}) timestamp start: {d} {d} {d}", .{@as(u16,px), @as(u16, py), tsc_start_buf[0], tsc_start_buf[1], tsc_start_buf[2]});
+        
+//         for (@range(i16, chunk_len)) |k| {
+//             var acc: f32 = 0.0;
+
+//             // codebook_chunk 的第 k 个码字向量在拍平数组中的起始偏移
+//             const row_off: i16 = k * @as(i16,sub_dim);
+
+//             // L2 距离平方
+//             for (@range(i16, sub_dim)) |t| {
+//                 const cb = codebook_chunk_flat[row_off + t];
+//                 const diff = residual_sub[t] - cb;
+//                 acc += diff * diff;
+//             }
+//             lut[k] = acc;
+//         }
+//         simprint.fmt(
+//             "PE ({d}, {d}) finish its lut ",
+//             .{@as(u16,px), @as(u16, py)}
+//         );
+//         timestamp.get_timestamp(&tsc_end_buf);
+//         timestamp.disable_tsc();
+//         // simprint.fmt("PE ({d}, {d}) timestamp end: {d} {d} {d}", .{@as(u16,px), @as(u16, py), tsc_end_buf[0], tsc_end_buf[1], tsc_end_buf[2]});
+//         f_compute_timestamps();
+//     }
+   
+//     sys_mod.unblock_cmd_stream();
+
+// }
 fn start(id: i16) void {
     if( id == @as(i16, 1)){
     // =====  计算 LUT 段 =====
         simprint.fmt("lut start", .{});
+        var diff: [sub_dim]f32;
+        var diff_dsd = @get_dsd(mem1d_dsd, .{
+            .base_address = &diff,
+            .extent = sub_dim,
+            .stride = 1
+        });
+        var residual_dsd = @get_dsd(mem1d_dsd, .{
+            .base_address = ptr_residual_sub,
+            .extent = sub_dim,
+            .stride = 1
+        });
+        var codebook_dsd = @get_dsd(mem1d_dsd,.{
+            .base_address = ptr_codebook_chunk_flat,
+            .extent = sub_dim,
+            .stride = 1 
+        });
+
         timestamp.enable_tsc();
         timestamp.get_timestamp(&tsc_start_buf);
         // simprint.fmt("PE ({d}, {d}) timestamp start: {d} {d} {d}", .{@as(u16,px), @as(u16, py), tsc_start_buf[0], tsc_start_buf[1], tsc_start_buf[2]});
-        for (@range(i16, chunk_len)) |k| {
-            var acc: f32 = 0.0;
+        for (@range(i16, nprobe)) |p|{
+            for (@range(i16, chunk_len)) |k| {
+                var acc: f32 = 0.0;
+                @fsubs(diff_dsd, codebook_dsd, residual_dsd); // 差值
+                @fmuls(diff_dsd, diff_dsd, diff_dsd);  // 平方
 
-            // codebook_chunk 的第 k 个码字向量在拍平数组中的起始偏移
-            const row_off: i16 = k * @as(i16,sub_dim);
-
-            // L2 距离平方
-            for (@range(i16, sub_dim)) |t| {
-                const cb = codebook_chunk_flat[row_off + t];
-                const diff = residual_sub[t] - cb;
-                acc += diff * diff;
+                //求和
+                for (@range(i16, sub_dim)) |t| {
+                    acc += diff[t];
+                }
+                lut[p*chunk_len+k] = acc;
             }
-            lut[k] = acc;
         }
+
         simprint.fmt(
             "PE ({d}, {d}) finish its lut ",
             .{@as(u16,px), @as(u16, py)}
@@ -135,7 +187,6 @@ fn start(id: i16) void {
     sys_mod.unblock_cmd_stream();
 
 }
-
 comptime {
     @export_symbol(ptr_codebook_chunk_flat, "codebook_chunk_flat");
     @export_symbol(ptr_lut, "lut");
