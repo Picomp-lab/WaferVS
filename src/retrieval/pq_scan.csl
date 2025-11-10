@@ -1,69 +1,110 @@
-//pq_scan.csl
+// ============================================================================
+// pq_scan.csl  —  IVF-PQ Scanning + TopK Reduction + Dynamic List Management
+// 支持功能：
+//   • 流式 list 加载/替换（不同 list 数据长度 new_len 可变）
+//   • Row(横向) + Col(纵向) 二阶段 TopK 归约
+//   • 全流程时间统计（memcpy / compute / reduce / total）
+// 注意：
+//   • compile-time 数组为定长；通过 list_len_array 在逻辑上支持“变长”
+//   • host 侧通过 memcpy 写入：list_id_array / list_len_array / new_list_buf
+//   • 然后调用 update_list(new_id, new_len, new_list_buf) 完成替换
+// ============================================================================
+
+// ------------------- 参数定义 -------------------
 param topk: i16;
 param memcpy_params: comptime_struct;
-param prefetch_list: i16; // the num of clusters prefetch
-param chunk_list: i16; // the number of chunks each PE holds of one cluster
-param m: i16;
-// param in_group_id: i16;
-// param group_id: i16;
-param ks: i16;
+param prefetch_list: i16;   // 当前缓存的 list 数量（槽位数）
+param chunk_list: i16;      // 每个 list 的最大 PQ 项数（上限）
+param m: i16;               // 子量化器数（每条 PQ code 长度 = 1(id) + m(codes)）
+param ks: i16;              // 每个子量化器的码字数
 param px: i16;
 param py: i16;
-param x_start: i16;                 // subgrid global x start (inclusive)
-param y_start: i16;  
-param width: i16;
-param height: i16;
+param x_start: i16;         // 子网格左上角坐标（全局）
+param y_start: i16;
+param width: i16;           // 子网格宽度（PE 列数）
+param height: i16;          // 子网格高度（PE 行数）
 
-var PQcode: [prefetch_list * chunk_list * (m+1) ]i16 = @zeros([prefetch_list * chunk_list * (m+1) ]i16);
+// ------------------- 主数据缓冲 -------------------
+// PQcode 布局：按 list 块分段
+//  第 list_idx 段起始偏移 = list_idx * (chunk_list * m)
+//  该段中第 item 项起始偏移 = item * m
+var PQcode: [prefetch_list * chunk_list * m]i16
+  = @zeros([prefetch_list * chunk_list * m]i16);
 var ptr_PQcode: [*]i16 = &PQcode;
-var lut_scan: [ks * m]f32 = @zeros([ks * m]f32) ;
+
+// LUT：按“子量化器优先”展开，索引 = j * ks + code
+var lut_scan: [ks * m]f32 = @zeros([ks * m]f32);
 var ptr_lut_scan: [*]f32 = &lut_scan;
+
+// 本地 TopK（[dist,id] 成对存储，升序，小者优先）
 var local_topk_pairs: [topk * 2]f32 = @zeros([topk * 2]f32);
 var ptr_local_topk_pairs: [*]f32 = &local_topk_pairs;
+
+// TopK 归约时的接收缓冲
 var recv_buffer: [topk * 2]f32 = @zeros([topk * 2]f32);
 var ptr_recv_buffer: [*]f32 = &recv_buffer;
 
-const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
-const mp       = @import_module("<message_passing>",
-                      .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
-const simprint = @import_module("<simprint>", .{ .enable = true });
-const math = @import_module("<math>");
+// ------------------- 模块导入 -------------------
+const sys_mod   = @import_module("<memcpy/memcpy>", memcpy_params);
+const mp        = @import_module("<message_passing>", .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
+const simprint  = @import_module("<simprint>", .{ .enable = true });
+const math      = @import_module("<math>");
 const timestamp = @import_module("<time>");
 
+// ------------------- 常量与时间缓冲 -------------------
 const INF_F32: f32 = math.POSITIVE_INF(f32);
 
-// Timestamp buffers
-var tsc_start_buf = @zeros([timestamp.tsc_size_words]u16);
-var tsc_compute_end_buf = @zeros([timestamp.tsc_size_words]u16);
-var tsc_reduce_end_buf = @zeros([timestamp.tsc_size_words]u16);
+// 计算阶段时间戳
+var tsc_start_buf         = @zeros([timestamp.tsc_size_words]u16);
+var tsc_compute_end_buf   = @zeros([timestamp.tsc_size_words]u16);
+var tsc_reduce_end_buf    = @zeros([timestamp.tsc_size_words]u16);
 
-var time_compute_f32 = @zeros([3]f32);
+// memcpy 阶段时间戳
+var tsc_memcpy_start_buf  = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_end_buf    = @zeros([timestamp.tsc_size_words]u16);
+
+// 导出给 host 的折算时间（f32 形式，3 段：lo/mi/hi）
+var time_compute_f32      = @zeros([3]f32);
 var ptr_time_compute: [*]f32 = &time_compute_f32;
-var time_reduce_f32 = @zeros([3]f32);
+
+var time_reduce_f32       = @zeros([3]f32);
 var ptr_time_reduce: [*]f32 = &time_reduce_f32;
-var time_total_f32 = @zeros([3]f32);
-var ptr_time_total: [*]f32 = &time_total_f32;
 
-// -------- Time buffer for memcpy --------
+var time_total_f32        = @zeros([3]f32);
+var ptr_time_total: [*]f32  = &time_total_f32;
 
-var tsc_memcpy_start_buf = @zeros([timestamp.tsc_size_words]u16);
-var tsc_memcpy_end_buf = @zeros([timestamp.tsc_size_words]u16);
-var tsc_memcpy_f32 = @zeros([3]f32);
-var ptr_tsc_memcpy: [*]f32 = &tsc_memcpy_f32;
+var tsc_memcpy_f32        = @zeros([3]f32);
+var ptr_tsc_memcpy: [*]f32  = &tsc_memcpy_f32;
 
+// ============================================================================
+// List 管理（逻辑变长 / 物理定长）
+// ============================================================================
+// 有效 list 的 ID（无效时置 -1）
+var list_id_array: [prefetch_list]i16 = @zeros([prefetch_list]i16);
+var ptr_list_id_array: [*]i16 = &list_id_array;
 
-inline fn dist_idx(idx: i16)  i16 { return idx * 2; }
+// 对应 list 的实际 PQ 项数（0..chunk_list）
+var list_len_array: [prefetch_list]i16 = @zeros([prefetch_list]i16);
+var ptr_list_len_array: [*]i16 = &list_len_array;
+
+// 接收新 list 的临时缓冲区（host 将新数据 memcpy 到这里）
+var new_list_PQcode: [chunk_list * m]i16
+  = @zeros([chunk_list * m]i16);
+var ptr_new_list_PQcode: [*]i16 = &new_list_PQcode;
+
+// ============================================================================
+// 内联/工具函数
+// ============================================================================
+inline fn dist_idx(idx: i16) i16 { return idx * 2; }
 inline fn id_idx(idx: i16) i16 { return idx * 2 + 1; }
 
+// 标准化 tic/toc（给 host 包裹 memcpy）
 fn tik(id: i16) void {
     if (id == 0) {
         timestamp.enable_tsc();
         timestamp.get_timestamp(&tsc_memcpy_start_buf);
     }
-    
-
 }
-
 fn toc(id: i16) void {
     if (id == 0) {
         timestamp.get_timestamp(&tsc_memcpy_end_buf);
@@ -72,90 +113,58 @@ fn toc(id: i16) void {
     }
 }
 
+// 阻塞接收消息的薄封装（保持与原工程一致）
 fn recv_blocking_into(buf: anytype) void {
     mp.recv_message(buf, .{ .unblock = @get_local_task_id(8) });
 }
 
+// ============================================================================
+// 时间折算（与原版一致，导出 3* f32 用于 host 读回）
+// ============================================================================
 fn f_compute_timestamps() void {
-    // Implementation for computing timestamps can be added here.
-    var lo_ : u16 = 0;
-    var hi_ : u16 = 0;
-    var word: u32 = 0;
-
-    lo_ = tsc_start_buf[0];
-    hi_ = tsc_start_buf[1];
-    time_compute_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-
-    lo_ = tsc_start_buf[2];
-    hi_ = tsc_compute_end_buf[0];
-    time_compute_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-
-    lo_ = tsc_compute_end_buf[1];
-    hi_ = tsc_compute_end_buf[2];
-    time_compute_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-
+    var lo_: u16 = 0; var hi_: u16 = 0;
+    lo_ = tsc_start_buf[0];       hi_ = tsc_start_buf[1];
+    time_compute_f32[0] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
+    lo_ = tsc_start_buf[2];       hi_ = tsc_compute_end_buf[0];
+    time_compute_f32[1] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
+    lo_ = tsc_compute_end_buf[1]; hi_ = tsc_compute_end_buf[2];
+    time_compute_f32[2] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
 }
 
 fn f_reduce_timestamps() void {
-    // Implementation for reducing timestamps can be added here.
-    var lo_ : u16 = 0;
-    var hi_ : u16 = 0;
-    // var word: u32 = 0;
-
-    lo_ = tsc_compute_end_buf[0];
-    hi_ = tsc_compute_end_buf[1];
-    time_reduce_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-
-    lo_ = tsc_compute_end_buf[2];
-    hi_ = tsc_reduce_end_buf[0];
-    time_reduce_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-
-    lo_ = tsc_reduce_end_buf[1];
-    hi_ = tsc_reduce_end_buf[2];
-    time_reduce_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-
+    var lo_: u16 = 0; var hi_: u16 = 0;
+    lo_ = tsc_compute_end_buf[0]; hi_ = tsc_compute_end_buf[1];
+    time_reduce_f32[0] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
+    lo_ = tsc_compute_end_buf[2]; hi_ = tsc_reduce_end_buf[0];
+    time_reduce_f32[1] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
+    lo_ = tsc_reduce_end_buf[1];  hi_ = tsc_reduce_end_buf[2];
+    time_reduce_f32[2] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
 }
+
 fn f_total_timestamps() void {
-    // Implementation for reducing timestamps can be added here.
-    var lo_ : u16 = 0;
-    var hi_ : u16 = 0;
-    // var word: u32 = 0;
-
-    lo_ = tsc_start_buf[0];
-    hi_ = tsc_start_buf[1];
-    time_total_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-
-    lo_ = tsc_start_buf[2];
-    hi_ = tsc_reduce_end_buf[0];
-    time_total_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-    lo_ = tsc_reduce_end_buf[1];
-    hi_ = tsc_reduce_end_buf[2];
-    time_total_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-
+    var lo_: u16 = 0; var hi_: u16 = 0;
+    lo_ = tsc_start_buf[0];       hi_ = tsc_start_buf[1];
+    time_total_f32[0] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
+    lo_ = tsc_start_buf[2];       hi_ = tsc_reduce_end_buf[0];
+    time_total_f32[1] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
+    lo_ = tsc_reduce_end_buf[1];  hi_ = tsc_reduce_end_buf[2];
+    time_total_f32[2] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
 }
-
 
 fn f_memcpy_timestamps() void {
-    // Implementation for reducing timestamps can be added here.
-    var lo_ : u16 = 0;
-    var hi_ : u16 = 0;
-    // var word: u32 = 0;
-
-    lo_ = tsc_memcpy_start_buf[0];
-    hi_ = tsc_memcpy_start_buf[1];
-    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-
-    lo_ = tsc_memcpy_start_buf[2];
-    hi_ = tsc_memcpy_end_buf[0];
-    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-    lo_ = tsc_memcpy_end_buf[1];
-    hi_ = tsc_memcpy_end_buf[2];
-    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
-
+    var lo_: u16 = 0; var hi_: u16 = 0;
+    lo_ = tsc_memcpy_start_buf[0]; hi_ = tsc_memcpy_start_buf[1];
+    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
+    lo_ = tsc_memcpy_start_buf[2]; hi_ = tsc_memcpy_end_buf[0];
+    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
+    lo_ = tsc_memcpy_end_buf[1];   hi_ = tsc_memcpy_end_buf[2];
+    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
 }
 
+// ============================================================================
+// TopK 计算
+// ============================================================================
 fn topk_init() void {
-
     var i: i16 = 0;
     while (i < topk): (i += 1) {
         local_topk_pairs[dist_idx(i)] = INF_F32;
@@ -164,11 +173,10 @@ fn topk_init() void {
 }
 
 fn topk_insert_sorted(dist: f32, id_val: f32) void {
-    // 快速路径：若最后一位还是 INF，说明还有空位；找到第一个 INF 插入
+    // 若尚有空位（末尾仍为 INF），直接插入有序位置
     var i: i16 = 0;
     while (i < topk): (i += 1) {
         if (local_topk_pairs[dist_idx(i)] == INF_F32) {
-            // 找到空位：从后往前挪，给定序插入
             var j: i16 = i;
             while (j > 0 and dist < local_topk_pairs[dist_idx(j - 1)]): (j -= 1) {
                 local_topk_pairs[dist_idx(j)] = local_topk_pairs[dist_idx(j - 1)];
@@ -179,7 +187,7 @@ fn topk_insert_sorted(dist: f32, id_val: f32) void {
             return;
         }
     }
-    // 已满：若不优于最后一项，丢弃
+    // 已满：若不优于最后一项，直接丢弃
     if (dist >= local_topk_pairs[dist_idx(topk - 1)]) return;
 
     // 需要插入：从后往前挪，覆盖最后一项
@@ -192,57 +200,102 @@ fn topk_insert_sorted(dist: f32, id_val: f32) void {
     local_topk_pairs[id_idx(k)]   = id_val;
 }
 
-
+// ============================================================================
+// PQ 扫描（按有效 list 与其实际长度遍历）
+// ============================================================================
 fn scan_pq() void {
-   
-    const total_items: i16 = prefetch_list * chunk_list;
-
-    // 初始化本地 TopK
     topk_init();
 
-    // 主循环：扫描所有 (prefetch_list * chunk_list) 条 PQ 记录
-    var item: i16 = 0;
-    while (item < total_items): (item += 1) {
-        const base: i16 =  item * (m + 1);
-        const id_f: f32 =  @as(f32, PQcode[base + 0]);
+    var list_idx: i16 = 0;
+    while (list_idx < prefetch_list): (list_idx += 1) {
+        const cur_list_id = list_id_array[list_idx];
+        if (cur_list_id < 0) continue;              // 无效槽位
+        const cur_len = list_len_array[list_idx];
+        if (cur_len <= 0) continue;                 // 空 list
 
-        // 累距离
-        var acc: f32 = 0.0;
+        var item: i16 = 0;
+        while (item < cur_len): (item += 1) {
+            const base: i16 = (list_idx * chunk_list + item) * m;
+            const id_f: f32 = @as(f32, PQcode[base + 0]); // 第0位存原向量ID（或局部ID）
 
-        var j: i16 = 0;
-        while (j < m): (j += 1) {
-            var code: i16 = PQcode[base + 1 + j];
+            // 累计 L2 残差近似（由 LUT 行和）
+            var acc: f32 = 0.0;
+            var j: i16 = 0;
+            while (j < m): (j += 1) {
+                var code: i16 = PQcode[base + 1 + j];
+                if (code < 0)   { code = 0; }
+                if (code >= ks) { code = ks - 1; }
+                const lut_idx: i16 = j * ks + code;
+                acc += lut_scan[lut_idx];
+            }
 
-            // LUT 索引：列优先（第 j 个子量化器）* ks + 码字
-            // 保护一下：若 code 越界则跳过或夹到合法范围
-            var c: i16 = code;
-            if (c < 0) { c = 0; }
-            if (c >= ks) { c = ks - 1; }
-
-            const lut_idx: i16 =  j * ks + c;
-            acc += lut_scan[lut_idx];
+            topk_insert_sorted(acc, id_f);
         }
-
-        // 插入到本地 TopK（升序：距离小更好）
-        topk_insert_sorted(acc, id_f);
     }
-    simprint.fmt(
-        "scan complete",.{}
-    );
+
+    simprint.fmt("scan complete for valid lists", .{});
     sys_mod.unblock_cmd_stream();
 }
 
-// ================================================================
-// Two-way TopK merge (A <- merge_k(A,B))
-// ================================================================
+// ============================================================================
+// 动态替换 list 数据（host 触发）
+// new_id  : 新 list 的全局/局部编号
+// new_len : 新 list 实际 PQ 项数（<= chunk_list）
+// new_data: 指向 new_list_PQcode 缓冲的指针（已由 host memcpy 填充）
+// 策略：优先填充空槽( id=-1 )；无空位则替换槽 0（可按需改为 LRU）
+// ============================================================================
 
+fn update_list(new_id: i16, new_len_in: i16) void {
+    var replace_idx: i16 = -1;
+
+    // 寻找空槽
+    var i: i16 = 0;
+    while (i < prefetch_list): (i += 1) {
+        if (list_id_array[i] < 0) { replace_idx = i; break; }
+    }
+    // 若无空槽：简单策略替换槽 0（可替换为 LRU/时序）
+    if (replace_idx < 0) { replace_idx = 0; }
+
+    // 长度截断保护
+    var new_len = new_len_in;
+    if (new_len > chunk_list) {
+        simprint.fmt("Warning: list len {d}>{d}, truncated",
+                     .{@as(u16, new_len), @as(u16, chunk_list)});
+        new_len = chunk_list;
+    } else if (new_len < 0) {
+        new_len = 0;
+    }
+
+    // 覆盖目标段
+    const dst_base: i16 = replace_idx * chunk_list * m;
+    var j: i16 = 0;
+    while (j < new_len * m): (j += 1) {
+        PQcode[dst_base + j] = new_list_PQcode[j];
+    }
+    // 若新长度小于原来长度，剩余空间可清零（非必须）
+    var clear_from: i16 = new_len * m;
+    while (clear_from < (chunk_list * m)): (clear_from += 1) {
+        PQcode[dst_base + clear_from] = 0;
+    }
+
+    // 更新元信息
+    list_id_array[replace_idx]  = new_id;
+    list_len_array[replace_idx] = new_len;
+
+    simprint.fmt("List replaced idx={d}, id={d}, len={d}",
+                 .{@as(u16, replace_idx), @as(u16, new_id), @as(u16, new_len)});
+}
+
+// ============================================================================
+// 二阶段 TopK 归约（行 → 列）
+// ============================================================================
 fn merge_topk_pairs_inplace(A: [*]f32, B: [*]f32, k: i16) void {
     var tmp: [topk * 2]f32 = @zeros([topk * 2]f32);
     var ia: i16 = 0;
     var ib: i16 = 0;
     var it: i16 = 0;
 
-    while (it < k and ia < k and ib < k) : (it += 1) {
+    while (it < k and ia < k and ib < k): (it += 1) {
         const da = A[dist_idx(ia)];
         const db = B[dist_idx(ib)];
         if (da <= db) {
@@ -255,12 +308,12 @@ fn merge_topk_pairs_inplace(A: [*]f32, B: [*]f32, k: i16) void {
             ib += 1;
         }
     }
-    while (it < k and ia < k) : (it += 1) {
+    while (it < k and ia < k): (it += 1) {
         tmp[id_idx(it)]   = A[id_idx(ia)];
         tmp[dist_idx(it)] = A[dist_idx(ia)];
         ia += 1;
     }
-    while (it < k and ib < k) : (it += 1) {
+    while (it < k and ib < k): (it += 1) {
         tmp[id_idx(it)]   = B[id_idx(ib)];
         tmp[dist_idx(it)] = B[dist_idx(ib)];
         ib += 1;
@@ -271,10 +324,7 @@ fn merge_topk_pairs_inplace(A: [*]f32, B: [*]f32, k: i16) void {
     }
 }
 
-
-// ================================================================
-// 1D Row-wise binary tree reduction
-// ================================================================
+// 先在行内规约（横向），留下每行 x=0 的 PE
 fn reduce_along_cols() void {
     const lx: i16 = px - x_start;
     const ly: i16 = py - y_start;
@@ -282,14 +332,13 @@ fn reduce_along_cols() void {
 
     const K: u16 = @as(u16, topk * 2);
     var stride: i16 = 1;
-    while (stride < width) : (stride <<= 1) {
+    while (stride < width): (stride <<= 1) {
         const block = stride << 1;
         const in_block_pos = lx % block;
 
         if (in_block_pos == stride) {
             const dest_col = px - stride;
-            mp.send_message(@as(u16, dest_col), @as(u16, py),
-                            ptr_local_topk_pairs, K, .{});
+            mp.send_message(@as(u16, dest_col), @as(u16, py), ptr_local_topk_pairs, K, .{});
             return;
         } else if (in_block_pos == 0) {
             const partner_local_x = lx + stride;
@@ -303,9 +352,7 @@ fn reduce_along_cols() void {
     }
 }
 
-// ================================================================
-// 1D Column-wise binary tree reduction
-// ================================================================
+// 再在列内规约（纵向），最终根在 (x=0, y=0)
 fn reduce_along_rows() void {
     const lx: i16 = px - x_start;
     const ly: i16 = py - y_start;
@@ -313,14 +360,13 @@ fn reduce_along_rows() void {
 
     const K: u16 = @as(u16, topk * 2);
     var stride: i16 = 1;
-    while (stride < height) : (stride <<= 1) {
+    while (stride < height): (stride <<= 1) {
         const block = stride << 1;
         const in_block_pos = ly % block;
 
         if (in_block_pos == stride) {
             const dest_row = py - stride;
-            mp.send_message(@as(u16, px), @as(u16, dest_row),
-                            ptr_local_topk_pairs, K, .{});
+            mp.send_message(@as(u16, px), @as(u16, dest_row), ptr_local_topk_pairs, K, .{});
             return;
         } else if (in_block_pos == 0) {
             const partner_local_y = ly + stride;
@@ -334,43 +380,51 @@ fn reduce_along_rows() void {
     }
 }
 
+// ============================================================================
+// 入口任务
+// id == 2：执行一次 PQ 扫描 + 二阶段归约 + 时间记录
+// ============================================================================
+
 fn start(id: i16) void {
-    if( id == @as(i16, 2)) {
+    if (id == @as(i16, 2)) {
         const lx: i16 = px - x_start;
         const ly: i16 = py - y_start;
-        simprint.fmt(
-            "subPE ({d},{d}) pq_scan_start",.{@as(u16, lx), @as(u16, ly)}
-        );
-        timestamp.enable_tsc();
-        timestamp.get_timestamp(&tsc_start_buf);
-        if (lx < 0 or lx >= width or ly < 0 or ly >= height) return;
+
+        simprint.fmt("subPE ({d},{d}) pq_scan_start", .{@as(u16, lx), @as(u16, ly)});
+        if (lx < 0 or lx >= width or ly < 0 or ly >= height) {
+            sys_mod.unblock_cmd_stream();
+            return;
+        }
 
         mp.init();
-        simprint.fmt(
-            "start to scan as subPE ({d},{d})",
-            .{@as(u16, lx), @as(u16, ly)}
-        );
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_start_buf);
+
+        // 扫描有效 list
         scan_pq();
-        simprint.fmt(
-            "start to as subPE ({d},{d})",
-            .{@as(u16, lx),@as(u16, ly)}
-        );
+
+        // 计算阶段结束
         timestamp.get_timestamp(&tsc_compute_end_buf);
+
+        // 行规约
         reduce_along_cols();
-        simprint.fmt(
-            "subPE ({d},{d}) finish",
-            .{@as(u16, lx), @as(u16, ly)}
-        );
+
+        // 仅列0参与纵向规约
         if (lx == 0) {
             reduce_along_rows();
         }
 
+        // 根节点(x=0,y=0)完成
         if (lx == 0 and ly == 0) {
             simprint.fmt("PQ-Scan global TopK ready at root ({d},{d})",
-                .{@as(u16, px), @as(u16, py)});
+                         .{@as(u16, px), @as(u16, py)});
         }
+
+        // 归约完成
         timestamp.get_timestamp(&tsc_reduce_end_buf);
         timestamp.disable_tsc();
+
+        // 折算时间用于 host 读取
         f_compute_timestamps();
         f_reduce_timestamps();
         f_total_timestamps();
@@ -379,17 +433,33 @@ fn start(id: i16) void {
     sys_mod.unblock_cmd_stream();
 }
 
-
+// ============================================================================
+// 导出符号（供 host 侧 runner.get_id(...) 使用）
+// ============================================================================
 comptime {
+    // 入口
     @export_symbol(start);
-    @export_symbol(ptr_PQcode, "PQcode");
-    @export_symbol(ptr_lut_scan, "lut_scan");
-    @export_symbol(ptr_local_topk_pairs,"retrieval_topk");
-    @export_symbol(ptr_time_compute, "scan_time_compute");
-    @export_symbol(ptr_time_reduce, "scan_time_reduce");
-    @export_symbol(ptr_time_total, "scan_time_total");
-    @export_symbol(ptr_tsc_memcpy,          "scan_time_memcpy_buf");
+
+    // 数据缓冲
+    @export_symbol(ptr_PQcode,            "PQcode");
+    @export_symbol(ptr_lut_scan,          "lut_scan");
+    @export_symbol(ptr_local_topk_pairs,  "retrieval_topk");
+
+    // list 管理
+    @export_symbol(ptr_list_id_array,     "list_id_array");
+    @export_symbol(ptr_list_len_array,    "list_len_array");
+    @export_symbol(ptr_new_list_PQcode,   "new_list_buf");
+
+    // 时间读回
+    @export_symbol(ptr_time_compute,      "scan_time_compute");
+    @export_symbol(ptr_time_reduce,       "scan_time_reduce");
+    @export_symbol(ptr_time_total,        "scan_time_total");
+    @export_symbol(ptr_tsc_memcpy,        "scan_time_memcpy_buf");
+
+    // memcpy 包裹（可选由 host 调用）
     @export_symbol(tik);
     @export_symbol(toc);
 
+    // list 动态替换函数
+    @export_symbol(update_list);
 }

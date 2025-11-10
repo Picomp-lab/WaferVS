@@ -291,10 +291,15 @@ layout {
     @export_name("PQcode",[*]i16, true);
     @export_name("lut_scan", [*]f32, true);
     @export_name("retrieval_topk", [*]f32, true);
+    @export_name("list_id_array",[*]i16,true);
+    @export_name("list_len_array", [*]i16,true);
+    @export_name("new_list_buf",[*]i16,true);
     @export_name("scan_time_compute", [*]f32, true);
     @export_name("scan_time_reduce", [*]f32, true);
     @export_name("scan_time_total", [*]f32, true);
     @export_name("scan_time_memcpy_buf", [*]f32, true);
+
+    @export_name("update_list",fn(i16,i16)void);
 
     // export functions
     @export_name("embedding_query",fn()void);

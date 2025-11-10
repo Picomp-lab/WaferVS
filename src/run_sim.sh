@@ -190,8 +190,9 @@ cslc --arch=wse3 ./src/layout.csl \
   --params="$PARAMS" \
   -o out --memcpy --channels 1 --max-inlined-iterations 1024
 
-cs_python src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG
-# python3 src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG
+# cs_python src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG --query "How do you think of cerebras and rag"
+cs_python src/launch_sim_v1.py --config $CONFIG --faiss_config $FAISS_CONFIG
+# cs_python src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG --batch_size 4 --batch_queries data/queries.txt
 
 
 rm -rf simfab_traces

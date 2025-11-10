@@ -506,6 +506,14 @@ def main():
     # ------------------------------ Select IVF List---------------------------- #
     # -------------------------------------------------------------------------- #
     #TODO
+    for q in batch_query:
+        print(f"\n=== 加载模型：sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 ===")
+        model_name = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+        tokenizer = AutoTokenizer.from_pretrained(model_name)
+        model = AutoModel.from_pretrained(model_name)
+        query_embedding = embed_single_query(q, tokenizer, model)
+        print(f"Query: {q}")
+        print(f"Query embedding shape: {query_embedding.shape}")
     query_embedding = np.full(embedding_dims, 1, dtype=np.float32)
     query_embedding_list = np.tile(query_embedding, num_selector_pe)
     print("[Selector] query embeding repeat Shape:", query_embedding_list.shape)
@@ -519,7 +527,7 @@ def main():
     )
     print("[Selector] send query data success")
 
-    # runner.launch("start", np.int16(0), nonblock=False)
+    runner.launch("start", np.int16(0), nonblock=False)
 
     # runner.launch("ivf_select", nonblock = False)
     # runner.launch("start_reduce", nonblock = False)
@@ -629,7 +637,7 @@ def main():
 
     #########   launch the task
     # runner.launch("build_lut", nonblock = False)
-    # runner.launch("start", np.int16(1), nonblock=False)
+    runner.launch("start", np.int16(1), nonblock=False)
 
     print("launch lut builder successfully")
 
@@ -656,8 +664,7 @@ def main():
     )
     lut_result = lut_result.reshape(num_pe_lut, nprobe,  chunk_len)
     lut_reordered = np.transpose(lut_result, (1, 0, 2)).reshape(nprobe, num_pe_lut * chunk_len)
-    print("[LUT] shape of lut_reordered", lut_reordered
-          )
+    print("[LUT] shape of lut_reordered", lut_reordered.shape)
     
 
     print("[LUT]  get the result successfully")
@@ -669,7 +676,7 @@ def main():
     # -------------------------------------------------------------------------- #
 
     # TODO: Implement the PQ scan logic
-    # 1. Prepare the input data for the scan
+    # 1. Prepare the input data for the scan 
     # 2. Launch the scan kernel
     # 3. Retrieve the results
     scan_start_y = rows_embed + rows_selector + rows_lut
@@ -679,7 +686,7 @@ def main():
     group_num = WIDTH * rows_retrieval // nprobe
     print("[PQ scan] group num is ", group_num)
     
-    ## load PQcode to the PE
+    ## load PQcode to the PE, initialize the list_id_array
     symbol_pq_codes = runner.get_id("PQcode")
     pq_codes_i16 = pq_codes.astype(np.int16) # Convert to int16 for transfer
     pq_codes_grouped, chunk_len = split_and_replicate_pqcodes(pq_codes_i16, group_num, nprobe)
