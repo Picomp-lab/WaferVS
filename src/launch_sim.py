@@ -452,7 +452,7 @@ def main():
     # for i in range(num_selector_pe):
     #     print(f"PE {i} hosts {centroids_per_pe[i]} centroids")
     # runner.call("tik",[0],nonblock=True)
-    # runner.launch("tik", np.int16(0), nonblock=True)
+    runner.launch("tik", np.int16(-1), nonblock=True)
     runner.memcpy_h2d(
         symbol_num_centroids, centroids_per_pe_u32, 0, selector_start_y, width_computer, rows_selector, 1,
         streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
@@ -467,19 +467,19 @@ def main():
     )
     print("send centroids successfully")
     # runner.call("toc",[0],nonblock=True)
-    # runner.launch("toc", np.int16(0), nonblock=True)
-    # selector_memcpy_time = np.zeros(3*WIDTH * rows_selector, dtype=np.float32)
-    # runner.memcpy_d2h(
-    #     selector_memcpy_time, runner.get_id("selector_time_memcpy_buf"), 0, selector_start_y, width_computer, rows_selector, 3,
-    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    # )
-    # selector_memcpy_hwl = selector_memcpy_time.view(np.float32).reshape( WIDTH, rows_selector, 3)
-    # selector_memcpy_time_count = []
-    # for i in range(WIDTH):
-    #     for j in range(rows_selector):
-    #         selector_memcpy_time_count.append(calculate_cycles(selector_memcpy_hwl[i, j, :]))
+    runner.launch("toc", np.int16(-1), nonblock=True)
+    selector_memcpy_time = np.zeros(3*WIDTH * rows_selector, dtype=np.float32)
+    runner.memcpy_d2h(
+        selector_memcpy_time, runner.get_id("selector_time_centroids_buf"), 0, selector_start_y, width_computer, rows_selector, 3,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+    selector_memcpy_hwl = selector_memcpy_time.view(np.float32).reshape( WIDTH, rows_selector, 3)
+    selector_memcpy_time_count = []
+    for i in range(WIDTH):
+        for j in range(rows_selector):
+            selector_memcpy_time_count.append(calculate_cycles(selector_memcpy_hwl[i, j, :]))
 
-    # print("[Selector] Selector memcpy time count:", selector_memcpy_time_count)
+    print("[Selector] Selector send centroids time count:", np.mean(selector_memcpy_time_count))
     # -------------------------------------------------------------------------- #
     # ------------------------------ Embedding query---------------------------- #
     # -------------------------------------------------------------------------- #
@@ -506,14 +506,7 @@ def main():
     # ------------------------------ Select IVF List---------------------------- #
     # -------------------------------------------------------------------------- #
     #TODO
-    for q in batch_query:
-        print(f"\n=== 加载模型：sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 ===")
-        model_name = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-        tokenizer = AutoTokenizer.from_pretrained(model_name)
-        model = AutoModel.from_pretrained(model_name)
-        query_embedding = embed_single_query(q, tokenizer, model)
-        print(f"Query: {q}")
-        print(f"Query embedding shape: {query_embedding.shape}")
+
     query_embedding = np.full(embedding_dims, 1, dtype=np.float32)
     query_embedding_list = np.tile(query_embedding, num_selector_pe)
     print("[Selector] query embeding repeat Shape:", query_embedding_list.shape)
@@ -521,13 +514,27 @@ def main():
 
     # Send the query to inference core
     query_embedding_list_u32 = input_array_to_u32(query_embedding_list.ravel(),1, 1)
+    runner.launch("tik", np.int16(0), nonblock=True)
     runner.memcpy_h2d(
         symbol_queries, query_embedding_list_u32, 0, selector_start_y, width_computer, rows_selector, embedding_dims,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
     print("[Selector] send query data success")
+    runner.launch("toc", np.int16(0), nonblock=True)
+    selector_memcpy_time = np.zeros(3*WIDTH * rows_selector, dtype=np.float32)
+    runner.memcpy_d2h(
+        selector_memcpy_time, runner.get_id("selector_time_memcpy_buf"), 0, selector_start_y, width_computer, rows_selector, 3,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+    selector_memcpy_hwl = selector_memcpy_time.view(np.float32).reshape( WIDTH, rows_selector, 3)
+    selector_memcpy_time_count = []
+    for i in range(WIDTH):
+        for j in range(rows_selector):
+            selector_memcpy_time_count.append(calculate_cycles(selector_memcpy_hwl[i, j, :]))
 
-    runner.launch("start", np.int16(0), nonblock=False)
+    print("[Selector] Selector send query time count:", np.mean(selector_memcpy_time_count))
+
+    # runner.launch("start", np.int16(0), nonblock=False)
 
     # runner.launch("ivf_select", nonblock = False)
     # runner.launch("start_reduce", nonblock = False)
@@ -613,15 +620,31 @@ def main():
     print("[LUT] chunk length is ", chunk_len)
     print("[LUT] num of PE for lut: ", num_pe_lut)
 
-    ## send the data
+    ## prefetch the codebook data to the PE, each PE will receive chunk_len * dsub data, and each data is 16 bit
     codebook_send = codebooks.ravel()
     codebook_symbol = runner.get_id("codebook_chunk_flat")
+    runner.launch("tik",np.int16(-2),nonblock = True)
     runner.memcpy_h2d(
         codebook_symbol, codebook_send, 0, lut_start_y, WIDTH, rows_lut, num_codebook_chunks,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
+    
     print("[LUT] codebook send successfully")
+    runner.launch("toc", np.int16(-2), nonblock=True)
+    lut_codebook_time = np.zeros(3*WIDTH * rows_lut, dtype=np.float32)
+    runner.memcpy_d2h(
+        lut_codebook_time, runner.get_id("lut_time_codebook_buf"), 0, lut_start_y, width_computer, rows_lut, 3,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+    lut_codebook_hwl = lut_codebook_time.view(np.float32).reshape( WIDTH, rows_lut, 3)
+    lut_codebook_time_count = []
+    for i in range(WIDTH):
+        for j in range(rows_lut):
+            lut_codebook_time_count.append(calculate_cycles(lut_codebook_hwl[i, j, :]))
 
+    print("[LUT] Lut send codebook time count:", np.mean(lut_codebook_time_count))
+    
+    ######################################################
 
     residuals = query_embedding[None, :] - selected_centroids
     residuals_array = np.reshape(residuals, (m, nprobe, dsub))
@@ -630,14 +653,29 @@ def main():
 
     print("[LUT]  Shape of residuals_array is ", residuals_array.shape)
     residuals_symbol = runner.get_id("residual")
+    runner.launch("tik", np.int16(1), nonblock=True)
     runner.memcpy_h2d(
         residuals_symbol, residuals_array, 0, lut_start_y, WIDTH, rows_lut, nprobe * dsub,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
+    runner.launch("toc", np.int16(1), nonblock=True)
+    lut_memcpy_time = np.zeros(3*WIDTH * rows_lut, dtype=np.float32)
+    runner.memcpy_d2h(
+        lut_memcpy_time,runner.get_id("lut_time_memcpy_buf"), lut_start_y, WIDTH, rows_lut, 3,
+        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    )
+    print("[LUT] send residuals successfully")
+
+    lut_memcpy_hwl= lut_memcpy_time.view(np.float32).reshape( WIDTH, rows_lut, 3)
+    lut_memcpy_time_count = []
+    for i in range(WIDTH):
+        for j in range(rows_lut):
+            lut_memcpy_time_count.append(calculate_cycles(lut_memcpy_hwl[i, j, :]))
+    print("[LUT] Lut send residual time count:", np.mean(lut_memcpy_time_count))
 
     #########   launch the task
     # runner.launch("build_lut", nonblock = False)
-    runner.launch("start", np.int16(1), nonblock=False)
+    # runner.launch("start", np.int16(1), nonblock=False)
 
     print("launch lut builder successfully")
 
@@ -709,7 +747,7 @@ def main():
     
 
     # runner.launch("pq_scan_main", nonblock = False)
-    runner.launch("start", np.int16(2), nonblock=False)
+    # runner.launch("start", np.int16(2), nonblock=False)
     print("[PQ scan] launch pq scan successfully")
 
     # time.sleep(3)

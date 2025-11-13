@@ -274,6 +274,7 @@ layout {
     @export_name("selector_time_total_buf", [*]f32, true);
     @export_name("selector_time_compute_buf", [*]f32, true);
     @export_name("selector_time_reduce_buf", [*]f32, true);
+    @export_name(("selector_time_centroids_buf"),[*]f32,true);
     @export_name("selector_time_memcpy_buf", [*]f32, true);
     @export_name("tik", fn(i16)void);
     @export_name("toc", fn(i16)void);
@@ -285,6 +286,7 @@ layout {
     @export_name("residual",[*]f32,true);
     @export_name("lut_time_compute", [*]f32, true);
     @export_name("lut_time_memcpy_buf", [*]f32, true);
+    @export_name("lut_time_codebook_buf", [*]f32, true);
 
 
     // export for retrieval

@@ -59,9 +59,6 @@ var tsc_start_buf         = @zeros([timestamp.tsc_size_words]u16);
 var tsc_compute_end_buf   = @zeros([timestamp.tsc_size_words]u16);
 var tsc_reduce_end_buf    = @zeros([timestamp.tsc_size_words]u16);
 
-// memcpy 阶段时间戳
-var tsc_memcpy_start_buf  = @zeros([timestamp.tsc_size_words]u16);
-var tsc_memcpy_end_buf    = @zeros([timestamp.tsc_size_words]u16);
 
 // 导出给 host 的折算时间（f32 形式，3 段：lo/mi/hi）
 var time_compute_f32      = @zeros([3]f32);
@@ -73,8 +70,7 @@ var ptr_time_reduce: [*]f32 = &time_reduce_f32;
 var time_total_f32        = @zeros([3]f32);
 var ptr_time_total: [*]f32  = &time_total_f32;
 
-var tsc_memcpy_f32        = @zeros([3]f32);
-var ptr_tsc_memcpy: [*]f32  = &tsc_memcpy_f32;
+
 
 // ============================================================================
 // List 管理（逻辑变长 / 物理定长）
@@ -98,19 +94,48 @@ var ptr_new_list_PQcode: [*]i16 = &new_list_PQcode;
 inline fn dist_idx(idx: i16) i16 { return idx * 2; }
 inline fn id_idx(idx: i16) i16 { return idx * 2 + 1; }
 
-// 标准化 tic/toc（给 host 包裹 memcpy）
+// -------- Time buffer for memcpy --------
+
+var tsc_memcpy_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_f32 = @zeros([3]f32);
+var ptr_tsc_memcpy: [*]f32 = &tsc_memcpy_f32;
+
 fn tik(id: i16) void {
-    if (id == 0) {
+    if (id == 1) {
         timestamp.enable_tsc();
         timestamp.get_timestamp(&tsc_memcpy_start_buf);
     }
+    sys_mod.unblock_cmd_stream();
 }
+
 fn toc(id: i16) void {
-    if (id == 0) {
+    if (id == 1) {
         timestamp.get_timestamp(&tsc_memcpy_end_buf);
         timestamp.disable_tsc();
         f_memcpy_timestamps();
     }
+    sys_mod.unblock_cmd_stream();
+}
+
+
+fn f_memcpy_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_memcpy_start_buf[0];
+    hi_ = tsc_memcpy_start_buf[1];
+    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_memcpy_start_buf[2];
+    hi_ = tsc_memcpy_end_buf[0];
+    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_memcpy_end_buf[1];
+    hi_ = tsc_memcpy_end_buf[2];
+    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
 }
 
 // 阻塞接收消息的薄封装（保持与原工程一致）
@@ -151,15 +176,6 @@ fn f_total_timestamps() void {
     time_total_f32[2] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
 }
 
-fn f_memcpy_timestamps() void {
-    var lo_: u16 = 0; var hi_: u16 = 0;
-    lo_ = tsc_memcpy_start_buf[0]; hi_ = tsc_memcpy_start_buf[1];
-    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
-    lo_ = tsc_memcpy_start_buf[2]; hi_ = tsc_memcpy_end_buf[0];
-    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
-    lo_ = tsc_memcpy_end_buf[1];   hi_ = tsc_memcpy_end_buf[2];
-    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32, hi_) << 16) | @as(u32, lo_));
-}
 
 // ============================================================================
 // TopK 计算
@@ -438,6 +454,7 @@ fn start(id: i16) void {
 // ============================================================================
 comptime {
     // 入口
+    sys_mod.unblock_cmd_stream();
     @export_symbol(start);
 
     // 数据缓冲
