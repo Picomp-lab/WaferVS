@@ -1,0 +1,234 @@
+param memcpy_params: comptime_struct;
+param px: i16;
+param py: i16;
+param sub_dim: i16;
+param nprobe: i16;
+param chunk_len: i16;
+
+//input
+var codebook_chunk_flat: [chunk_len * sub_dim]f32 = @zeros([chunk_len * sub_dim]f32);
+var ptr_codebook_chunk_flat: [*]f32 = &codebook_chunk_flat;
+
+var residual_sub: [nprobe * sub_dim]f32 = @zeros([nprobe * sub_dim]f32);
+var ptr_residual_sub: [*]f32 = &residual_sub;
+
+
+// output
+var lut: [nprobe * chunk_len]f32 = @zeros([nprobe * chunk_len]f32);
+var ptr_lut: [*]f32 = &lut;
+
+//timer buffer
+var tsc_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_end_buf = @zeros([timestamp.tsc_size_words]u16);
+
+var time_compute_f32 = @zeros([3]f32);
+var ptr_time_compute: [*]f32 = &time_compute_f32;
+
+// import module
+const simprint = @import_module("<simprint>", .{ .enable = true });
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const timestamp = @import_module("<time>");
+
+
+// -------- Time buffer for memcpy --------
+
+var tsc_memcpy_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_f32 = @zeros([3]f32);
+var ptr_tsc_memcpy: [*]f32 = &tsc_memcpy_f32;
+
+var tsc_codebook_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_codebook_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_codebook_f32 = @zeros([3]f32);
+var ptr_tsc_codebook: [*]f32 = &tsc_codebook_f32;
+
+fn tik(id: i16) void {
+    if (id == 1) {
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_memcpy_start_buf);
+    }else if (id == -2) {
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_codebook_start_buf);
+    }
+    sys_mod.unblock_cmd_stream();
+}
+
+fn toc(id: i16) void {
+    if (id == 1) {
+        timestamp.get_timestamp(&tsc_memcpy_end_buf);
+        timestamp.disable_tsc();
+        f_memcpy_timestamps();
+    } else if (id == -2) {
+        timestamp.get_timestamp(&tsc_codebook_end_buf);
+        timestamp.disable_tsc();
+        f_codebook_timestamps();
+    }
+    sys_mod.unblock_cmd_stream();
+}
+
+
+fn f_memcpy_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_memcpy_start_buf[0];
+    hi_ = tsc_memcpy_start_buf[1];
+    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_memcpy_start_buf[2];
+    hi_ = tsc_memcpy_end_buf[0];
+    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_memcpy_end_buf[1];
+    hi_ = tsc_memcpy_end_buf[2];
+    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+fn f_codebook_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+
+    lo_ = tsc_codebook_start_buf[0];
+    hi_ = tsc_codebook_start_buf[1];
+    tsc_codebook_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_codebook_start_buf[2];
+    hi_ = tsc_codebook_end_buf[0];
+    tsc_codebook_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_codebook_end_buf[1];
+    hi_ = tsc_codebook_end_buf[2];
+    tsc_codebook_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+// utilities
+fn flat_idx(k: i16, t: i16, stride: i16) i16 {
+    // 返回 k * stride + t
+    return k * stride + t;
+}
+
+// time
+fn f_compute_timestamps() void {
+    // Implementation for computing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_compute_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_end_buf[0];
+    time_compute_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_end_buf[1];
+    hi_ = tsc_end_buf[2];
+    time_compute_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+
+// -------------------- 入口任务 --------------------
+// fn start(id: i16) void {
+//     if( id == @as(i16, 1)){
+//     // =====  计算 LUT 段 =====
+//         simprint.fmt("lut start", .{});
+//         timestamp.enable_tsc();
+//         timestamp.get_timestamp(&tsc_start_buf);
+//         // simprint.fmt("PE ({d}, {d}) timestamp start: {d} {d} {d}", .{@as(u16,px), @as(u16, py), tsc_start_buf[0], tsc_start_buf[1], tsc_start_buf[2]});
+        
+//         for (@range(i16, chunk_len)) |k| {
+//             var acc: f32 = 0.0;
+
+//             // codebook_chunk 的第 k 个码字向量在拍平数组中的起始偏移
+//             const row_off: i16 = k * @as(i16,sub_dim);
+
+//             // L2 距离平方
+//             for (@range(i16, sub_dim)) |t| {
+//                 const cb = codebook_chunk_flat[row_off + t];
+//                 const diff = residual_sub[t] - cb;
+//                 acc += diff * diff;
+//             }
+//             lut[k] = acc;
+//         }
+//         simprint.fmt(
+//             "PE ({d}, {d}) finish its lut ",
+//             .{@as(u16,px), @as(u16, py)}
+//         );
+//         timestamp.get_timestamp(&tsc_end_buf);
+//         timestamp.disable_tsc();
+//         // simprint.fmt("PE ({d}, {d}) timestamp end: {d} {d} {d}", .{@as(u16,px), @as(u16, py), tsc_end_buf[0], tsc_end_buf[1], tsc_end_buf[2]});
+//         f_compute_timestamps();
+//     }
+   
+//     sys_mod.unblock_cmd_stream();
+
+// }
+fn start(id: i16) void {
+    if( id == @as(i16, 1)){
+    // =====  计算 LUT 段 =====
+        simprint.fmt("lut start", .{});
+        var diff: [sub_dim]f32;
+        var diff_dsd = @get_dsd(mem1d_dsd, .{
+            .base_address = &diff,
+            .extent = sub_dim,
+            .stride = 1
+        });
+        var residual_dsd = @get_dsd(mem1d_dsd, .{
+            .base_address = ptr_residual_sub,
+            .extent = sub_dim,
+            .stride = 1
+        });
+        var codebook_dsd = @get_dsd(mem1d_dsd,.{
+            .base_address = ptr_codebook_chunk_flat,
+            .extent = sub_dim,
+            .stride = 1 
+        });
+
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_start_buf);
+        // simprint.fmt("PE ({d}, {d}) timestamp start: {d} {d} {d}", .{@as(u16,px), @as(u16, py), tsc_start_buf[0], tsc_start_buf[1], tsc_start_buf[2]});
+        for (@range(i16, nprobe)) |p|{
+            for (@range(i16, chunk_len)) |k| {
+                var acc: f32 = 0.0;
+                @fsubs(diff_dsd, codebook_dsd, residual_dsd); // 差值
+                @fmuls(diff_dsd, diff_dsd, diff_dsd);  // 平方
+
+                //求和
+                for (@range(i16, sub_dim)) |t| {
+                    acc += diff[t];
+                }
+                lut[p*chunk_len+k] = acc;
+            }
+        }
+
+        simprint.fmt(
+            "PE ({d}, {d}) finish its lut ",
+            .{@as(u16,px), @as(u16, py)}
+        );
+        timestamp.get_timestamp(&tsc_end_buf);
+        timestamp.disable_tsc();
+        // simprint.fmt("PE ({d}, {d}) timestamp end: {d} {d} {d}", .{@as(u16,px), @as(u16, py), tsc_end_buf[0], tsc_end_buf[1], tsc_end_buf[2]});
+        f_compute_timestamps();
+    }
+   
+    sys_mod.unblock_cmd_stream();
+
+}
+comptime {
+    sys_mod.unblock_cmd_stream();
+    @export_symbol(ptr_codebook_chunk_flat, "codebook_chunk_flat");
+    @export_symbol(ptr_lut, "lut");
+    @export_symbol(ptr_residual_sub, "residual");
+    @export_symbol(start);
+    @export_symbol(ptr_time_compute, "lut_time_compute");
+    @export_symbol(ptr_tsc_memcpy,   "lut_time_memcpy_buf");
+    @export_symbol(ptr_tsc_codebook, "lut_time_codebook_buf");
+    @export_symbol(tik);
+    @export_symbol(toc);
+
+}

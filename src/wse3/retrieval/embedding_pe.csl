@@ -1,0 +1,63 @@
+param memcpy_params: comptime_struct;
+param embedding_dims: i16;
+param query_precision: i16;
+
+// -------------------------------------------------------------------------- //
+// ------------------------------ PE Variables ------------------------------ //
+// -------------------------------------------------------------------------- //
+
+var px: i16 = 0;
+var py: i16 = 0;
+const max_input: i16= 4096;
+const max_result_lengh: i16 = 4096;
+// -------------------------------------------------------------------------- //
+// --------------------------- WSE3 Modules Parameters ---------------------- //
+// -------------------------------------------------------------------------- //
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+
+const math = @import_module("<math>");
+const layout_mod = @import_module("<layout>");
+
+// -------------------------------------------------------------------------- //
+// ------------------------------ Timer Module ------------------------------ //
+// -------------------------------------------------------------------------- //
+
+const timestamp = @import_module("<time>");
+const layout_module = @import_module("<layout>");
+
+// -------------------------------------------------------------------------- //
+// ------------------------------ Init Buffer ------------------------------ //
+// -------------------------------------------------------------------------- //
+
+var query = @zeros([max_input]f16);
+var result = @zeros([max_result_lengh]f16);
+var sym_query: [*]f16 = &query;
+var query_vector: [*]f16 = &result;
+
+// -------------------------------------------------------------------------- //
+// ------------------------------  Init DSD ------------------------------ //
+// -------------------------------------------------------------------------- //
+
+var query_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &query, .extent = max_input });
+var query_vector_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &result, .extent = max_result_lengh });
+
+// -------------------------------------------------------------------------- //
+// ------------------------------ Main Function ------------------------------ //
+// -------------------------------------------------------------------------- //
+
+
+fn embedding_query() void{
+    // TODO: embed the query into vector
+
+    sys_mod.unblock_cmd_stream();
+
+}
+
+comptime {
+  // Export symbol pointing to y so it is host-readable
+  @export_symbol(sym_query,"sym_query");
+  @export_symbol(query_vector, "query_vector");
+
+  // // Export function so it is host-callable by RPC mechanism
+  @export_symbol(embedding_query);
+}
