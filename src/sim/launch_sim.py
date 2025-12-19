@@ -534,7 +534,7 @@ def main():
 
     print("[Selector] Selector send query time count:", np.mean(selector_memcpy_time_count))
 
-    # runner.launch("start", np.int16(0), nonblock=False)
+    runner.launch("start", np.int16(0), nonblock=False)
 
     # runner.launch("ivf_select", nonblock = False)
     # runner.launch("start_reduce", nonblock = False)
@@ -661,7 +661,7 @@ def main():
     runner.launch("toc", np.int16(1), nonblock=True)
     lut_memcpy_time = np.zeros(3*WIDTH * rows_lut, dtype=np.float32)
     runner.memcpy_d2h(
-        lut_memcpy_time,runner.get_id("lut_time_memcpy_buf"), lut_start_y, WIDTH, rows_lut, 3,
+        lut_memcpy_time, runner.get_id("lut_time_memcpy_buf"), 0, lut_start_y, WIDTH, rows_lut, 3,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
     print("[LUT] send residuals successfully")
@@ -675,7 +675,7 @@ def main():
 
     #########   launch the task
     # runner.launch("build_lut", nonblock = False)
-    # runner.launch("start", np.int16(1), nonblock=False)
+    runner.launch("start", np.int16(1), nonblock=False)
 
     print("launch lut builder successfully")
 
@@ -747,7 +747,7 @@ def main():
     
 
     # runner.launch("pq_scan_main", nonblock = False)
-    # runner.launch("start", np.int16(2), nonblock=False)
+    runner.launch("start", np.int16(2), nonblock=False)
     print("[PQ scan] launch pq scan successfully")
 
     # time.sleep(3)

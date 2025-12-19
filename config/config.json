@@ -9,7 +9,7 @@
     "width": 8,
     "height": 24,
     "rows_embedding": 4,
-    "rows_selection": 2,
+    "rows_selection": 4,
     "rows_lut": 2,
     "rows_retrieval": 2
   },
@@ -20,8 +20,8 @@
   "faiss_retrieval": {
     "nprobe": 4,
     "topk": 5,
-    "pq_code_size": 8
-  },
+    "pq_code_size": 8   
+  },  
   "transformer_config": {
     "num_heads": 1,
     "num_kv_heads": 1,

@@ -192,11 +192,10 @@ root_2nd_phase:$root_2nd_phase"
 
 # cs_python src/sim/launch_sim_v2.py --config $CONFIG --faiss_config $FAISS_CONFIG 
 # cs_python src/launch_sim_v1.py --config $CONFIG --faiss_config $FAISS_CONFIG
-cs_python src/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG --batch_size 4 --batch_queries data/queries.txt
+cs_python src/sim/launch_sim.py --config $CONFIG --faiss_config $FAISS_CONFIG || true
 
-
-rm -rf simfab_traces
-
-rm -rf wio_flows_tmpdir.*
-rm wsjob-*.json
-rm run_meta.json
+# Cleanup (ignore errors to avoid failing the whole script)
+rm -rf simfab_traces || true
+rm -rf wio_flows_tmpdir.* || true
+rm -f wsjob-*.json || true
+rm -f run_meta.json || true
