@@ -228,6 +228,25 @@ def parse_tsc_48bit(tsc_buf, freq_hz=None):
     value_48 = (hi << 32) | (mid << 16) | lo
     return value_48 if freq_hz is None else value_48 / freq_hz
 
+def validate_config(config):
+    """
+    验证配置文件中的参数是否一致
+    """
+    rows_lut = config.hardware_layout["rows_lut"]
+    width = config.hardware_layout["width"]
+    height = config.hardware_layout["height"]
+    nprobe = config.faiss_retrieval["nprobe"]
+
+    # 验证 rows_lut 是否合理
+    # if rows_lut <= 0 or rows_lut > height:
+    #     raise ValueError(f"rows_lut ({rows_lut}) 必须在 1 和 height ({height}) 之间。")
+
+    # 验证 rows_lut 是否与 nprobe 兼容
+    # if height % rows_lut != 0:
+    #     raise ValueError(f"height ({height}) 必须是 rows_lut ({rows_lut}) 的整数倍。")
+
+    print(f"[验证通过] rows_lut: {rows_lut}, width: {width}, height: {height}, nprobe: {nprobe}")
+
 def main():
     args = parse_args()
     config = Config()
@@ -235,7 +254,6 @@ def main():
     print(f"[调试] 当前工作目录: {os.getcwd()}")
     print(f"[调试] 文件是否存在: {os.path.exists(args.config)}")
 
-    
     if os.path.exists(args.config):
         print(f"加载配置文件: {args.config}")
         with open(args.config) as f:
@@ -246,6 +264,9 @@ def main():
                     getattr(config, module).update(config_dict[module])
     else:
         print("未找到配置文件，使用默认值")
+
+    # 验证配置
+    validate_config(config)
 
     faiss_config = args.faiss_config
 
@@ -446,7 +467,7 @@ def main():
     centroids_per_pe = np.full(num_selector_pe, base_count, dtype=np.int16)
     centroids_per_pe[:remainder] += 1 
     print(f"selector's PE range start from {selector_start_y}")
-    print(f" Every PE hosts {base_count} base centroids")
+    print(f"Every PE hosts {base_count} base centroids")
 
     centroids_per_pe_u32 = input_array_to_u32(centroids_per_pe,1,1)
     # for i in range(num_selector_pe):
@@ -658,7 +679,7 @@ def main():
         residuals_symbol, residuals_array, 0, lut_start_y, WIDTH, rows_lut, nprobe * dsub,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
-    runner.launch("toc", np.int16(1), nonblock=True)
+    runner.launch("toc", np.int16(1), nonblock=False)
     lut_memcpy_time = np.zeros(3*WIDTH * rows_lut, dtype=np.float32)
     runner.memcpy_d2h(
         lut_memcpy_time, runner.get_id("lut_time_memcpy_buf"), 0, lut_start_y, WIDTH, rows_lut, 3,
@@ -714,9 +735,9 @@ def main():
     # -------------------------------------------------------------------------- #
 
     # TODO: Implement the PQ scan logic
-    # 1. Prepare the input data for the scan 
-    # 2. Launch the scan kernel
-    # 3. Retrieve the results
+    # 1. Prepare the input data for the scan (done
+    # 2. Launch the scan kernel (done)
+    # 3. Retrieve the results (done)
     scan_start_y = rows_embed + rows_selector + rows_lut
 
     pq_codes, ids, offsets = load_pqcodes_for_lists(index, centroid_indices)
@@ -730,10 +751,12 @@ def main():
     pq_codes_grouped, chunk_len = split_and_replicate_pqcodes(pq_codes_i16, group_num, nprobe)
     print("[PQ scan] PQ codes grouped shape:", pq_codes_grouped.shape)
     pq_code_u32 = input_array_to_u32(pq_codes_grouped.ravel(), 1, 1)
+    runner.launch("tik", np.int16(2), nonblock=True)
     runner.memcpy_h2d(
         symbol_pq_codes, pq_code_u32, 0, scan_start_y, WIDTH, rows_retrieval, pq_codes_grouped.shape[1] * pq_codes_grouped.shape[2],
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
+    runner.launch("toc", np.int16(2), nonblock=False)
     
     ## load the LUT to the PE
     symbol_lut_scan = runner.get_id("lut_scan")

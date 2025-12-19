@@ -1,5 +1,7 @@
 set -e
 
+######          Attention: the width should be the 
+
 # export SINGULARITYENV_SIMFABRIC_DEBUG=router
 # export SINGULARITYENV_PYTHONPATH="/python_deps"
 # export SINGULARITYENV_PYTHONPATH="/cbcore/py_root/cerebras/sdk"
@@ -184,11 +186,11 @@ pe_num_p_group:$pe_num_p_group,\
 root_1st_phase:$root_1st_phase,\
 root_2nd_phase:$root_2nd_phase"
 
-# cslc --arch=wse3 ./src/sim/layout.csl \
-#   --fabric-dims="$FABRIC_W","$FABRIC_H" \
-#   --fabric-offsets=4,1 \
-#   --params="$PARAMS" \
-#   -o out --memcpy --channels 4 --max-inlined-iterations 1024
+cslc --arch=wse3 ./src/sim/layout.csl \
+  --fabric-dims="$FABRIC_W","$FABRIC_H" \
+  --fabric-offsets=4,1 \
+  --params="$PARAMS" \
+  -o out --memcpy --channels 4 --max-inlined-iterations 1024
 
 # cs_python src/sim/launch_sim_v2.py --config $CONFIG --faiss_config $FAISS_CONFIG 
 # cs_python src/launch_sim_v1.py --config $CONFIG --faiss_config $FAISS_CONFIG

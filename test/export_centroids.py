@@ -5,8 +5,8 @@ import faiss
 import numpy as np
 
 
-DEFAULT_INDEX_PATH = "data/ivf_pq_index.faiss"
-DEFAULT_OUTPUT_PATH = "data/centroids.npy"
+DEFAULT_INDEX_PATH = "data/ivf_pq_index_200GB.faiss"
+DEFAULT_OUTPUT_PATH = "data/centroids_200GB.npy"
 
 
 def load_index(path: str = DEFAULT_INDEX_PATH) -> faiss.IndexIVF:

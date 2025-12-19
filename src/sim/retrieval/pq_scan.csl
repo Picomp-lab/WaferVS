@@ -29,12 +29,134 @@ const mp       = @import_module("<message_passing>",
 const simprint = @import_module("<simprint>", .{ .enable = true });
 const math = @import_module("<math>");
 const INF_F32: f32 = math.POSITIVE_INF(f32);
+
+
+
+// Timestamp buffers
+var tsc_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_compute_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_reduce_end_buf = @zeros([timestamp.tsc_size_words]u16);
+
+var time_compute_f32 = @zeros([3]f32);
+var ptr_time_compute: [*]f32 = &time_compute_f32;
+var time_reduce_f32 = @zeros([3]f32);
+var ptr_time_reduce: [*]f32 = &time_reduce_f32;
+var time_total_f32 = @zeros([3]f32);
+var ptr_time_total: [*]f32 = &time_total_f32;
+
+// -------- Time buffer for memcpy --------
+
+var tsc_memcpy_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_f32 = @zeros([3]f32);
+var ptr_tsc_memcpy: [*]f32 = &tsc_memcpy_f32;
+
+
 inline fn dist_idx(idx: i16)  i16 { return idx * 2; }
 inline fn id_idx(idx: i16) i16 { return idx * 2 + 1; }
 
 fn recv_blocking_into(buf: anytype) void {
     mp.recv_message(buf, .{ .unblock = @get_local_task_id(8) });
 }
+
+
+fn tik(id: i16) void {
+    if (id == 2) {
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_memcpy_start_buf);
+    }
+    
+
+}
+
+fn toc(id: i16) void {
+    if (id == 2) {
+        timestamp.get_timestamp(&tsc_memcpy_end_buf);
+        timestamp.disable_tsc();
+        f_memcpy_timestamps();
+    }
+}
+
+
+fn f_compute_timestamps() void {
+    // Implementation for computing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_compute_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_compute_end_buf[0];
+    time_compute_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_compute_end_buf[1];
+    hi_ = tsc_compute_end_buf[2];
+    time_compute_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+fn f_reduce_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_compute_end_buf[0];
+    hi_ = tsc_compute_end_buf[1];
+    time_reduce_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_compute_end_buf[2];
+    hi_ = tsc_reduce_end_buf[0];
+    time_reduce_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_reduce_end_buf[1];
+    hi_ = tsc_reduce_end_buf[2];
+    time_reduce_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+fn f_total_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_total_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_reduce_end_buf[0];
+    time_total_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_reduce_end_buf[1];
+    hi_ = tsc_reduce_end_buf[2];
+    time_total_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+
+fn f_memcpy_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_memcpy_start_buf[0];
+    hi_ = tsc_memcpy_start_buf[1];
+    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_memcpy_start_buf[2];
+    hi_ = tsc_memcpy_end_buf[0];
+    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_memcpy_end_buf[1];
+    hi_ = tsc_memcpy_end_buf[2];
+    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+
 
 fn topk_init() void {
 
@@ -215,46 +337,62 @@ fn reduce_along_rows() void {
         }
     }
 }
+fn start(id: i16) void {
+    if( id == @as(i16, 2)) {
+        const lx: i16 = px - x_start;
+        const ly: i16 = py - y_start;
+        simprint.fmt(
+            "subPE ({d},{d}) pq_scan_start",.{@as(u16, lx), @as(u16, ly)}
+        );
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_start_buf);
+        if (lx < 0 or lx >= width or ly < 0 or ly >= height) return;
 
-fn pq_scan_main() void {
+        mp.init();
+        simprint.fmt(
+            "start to scan as subPE ({d},{d})",
+            .{@as(u16, lx), @as(u16, ly)}
+        );
+        scan_pq();
+        simprint.fmt(
+            "start to as subPE ({d},{d})",
+            .{@as(u16, lx),@as(u16, ly)}
+        );
+        timestamp.get_timestamp(&tsc_compute_end_buf);
+        reduce_along_cols();
+        simprint.fmt(
+            "subPE ({d},{d}) finish",
+            .{@as(u16, lx), @as(u16, ly)}
+        );
+        if (lx == 0) {
+            reduce_along_rows();
+        }
 
-    const lx: i16 = px - x_start;
-    const ly: i16 = py - y_start;
-    simprint.fmt(
-        "subPE ({d},{d}) pq_scan_start",.{@as(u16, lx), @as(u16, ly)}
-    );
-    if (lx < 0 or lx >= width or ly < 0 or ly >= height) return;
-
-    mp.init();
-    simprint.fmt(
-        "start to scan as subPE ({d},{d})",
-        .{@as(u16, lx), @as(u16, ly)}
-    );
-    scan_pq();
-    simprint.fmt(
-        "start to as subPE ({d},{d})",
-        .{@as(u16, lx),@as(u16, ly)}
-    );
-    reduce_along_cols();
-    simprint.fmt(
-        "subPE ({d},{d}) finish",
-        .{@as(u16, lx), @as(u16, ly)}
-    );
-    if (lx == 0) {
-        reduce_along_rows();
+        if (lx == 0 and ly == 0) {
+            simprint.fmt("PQ-Scan global TopK ready at root ({d},{d})",
+                .{@as(u16, px), @as(u16, py)});
+        }
+        timestamp.get_timestamp(&tsc_reduce_end_buf);
+        timestamp.disable_tsc();
+        f_compute_timestamps();
+        f_reduce_timestamps();
+        f_total_timestamps();
     }
 
-    if (lx == 0 and ly == 0) {
-        simprint.fmt("PQ-Scan global TopK ready at root ({d},{d})",
-            .{@as(u16, px), @as(u16, py)});
-    }
     sys_mod.unblock_cmd_stream();
 }
 
 
 comptime {
-    @export_symbol(pq_scan_main);
+    @export_symbol(start);
     @export_symbol(ptr_PQcode, "PQcode");
     @export_symbol(ptr_lut_scan, "lut_scan");
     @export_symbol(ptr_local_topk_pairs,"retrieval_topk");
+    @export_symbol(ptr_time_compute, "scan_time_compute");
+    @export_symbol(ptr_time_reduce, "scan_time_reduce");
+    @export_symbol(ptr_time_total, "scan_time_total");
+    @export_symbol(ptr_tsc_memcpy,          "scan_time_memcpy_buf");
+    @export_symbol(tik);
+    @export_symbol(toc);
+
 }

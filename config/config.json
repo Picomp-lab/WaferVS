@@ -1,18 +1,18 @@
 {
   "global_config": {
-    "description": "向量检索与模型推理联合配置文件",
+    "description": "retriveal config",
     "query_precision": 32,
     "batch_size": 5,
     "sequence_length": 64
   },
   "hardware_layout": {
-    "width": 8,
-    "height": 24,
+    "width": 8, 
+    "height": 46,
     "rows_embedding": 4,
-    "rows_selection": 4,
-    "rows_lut": 2,
+    "rows_selection": 8,
+    "rows_lut": 32,
     "rows_retrieval": 2
-  },
+  },     
   "embedding_config": {
     "embedding_dimension": 384,
     "feature_dimension": 64

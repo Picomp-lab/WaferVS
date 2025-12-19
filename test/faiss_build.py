@@ -10,7 +10,7 @@ from tqdm import tqdm
 # ----------------- 可调参数 -----------------
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 WIKI_VERSION = "20220301.en"          # 全库：20220301 + 语言
-DEVICE = "cpu"                        # 或 "cuda"
+DEVICE = "cuda"                        # 或 "cuda"
 BATCH = 128                           # 嵌入批大小
 MAX_CHUNK_TOKENS = 220                # 每块 token 上限（你之前用 220/overlap=30）
 OVERLAP = 30
