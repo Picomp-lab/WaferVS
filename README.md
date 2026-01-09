@@ -2,6 +2,9 @@
 
 MAESTRO-CS 
 
+Current version:
+the pq_scan file is updating, so it will not be execute
+
 ##  Table of Contents
 
 - [Introduction](#introduction)
@@ -25,11 +28,14 @@ providing deeper integration with **Cerebras System** and PE-level control.
 MAESTRO-CS/
 - examples/                     # Example configurations and mapping results (TODO)
 - scripts/                      # Utility scripts for evaluation and plotting (TODO)
-- src/                          # Main simulation source code
-    - retrieval/                # Core retrieval logic
-    - waferllm/                 # Neural network from WaferLLM
-    - faiss_build.py            # Build the dataset from Wikipie corpus
-    - run_sim.sh                # Main entry script to run the simulator
+- src/
+    - sim                          # Main simulation source code for sim
+        - retrieval/                # Core retrieval logic
+        - waferllm/                 # Neural network from WaferLLM
+        - faiss_build.py            # Build the dataset from Wikipie corpus
+        - run_sim.sh                # Main entry script to run the simulator in sequence 
+        - run_sim_v2.sh             # Main entry script to run the simulator in pipeline 
+    - wse3                      # Main simulation source code for real hardware
     - ...                       # Other core source files
 - benchmarks/                   # Predefined benchmark networks
 - out/                          # Default output directory for simulation results
@@ -49,7 +55,9 @@ MAESTRO-CS/
 ```
 git clone 
 cd MAESTRO-CS
-bash src/run_sim.sh
+bash src/sim/run_sim.sh
+or
+bash src/sim/run_sim_v2.sh
 ```
 
 

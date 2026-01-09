@@ -756,60 +756,60 @@ def main():
         symbol_pq_codes, pq_code_u32, 0, scan_start_y, WIDTH, rows_retrieval, pq_codes_grouped.shape[1] * pq_codes_grouped.shape[2],
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
-    runner.launch("toc", np.int16(2), nonblock=False)
+    # runner.launch("toc", np.int16(2), nonblock=False)
     
-    ## load the LUT to the PE
-    symbol_lut_scan = runner.get_id("lut_scan")
-    lut_repeated = np.tile(lut_reordered[None, :, :], (group_num, 1, 1))
-    print("[PQ scan] The lookup table repeated shape: ", lut_repeated.shape)
-    lut_reordered_flat = lut_repeated.ravel()
-    runner.memcpy_h2d(
-        symbol_lut_scan, lut_reordered_flat, 0, scan_start_y, WIDTH, rows_retrieval, ks*m,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
+    # ## load the LUT to the PE
+    # symbol_lut_scan = runner.get_id("lut_scan")
+    # lut_repeated = np.tile(lut_reordered[None, :, :], (group_num, 1, 1))
+    # print("[PQ scan] The lookup table repeated shape: ", lut_repeated.shape)
+    # lut_reordered_flat = lut_repeated.ravel()
+    # runner.memcpy_h2d(
+    #     symbol_lut_scan, lut_reordered_flat, 0, scan_start_y, WIDTH, rows_retrieval, ks*m,
+    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    # )
     
 
-    # runner.launch("pq_scan_main", nonblock = False)
-    runner.launch("start", np.int16(2), nonblock=False)
-    print("[PQ scan] launch pq scan successfully")
+    # # runner.launch("pq_scan_main", nonblock = False)
+    # runner.launch("start", np.int16(2), nonblock=False)
+    # print("[PQ scan] launch pq scan successfully")
 
-    # time.sleep(3)
-    # print("[PQ scan] wait for pq scan to complete")
+    # # time.sleep(3)
+    # # print("[PQ scan] wait for pq scan to complete")
 
-    scan_total_time_buf32   = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)
-    scan_compute_time_buf32 = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)
-    scan_reduce_time_buf32  = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)
+    # scan_total_time_buf32   = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)
+    # scan_compute_time_buf32 = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)
+    # scan_reduce_time_buf32  = np.zeros((WIDTH*rows_retrieval*3), dtype=np.uint32)
 
-    symbol_scan_time_total = runner.get_id("scan_time_total")
-    symbol_scan_time_compute = runner.get_id("scan_time_compute")
-    symbol_scan_time_reduce = runner.get_id("scan_time_reduce")
+    # symbol_scan_time_total = runner.get_id("scan_time_total")
+    # symbol_scan_time_compute = runner.get_id("scan_time_compute")
+    # symbol_scan_time_reduce = runner.get_id("scan_time_reduce")
 
-    runner.memcpy_d2h(
-        scan_total_time_buf32, symbol_scan_time_total, 0, scan_start_y, WIDTH, rows_retrieval, 3,
-        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
-    )
-    runner.memcpy_d2h(
-        scan_compute_time_buf32, symbol_scan_time_compute, 0, scan_start_y, WIDTH, rows_retrieval, 3,
-        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
-    )
-    runner.memcpy_d2h(
-        scan_reduce_time_buf32, symbol_scan_time_reduce, 0, scan_start_y, WIDTH, rows_retrieval, 3,
-        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
-    )   
-    timer_scan_compute_hwl = scan_compute_time_buf32.view(np.float32).reshape((WIDTH, rows_retrieval, 3))
-    timer_scan_reduce_hwl = scan_reduce_time_buf32.view(np.float32).reshape((WIDTH, rows_retrieval, 3))
-    timer_scan_total_hwl = scan_total_time_buf32.view(np.float32).reshape((WIDTH, rows_retrieval, 3))
+    # runner.memcpy_d2h(
+    #     scan_total_time_buf32, symbol_scan_time_total, 0, scan_start_y, WIDTH, rows_retrieval, 3,
+    #     streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    # )
+    # runner.memcpy_d2h(
+    #     scan_compute_time_buf32, symbol_scan_time_compute, 0, scan_start_y, WIDTH, rows_retrieval, 3,
+    #     streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    # )
+    # runner.memcpy_d2h(
+    #     scan_reduce_time_buf32, symbol_scan_time_reduce, 0, scan_start_y, WIDTH, rows_retrieval, 3,
+    #     streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    # )   
+    # timer_scan_compute_hwl = scan_compute_time_buf32.view(np.float32).reshape((WIDTH, rows_retrieval, 3))
+    # timer_scan_reduce_hwl = scan_reduce_time_buf32.view(np.float32).reshape((WIDTH, rows_retrieval, 3))
+    # timer_scan_total_hwl = scan_total_time_buf32.view(np.float32).reshape((WIDTH, rows_retrieval, 3))
 
-    scan_cycles_count = np.zeros((WIDTH, rows_retrieval, 3))
-    for i in range(WIDTH):
-        for j in range(rows_retrieval):
-            scan_cycles_count[i, j, 0] =  calculate_cycles(timer_scan_compute_hwl[i, j, :])
-            scan_cycles_count[i, j, 1] = calculate_cycles(timer_scan_reduce_hwl[i, j, :])
-            scan_cycles_count[i, j, 2] = calculate_cycles(timer_scan_total_hwl[i, j, :])
-    scan_cycles_mean = scan_cycles_count.mean(axis=(0, 1))
-    print("[Scan] Compute Cycles count:", scan_cycles_mean[0])
-    print("[Scan] Reduce Cycles count:", scan_cycles_mean[1])
-    print("[Scan] Total Cycles count:", scan_cycles_mean[2])
+    # scan_cycles_count = np.zeros((WIDTH, rows_retrieval, 3))
+    # for i in range(WIDTH):
+    #     for j in range(rows_retrieval):
+    #         scan_cycles_count[i, j, 0] =  calculate_cycles(timer_scan_compute_hwl[i, j, :])
+    #         scan_cycles_count[i, j, 1] = calculate_cycles(timer_scan_reduce_hwl[i, j, :])
+    #         scan_cycles_count[i, j, 2] = calculate_cycles(timer_scan_total_hwl[i, j, :])
+    # scan_cycles_mean = scan_cycles_count.mean(axis=(0, 1))
+    # print("[Scan] Compute Cycles count:", scan_cycles_mean[0])
+    # print("[Scan] Reduce Cycles count:", scan_cycles_mean[1])
+    # print("[Scan] Total Cycles count:", scan_cycles_mean[2])
     # -------------------------------------------------------------------------- #
     # ------------------------------ Send parameters to inference--------------- #
     # -------------------------------------------------------------------------- #

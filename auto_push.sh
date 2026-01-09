@@ -8,9 +8,9 @@ if [ ! -d .git ]; then
   exit 1
 fi
 
-# 添加所有更改
-echo "添加所有更改的文件..."
-git add .
+# 添加所有更改（排除 data/data_full）
+echo "添加所有更改的文件（排除 data/data_full）..."
+git add -A . -- ':!data/data_full' ':!data/data_full/**'
 
 # 提交更改
 current_date=$(date +"%Y-%m-%d %H:%M:%S")

@@ -3,387 +3,387 @@
 @0 dimX=15, dimY=48
 @0 Reading ELF file out/generated/default.elf
 @0 Reading ELF file out/generated/coord.elf
-@0 Reading ELF file out/bin/out_66_0.elf
-@0 Reading ELF file out/bin/out_201_0.elf
-@0 Reading ELF file out/bin/out_309_0.elf
-@0 Reading ELF file out/bin/out_96_0.elf
-@0 Reading ELF file out/bin/out_9_0.elf
-@0 Reading ELF file out/bin/out_84_0.elf
-@0 Reading ELF file out/bin/out_162_0.elf
-@0 Reading ELF file out/bin/out_45_0.elf
-@0 Reading ELF file out/bin/out_99_0.elf
-@0 Reading ELF file out/bin/out_81_0.elf
-@0 Reading ELF file out/bin/out_90_0.elf
-@0 Reading ELF file out/bin/out_105_0.elf
-@0 Reading ELF file out/bin/out_150_0.elf
-@0 Reading ELF file out/bin/out_108_0.elf
-@0 Reading ELF file out/bin/out_57_0.elf
-@0 Reading ELF file out/bin/out_78_0.elf
-@0 Reading ELF file out/bin/out_15_0.elf
-@0 Reading ELF file out/bin/out_117_0.elf
-@0 Reading ELF file out/bin/out_42_0.elf
-@0 Reading ELF file out/bin/out_132_0.elf
-@0 Reading ELF file out/bin/out_102_0.elf
-@0 Reading ELF file out/bin/out_0_0.elf
-@0 Reading ELF file out/bin/out_27_0.elf
-@0 Reading ELF file out/bin/out_330_0.elf
-@0 Reading ELF file out/bin/out_231_0.elf
-@0 Reading ELF file out/bin/out_225_0.elf
-@0 Reading ELF file out/bin/out_240_0.elf
-@0 Reading ELF file out/bin/out_79_0.elf
-@0 Reading ELF file out/bin/out_234_0.elf
-@0 Reading ELF file out/bin/out_267_0.elf
-@0 Reading ELF file out/bin/out_252_0.elf
-@0 Reading ELF file out/bin/out_264_0.elf
-@0 Reading ELF file out/bin/out_243_0.elf
-@0 Reading ELF file out/bin/out_261_0.elf
-@0 Reading ELF file out/bin/out_276_0.elf
-@0 Reading ELF file out/bin/out_270_0.elf
-@0 Reading ELF file out/bin/out_141_0.elf
-@0 Reading ELF file out/bin/out_294_0.elf
-@0 Reading ELF file out/bin/out_228_0.elf
-@0 Reading ELF file out/bin/out_123_0.elf
-@0 Reading ELF file out/bin/out_147_0.elf
-@0 Reading ELF file out/bin/out_114_0.elf
-@0 Reading ELF file out/bin/out_211_0.elf
-@0 Reading ELF file out/bin/out_12_0.elf
-@0 Reading ELF file out/bin/out_120_0.elf
-@0 Reading ELF file out/bin/out_48_0.elf
-@0 Reading ELF file out/bin/out_18_0.elf
-@0 Reading ELF file out/bin/out_60_0.elf
-@0 Reading ELF file out/bin/out_168_0.elf
-@0 Reading ELF file out/bin/out_33_0.elf
-@0 Reading ELF file out/bin/out_126_0.elf
-@0 Reading ELF file out/bin/out_159_0.elf
-@0 Reading ELF file out/bin/out_87_0.elf
-@0 Reading ELF file out/bin/out_6_0.elf
-@0 Reading ELF file out/bin/out_51_0.elf
-@0 Reading ELF file out/bin/out_153_0.elf
-@0 Reading ELF file out/bin/out_54_0.elf
-@0 Reading ELF file out/bin/out_111_0.elf
-@0 Reading ELF file out/bin/out_72_0.elf
-@0 Reading ELF file out/bin/out_39_0.elf
-@0 Reading ELF file out/bin/out_93_0.elf
-@0 Reading ELF file out/bin/out_21_0.elf
-@0 Reading ELF file out/bin/out_30_0.elf
-@0 Reading ELF file out/bin/out_63_0.elf
-@0 Reading ELF file out/bin/out_135_0.elf
-@0 Reading ELF file out/bin/out_36_0.elf
-@0 Reading ELF file out/bin/out_144_0.elf
-@0 Reading ELF file out/bin/out_24_0.elf
-@0 Reading ELF file out/bin/out_3_0.elf
-@0 Reading ELF file out/bin/out_75_0.elf
-@0 Reading ELF file out/bin/out_156_0.elf
-@0 Reading ELF file out/bin/out_138_0.elf
-@0 Reading ELF file out/bin/out_165_0.elf
 @0 Reading ELF file out/bin/out_186_0.elf
-@0 Reading ELF file out/bin/out_177_0.elf
-@0 Reading ELF file out/bin/out_189_0.elf
-@0 Reading ELF file out/bin/out_171_0.elf
-@0 Reading ELF file out/bin/out_183_0.elf
-@0 Reading ELF file out/bin/out_198_0.elf
-@0 Reading ELF file out/bin/out_192_0.elf
-@0 Reading ELF file out/bin/out_195_0.elf
-@0 Reading ELF file out/bin/out_174_0.elf
-@0 Reading ELF file out/bin/out_222_0.elf
-@0 Reading ELF file out/bin/out_219_0.elf
-@0 Reading ELF file out/bin/out_216_0.elf
-@0 Reading ELF file out/bin/out_207_0.elf
-@0 Reading ELF file out/bin/out_312_0.elf
-@0 Reading ELF file out/bin/out_249_0.elf
-@0 Reading ELF file out/bin/out_288_0.elf
-@0 Reading ELF file out/bin/out_255_0.elf
-@0 Reading ELF file out/bin/out_246_0.elf
-@0 Reading ELF file out/bin/out_69_0.elf
-@0 Reading ELF file out/bin/out_291_0.elf
-@0 Reading ELF file out/bin/out_258_0.elf
-@0 Reading ELF file out/bin/out_273_0.elf
-@0 Reading ELF file out/bin/out_282_0.elf
-@0 Reading ELF file out/bin/out_285_0.elf
-@0 Reading ELF file out/bin/out_129_0.elf
-@0 Reading ELF file out/bin/out_297_0.elf
-@0 Reading ELF file out/bin/out_300_0.elf
-@0 Reading ELF file out/bin/out_303_0.elf
-@0 Reading ELF file out/bin/out_204_0.elf
-@0 Reading ELF file out/bin/out_279_0.elf
-@0 Reading ELF file out/bin/out_213_0.elf
-@0 Reading ELF file out/bin/out_232_0.elf
-@0 Reading ELF file out/bin/out_324_0.elf
-@0 Reading ELF file out/bin/out_10_0.elf
-@0 Reading ELF file out/bin/out_321_0.elf
-@0 Reading ELF file out/bin/out_333_0.elf
-@0 Reading ELF file out/bin/out_336_0.elf
-@0 Reading ELF file out/bin/out_327_0.elf
-@0 Reading ELF file out/bin/out_1_0.elf
-@0 Reading ELF file out/bin/out_315_0.elf
-@0 Reading ELF file out/bin/out_318_0.elf
-@0 Reading ELF file out/bin/out_306_0.elf
-@0 Reading ELF file out/bin/out_187_0.elf
-@0 Reading ELF file out/bin/out_265_0.elf
-@0 Reading ELF file out/bin/out_283_0.elf
-@0 Reading ELF file out/bin/out_46_0.elf
-@0 Reading ELF file out/bin/out_280_0.elf
-@0 Reading ELF file out/bin/out_214_0.elf
-@0 Reading ELF file out/bin/out_121_0.elf
 @0 Reading ELF file out/bin/out_180_0.elf
-@0 Reading ELF file out/bin/out_49_0.elf
-@0 Reading ELF file out/bin/out_304_0.elf
-@0 Reading ELF file out/bin/out_85_0.elf
-@0 Reading ELF file out/bin/out_55_0.elf
-@0 Reading ELF file out/bin/out_61_0.elf
-@0 Reading ELF file out/bin/out_34_0.elf
-@0 Reading ELF file out/bin/out_19_0.elf
-@0 Reading ELF file out/bin/out_28_0.elf
-@0 Reading ELF file out/bin/out_237_0.elf
-@0 Reading ELF file out/bin/out_7_0.elf
-@0 Reading ELF file out/bin/out_210_0.elf
-@0 Reading ELF file out/bin/out_52_0.elf
-@0 Reading ELF file out/bin/out_160_0.elf
+@0 Reading ELF file out/bin/out_312_0.elf
 @0 Reading ELF file out/bin/out_73_0.elf
-@0 Reading ELF file out/bin/out_4_0.elf
-@0 Reading ELF file out/bin/out_163_0.elf
-@0 Reading ELF file out/bin/out_124_0.elf
-@0 Reading ELF file out/bin/out_106_0.elf
-@0 Reading ELF file out/bin/out_148_0.elf
-@0 Reading ELF file out/bin/out_151_0.elf
-@0 Reading ELF file out/bin/out_130_0.elf
-@0 Reading ELF file out/bin/out_109_0.elf
-@0 Reading ELF file out/bin/out_91_0.elf
-@0 Reading ELF file out/bin/out_16_0.elf
-@0 Reading ELF file out/bin/out_67_0.elf
-@0 Reading ELF file out/bin/out_133_0.elf
-@0 Reading ELF file out/bin/out_58_0.elf
-@0 Reading ELF file out/bin/out_103_0.elf
-@0 Reading ELF file out/bin/out_115_0.elf
-@0 Reading ELF file out/bin/out_43_0.elf
-@0 Reading ELF file out/bin/out_13_0.elf
-@0 Reading ELF file out/bin/out_305_0.elf
-@0 Reading ELF file out/bin/out_118_0.elf
-@0 Reading ELF file out/bin/out_70_0.elf
-@0 Reading ELF file out/bin/out_169_0.elf
-@0 Reading ELF file out/bin/out_112_0.elf
-@0 Reading ELF file out/bin/out_127_0.elf
-@0 Reading ELF file out/bin/out_88_0.elf
-@0 Reading ELF file out/bin/out_154_0.elf
-@0 Reading ELF file out/bin/out_136_0.elf
-@0 Reading ELF file out/bin/out_31_0.elf
-@0 Reading ELF file out/bin/out_22_0.elf
-@0 Reading ELF file out/bin/out_94_0.elf
-@0 Reading ELF file out/bin/out_64_0.elf
-@0 Reading ELF file out/bin/out_157_0.elf
-@0 Reading ELF file out/bin/out_80_0.elf
-@0 Reading ELF file out/bin/out_37_0.elf
-@0 Reading ELF file out/bin/out_40_0.elf
-@0 Reading ELF file out/bin/out_166_0.elf
-@0 Reading ELF file out/bin/out_139_0.elf
-@0 Reading ELF file out/bin/out_193_0.elf
-@0 Reading ELF file out/bin/out_142_0.elf
-@0 Reading ELF file out/bin/out_325_0.elf
-@0 Reading ELF file out/bin/out_145_0.elf
-@0 Reading ELF file out/bin/out_25_0.elf
-@0 Reading ELF file out/bin/out_256_0.elf
-@0 Reading ELF file out/bin/out_229_0.elf
-@0 Reading ELF file out/bin/out_76_0.elf
-@0 Reading ELF file out/bin/out_82_0.elf
-@0 Reading ELF file out/bin/out_140_0.elf
-@0 Reading ELF file out/bin/out_295_0.elf
-@0 Reading ELF file out/bin/out_116_0.elf
-@0 Reading ELF file out/bin/out_281_0.elf
-@0 Reading ELF file out/bin/out_113_0.elf
-@0 Reading ELF file out/bin/out_41_0.elf
-@0 Reading ELF file out/bin/out_230_0.elf
-@0 Reading ELF file out/bin/out_293_0.elf
-@0 Reading ELF file out/bin/out_248_0.elf
-@0 Reading ELF file out/bin/out_311_0.elf
-@0 Reading ELF file out/bin/out_119_0.elf
-@0 Reading ELF file out/bin/out_190_0.elf
-@0 Reading ELF file out/bin/out_97_0.elf
-@0 Reading ELF file out/bin/out_178_0.elf
-@0 Reading ELF file out/bin/out_196_0.elf
-@0 Reading ELF file out/bin/out_199_0.elf
-@0 Reading ELF file out/bin/out_184_0.elf
-@0 Reading ELF file out/bin/out_172_0.elf
-@0 Reading ELF file out/bin/out_223_0.elf
-@0 Reading ELF file out/bin/out_175_0.elf
-@0 Reading ELF file out/bin/out_217_0.elf
-@0 Reading ELF file out/bin/out_208_0.elf
-@0 Reading ELF file out/bin/out_220_0.elf
-@0 Reading ELF file out/bin/out_29_0.elf
-@0 Reading ELF file out/bin/out_202_0.elf
-@0 Reading ELF file out/bin/out_226_0.elf
-@0 Reading ELF file out/bin/out_241_0.elf
-@0 Reading ELF file out/bin/out_235_0.elf
-@0 Reading ELF file out/bin/out_238_0.elf
-@0 Reading ELF file out/bin/out_268_0.elf
-@0 Reading ELF file out/bin/out_244_0.elf
-@0 Reading ELF file out/bin/out_277_0.elf
-@0 Reading ELF file out/bin/out_253_0.elf
-@0 Reading ELF file out/bin/out_250_0.elf
-@0 Reading ELF file out/bin/out_271_0.elf
-@0 Reading ELF file out/bin/out_259_0.elf
-@0 Reading ELF file out/bin/out_292_0.elf
-@0 Reading ELF file out/bin/out_247_0.elf
-@0 Reading ELF file out/bin/out_262_0.elf
-@0 Reading ELF file out/bin/out_289_0.elf
-@0 Reading ELF file out/bin/out_274_0.elf
-@0 Reading ELF file out/bin/out_298_0.elf
-@0 Reading ELF file out/bin/out_301_0.elf
-@0 Reading ELF file out/bin/out_286_0.elf
-@0 Reading ELF file out/bin/out_205_0.elf
-@0 Reading ELF file out/bin/out_337_0.elf
-@0 Reading ELF file out/bin/out_2_0.elf
-@0 Reading ELF file out/bin/out_100_0.elf
-@0 Reading ELF file out/bin/out_338_0.elf
-@0 Reading ELF file out/bin/out_320_0.elf
-@0 Reading ELF file out/bin/out_275_0.elf
-@0 Reading ELF file out/bin/out_182_0.elf
-@0 Reading ELF file out/bin/out_188_0.elf
-@0 Reading ELF file out/bin/out_191_0.elf
-@0 Reading ELF file out/bin/out_98_0.elf
-@0 Reading ELF file out/bin/out_179_0.elf
-@0 Reading ELF file out/bin/out_197_0.elf
-@0 Reading ELF file out/bin/out_173_0.elf
-@0 Reading ELF file out/bin/out_203_0.elf
-@0 Reading ELF file out/bin/out_47_0.elf
-@0 Reading ELF file out/bin/out_83_0.elf
-@0 Reading ELF file out/bin/out_11_0.elf
-@0 Reading ELF file out/bin/out_101_0.elf
-@0 Reading ELF file out/bin/out_254_0.elf
-@0 Reading ELF file out/bin/out_122_0.elf
-@0 Reading ELF file out/bin/out_239_0.elf
-@0 Reading ELF file out/bin/out_215_0.elf
-@0 Reading ELF file out/bin/out_334_0.elf
-@0 Reading ELF file out/bin/out_181_0.elf
-@0 Reading ELF file out/bin/out_328_0.elf
-@0 Reading ELF file out/bin/out_313_0.elf
-@0 Reading ELF file out/bin/out_322_0.elf
-@0 Reading ELF file out/bin/out_331_0.elf
-@0 Reading ELF file out/bin/out_319_0.elf
-@0 Reading ELF file out/bin/out_50_0.elf
+@0 Reading ELF file out/bin/out_66_0.elf
 @0 Reading ELF file out/bin/out_35_0.elf
-@0 Reading ELF file out/bin/out_8_0.elf
-@0 Reading ELF file out/bin/out_56_0.elf
-@0 Reading ELF file out/bin/out_89_0.elf
-@0 Reading ELF file out/bin/out_161_0.elf
-@0 Reading ELF file out/bin/out_32_0.elf
-@0 Reading ELF file out/bin/out_74_0.elf
-@0 Reading ELF file out/bin/out_53_0.elf
-@0 Reading ELF file out/bin/out_38_0.elf
-@0 Reading ELF file out/bin/out_316_0.elf
-@0 Reading ELF file out/bin/out_86_0.elf
-@0 Reading ELF file out/bin/out_128_0.elf
-@0 Reading ELF file out/bin/out_71_0.elf
-@0 Reading ELF file out/bin/out_170_0.elf
-@0 Reading ELF file out/bin/out_20_0.elf
-@0 Reading ELF file out/bin/out_95_0.elf
-@0 Reading ELF file out/bin/out_194_0.elf
-@0 Reading ELF file out/bin/out_155_0.elf
-@0 Reading ELF file out/bin/out_164_0.elf
-@0 Reading ELF file out/bin/out_152_0.elf
-@0 Reading ELF file out/bin/out_296_0.elf
-@0 Reading ELF file out/bin/out_107_0.elf
-@0 Reading ELF file out/bin/out_149_0.elf
-@0 Reading ELF file out/bin/out_131_0.elf
-@0 Reading ELF file out/bin/out_125_0.elf
-@0 Reading ELF file out/bin/out_92_0.elf
-@0 Reading ELF file out/bin/out_17_0.elf
-@0 Reading ELF file out/bin/out_110_0.elf
-@0 Reading ELF file out/bin/out_134_0.elf
-@0 Reading ELF file out/bin/out_44_0.elf
-@0 Reading ELF file out/bin/out_59_0.elf
-@0 Reading ELF file out/bin/out_68_0.elf
-@0 Reading ELF file out/bin/out_104_0.elf
-@0 Reading ELF file out/bin/out_14_0.elf
-@0 Reading ELF file out/bin/out_310_0.elf
+@0 Reading ELF file out/bin/out_189_0.elf
+@0 Reading ELF file out/bin/out_83_0.elf
 @0 Reading ELF file out/bin/out_137_0.elf
-@0 Reading ELF file out/bin/out_307_0.elf
-@0 Reading ELF file out/bin/out_23_0.elf
-@0 Reading ELF file out/bin/out_167_0.elf
-@0 Reading ELF file out/bin/out_326_0.elf
+@0 Reading ELF file out/bin/out_175_0.elf
+@0 Reading ELF file out/bin/out_330_0.elf
+@0 Reading ELF file out/bin/out_107_0.elf
+@0 Reading ELF file out/bin/out_292_0.elf
+@0 Reading ELF file out/bin/out_323_0.elf
+@0 Reading ELF file out/bin/out_303_0.elf
+@0 Reading ELF file out/bin/out_260_0.elf
+@0 Reading ELF file out/bin/out_61_0.elf
+@0 Reading ELF file out/bin/out_37_0.elf
+@0 Reading ELF file out/bin/out_220_0.elf
+@0 Reading ELF file out/bin/out_38_0.elf
 @0 Reading ELF file out/bin/out_257_0.elf
-@0 Reading ELF file out/bin/out_263_0.elf
-@0 Reading ELF file out/bin/out_26_0.elf
-@0 Reading ELF file out/bin/out_290_0.elf
-@0 Reading ELF file out/bin/out_77_0.elf
-@0 Reading ELF file out/bin/out_143_0.elf
-@0 Reading ELF file out/bin/out_224_0.elf
-@0 Reading ELF file out/bin/out_218_0.elf
-@0 Reading ELF file out/bin/out_176_0.elf
-@0 Reading ELF file out/bin/out_185_0.elf
-@0 Reading ELF file out/bin/out_62_0.elf
-@0 Reading ELF file out/bin/out_209_0.elf
-@0 Reading ELF file out/bin/out_221_0.elf
-@0 Reading ELF file out/bin/out_227_0.elf
-@0 Reading ELF file out/bin/out_212_0.elf
-@0 Reading ELF file out/bin/out_200_0.elf
-@0 Reading ELF file out/bin/out_236_0.elf
+@0 Reading ELF file out/bin/out_54_0.elf
+@0 Reading ELF file out/bin/out_317_0.elf
 @0 Reading ELF file out/bin/out_278_0.elf
-@0 Reading ELF file out/bin/out_242_0.elf
-@0 Reading ELF file out/bin/out_266_0.elf
-@0 Reading ELF file out/bin/out_251_0.elf
-@0 Reading ELF file out/bin/out_146_0.elf
-@0 Reading ELF file out/bin/out_65_0.elf
-@0 Reading ELF file out/bin/out_158_0.elf
-@0 Reading ELF file out/bin/out_272_0.elf
+@0 Reading ELF file out/bin/out_17_0.elf
+@0 Reading ELF file out/bin/out_216_0.elf
+@0 Reading ELF file out/bin/out_79_0.elf
+@0 Reading ELF file out/bin/out_293_0.elf
+@0 Reading ELF file out/bin/out_101_0.elf
+@0 Reading ELF file out/bin/out_198_0.elf
+@0 Reading ELF file out/bin/out_209_0.elf
+@0 Reading ELF file out/bin/out_119_0.elf
+@0 Reading ELF file out/bin/out_11_0.elf
+@0 Reading ELF file out/bin/out_282_0.elf
+@0 Reading ELF file out/bin/out_258_0.elf
+@0 Reading ELF file out/bin/out_268_0.elf
+@0 Reading ELF file out/bin/out_154_0.elf
+@0 Reading ELF file out/bin/out_309_0.elf
+@0 Reading ELF file out/bin/out_202_0.elf
+@0 Reading ELF file out/bin/out_74_0.elf
+@0 Reading ELF file out/bin/out_190_0.elf
+@0 Reading ELF file out/bin/out_115_0.elf
+@0 Reading ELF file out/bin/out_222_0.elf
+@0 Reading ELF file out/bin/out_122_0.elf
+@0 Reading ELF file out/bin/out_338_0.elf
+@0 Reading ELF file out/bin/out_211_0.elf
+@0 Reading ELF file out/bin/out_24_0.elf
+@0 Reading ELF file out/bin/out_45_0.elf
+@0 Reading ELF file out/bin/out_144_0.elf
+@0 Reading ELF file out/bin/out_191_0.elf
+@0 Reading ELF file out/bin/out_145_0.elf
+@0 Reading ELF file out/bin/out_103_0.elf
+@0 Reading ELF file out/bin/out_259_0.elf
+@0 Reading ELF file out/bin/out_13_0.elf
+@0 Reading ELF file out/bin/out_41_0.elf
+@0 Reading ELF file out/bin/out_43_0.elf
+@0 Reading ELF file out/bin/out_132_0.elf
+@0 Reading ELF file out/bin/out_261_0.elf
+@0 Reading ELF file out/bin/out_283_0.elf
+@0 Reading ELF file out/bin/out_99_0.elf
+@0 Reading ELF file out/bin/out_46_0.elf
+@0 Reading ELF file out/bin/out_152_0.elf
+@0 Reading ELF file out/bin/out_307_0.elf
+@0 Reading ELF file out/bin/out_200_0.elf
+@0 Reading ELF file out/bin/out_172_0.elf
+@0 Reading ELF file out/bin/out_275_0.elf
+@0 Reading ELF file out/bin/out_9_0.elf
+@0 Reading ELF file out/bin/out_166_0.elf
+@0 Reading ELF file out/bin/out_42_0.elf
+@0 Reading ELF file out/bin/out_67_0.elf
+@0 Reading ELF file out/bin/out_246_0.elf
+@0 Reading ELF file out/bin/out_36_0.elf
+@0 Reading ELF file out/bin/out_169_0.elf
+@0 Reading ELF file out/bin/out_1_0.elf
+@0 Reading ELF file out/bin/out_280_0.elf
+@0 Reading ELF file out/bin/out_239_0.elf
+@0 Reading ELF file out/bin/out_174_0.elf
+@0 Reading ELF file out/bin/out_241_0.elf
+@0 Reading ELF file out/bin/out_296_0.elf
+@0 Reading ELF file out/bin/out_60_0.elf
+@0 Reading ELF file out/bin/out_84_0.elf
+@0 Reading ELF file out/bin/out_319_0.elf
+@0 Reading ELF file out/bin/out_214_0.elf
+@0 Reading ELF file out/bin/out_138_0.elf
+@0 Reading ELF file out/bin/out_59_0.elf
+@0 Reading ELF file out/bin/out_287_0.elf
+@0 Reading ELF file out/bin/out_80_0.elf
+@0 Reading ELF file out/bin/out_332_0.elf
+@0 Reading ELF file out/bin/out_234_0.elf
+@0 Reading ELF file out/bin/out_273_0.elf
+@0 Reading ELF file out/bin/out_233_0.elf
+@0 Reading ELF file out/bin/out_228_0.elf
+@0 Reading ELF file out/bin/out_89_0.elf
+@0 Reading ELF file out/bin/out_304_0.elf
+@0 Reading ELF file out/bin/out_288_0.elf
+@0 Reading ELF file out/bin/out_121_0.elf
+@0 Reading ELF file out/bin/out_248_0.elf
+@0 Reading ELF file out/bin/out_3_0.elf
+@0 Reading ELF file out/bin/out_19_0.elf
+@0 Reading ELF file out/bin/out_34_0.elf
+@0 Reading ELF file out/bin/out_167_0.elf
 @0 Reading ELF file out/bin/out_269_0.elf
+@0 Reading ELF file out/bin/out_181_0.elf
+@0 Reading ELF file out/bin/out_117_0.elf
+@0 Reading ELF file out/bin/out_134_0.elf
+@0 Reading ELF file out/bin/out_196_0.elf
+@0 Reading ELF file out/bin/out_31_0.elf
+@0 Reading ELF file out/bin/out_276_0.elf
+@0 Reading ELF file out/bin/out_251_0.elf
+@0 Reading ELF file out/bin/out_291_0.elf
+@0 Reading ELF file out/bin/out_110_0.elf
+@0 Reading ELF file out/bin/out_15_0.elf
+@0 Reading ELF file out/bin/out_140_0.elf
+@0 Reading ELF file out/bin/out_118_0.elf
+@0 Reading ELF file out/bin/out_81_0.elf
+@0 Reading ELF file out/bin/out_249_0.elf
+@0 Reading ELF file out/bin/out_87_0.elf
+@0 Reading ELF file out/bin/out_262_0.elf
+@0 Reading ELF file out/bin/out_285_0.elf
+@0 Reading ELF file out/bin/out_177_0.elf
+@0 Reading ELF file out/bin/out_310_0.elf
+@0 Reading ELF file out/bin/out_86_0.elf
+@0 Reading ELF file out/bin/out_213_0.elf
+@0 Reading ELF file out/bin/out_47_0.elf
+@0 Reading ELF file out/bin/out_308_0.elf
+@0 Reading ELF file out/bin/out_160_0.elf
+@0 Reading ELF file out/bin/out_300_0.elf
+@0 Reading ELF file out/bin/out_226_0.elf
+@0 Reading ELF file out/bin/out_204_0.elf
+@0 Reading ELF file out/bin/out_337_0.elf
+@0 Reading ELF file out/bin/out_265_0.elf
+@0 Reading ELF file out/bin/out_201_0.elf
+@0 Reading ELF file out/bin/out_143_0.elf
+@0 Reading ELF file out/bin/out_108_0.elf
+@0 Reading ELF file out/bin/out_322_0.elf
+@0 Reading ELF file out/bin/out_44_0.elf
+@0 Reading ELF file out/bin/out_320_0.elf
+@0 Reading ELF file out/bin/out_188_0.elf
+@0 Reading ELF file out/bin/out_158_0.elf
+@0 Reading ELF file out/bin/out_315_0.elf
+@0 Reading ELF file out/bin/out_326_0.elf
+@0 Reading ELF file out/bin/out_318_0.elf
+@0 Reading ELF file out/bin/out_161_0.elf
+@0 Reading ELF file out/bin/out_112_0.elf
+@0 Reading ELF file out/bin/out_185_0.elf
+@0 Reading ELF file out/bin/out_82_0.elf
+@0 Reading ELF file out/bin/out_240_0.elf
+@0 Reading ELF file out/bin/out_227_0.elf
+@0 Reading ELF file out/bin/out_28_0.elf
+@0 Reading ELF file out/bin/out_92_0.elf
+@0 Reading ELF file out/bin/out_63_0.elf
+@0 Reading ELF file out/bin/out_7_0.elf
+@0 Reading ELF file out/bin/out_2_0.elf
+@0 Reading ELF file out/bin/out_131_0.elf
+@0 Reading ELF file out/bin/out_88_0.elf
+@0 Reading ELF file out/bin/out_237_0.elf
+@0 Reading ELF file out/bin/out_334_0.elf
+@0 Reading ELF file out/bin/out_125_0.elf
+@0 Reading ELF file out/bin/out_245_0.elf
 @0 Reading ELF file out/bin/out_5_0.elf
 @0 Reading ELF file out/bin/out_299_0.elf
-@0 Reading ELF file out/bin/out_302_0.elf
-@0 Reading ELF file out/bin/out_233_0.elf
+@0 Reading ELF file out/bin/out_100_0.elf
+@0 Reading ELF file out/bin/out_96_0.elf
+@0 Reading ELF file out/bin/out_277_0.elf
+@0 Reading ELF file out/bin/out_129_0.elf
+@0 Reading ELF file out/bin/out_193_0.elf
+@0 Reading ELF file out/bin/out_217_0.elf
+@0 Reading ELF file out/bin/out_70_0.elf
+@0 Reading ELF file out/bin/out_203_0.elf
+@0 Reading ELF file out/bin/out_113_0.elf
+@0 Reading ELF file out/bin/out_199_0.elf
+@0 Reading ELF file out/bin/out_157_0.elf
+@0 Reading ELF file out/bin/out_159_0.elf
+@0 Reading ELF file out/bin/out_124_0.elf
+@0 Reading ELF file out/bin/out_331_0.elf
+@0 Reading ELF file out/bin/out_48_0.elf
+@0 Reading ELF file out/bin/out_120_0.elf
+@0 Reading ELF file out/bin/out_71_0.elf
+@0 Reading ELF file out/bin/out_182_0.elf
+@0 Reading ELF file out/bin/out_116_0.elf
+@0 Reading ELF file out/bin/out_325_0.elf
+@0 Reading ELF file out/bin/out_111_0.elf
+@0 Reading ELF file out/bin/out_51_0.elf
+@0 Reading ELF file out/bin/out_68_0.elf
+@0 Reading ELF file out/bin/out_162_0.elf
+@0 Reading ELF file out/bin/out_281_0.elf
+@0 Reading ELF file out/bin/out_171_0.elf
+@0 Reading ELF file out/bin/out_194_0.elf
+@0 Reading ELF file out/bin/out_210_0.elf
+@0 Reading ELF file out/bin/out_136_0.elf
+@0 Reading ELF file out/bin/out_130_0.elf
+@0 Reading ELF file out/bin/out_321_0.elf
+@0 Reading ELF file out/bin/out_294_0.elf
+@0 Reading ELF file out/bin/out_274_0.elf
+@0 Reading ELF file out/bin/out_336_0.elf
+@0 Reading ELF file out/bin/out_8_0.elf
+@0 Reading ELF file out/bin/out_205_0.elf
+@0 Reading ELF file out/bin/out_91_0.elf
+@0 Reading ELF file out/bin/out_297_0.elf
+@0 Reading ELF file out/bin/out_164_0.elf
+@0 Reading ELF file out/bin/out_250_0.elf
+@0 Reading ELF file out/bin/out_306_0.elf
+@0 Reading ELF file out/bin/out_98_0.elf
+@0 Reading ELF file out/bin/out_176_0.elf
+@0 Reading ELF file out/bin/out_90_0.elf
+@0 Reading ELF file out/bin/out_165_0.elf
+@0 Reading ELF file out/bin/out_32_0.elf
+@0 Reading ELF file out/bin/out_168_0.elf
+@0 Reading ELF file out/bin/out_225_0.elf
+@0 Reading ELF file out/bin/out_221_0.elf
+@0 Reading ELF file out/bin/out_95_0.elf
+@0 Reading ELF file out/bin/out_105_0.elf
+@0 Reading ELF file out/bin/out_21_0.elf
+@0 Reading ELF file out/bin/out_247_0.elf
+@0 Reading ELF file out/bin/out_146_0.elf
+@0 Reading ELF file out/bin/out_208_0.elf
+@0 Reading ELF file out/bin/out_279_0.elf
+@0 Reading ELF file out/bin/out_215_0.elf
+@0 Reading ELF file out/bin/out_244_0.elf
+@0 Reading ELF file out/bin/out_324_0.elf
+@0 Reading ELF file out/bin/out_305_0.elf
+@0 Reading ELF file out/bin/out_187_0.elf
+@0 Reading ELF file out/bin/out_255_0.elf
+@0 Reading ELF file out/bin/out_243_0.elf
+@0 Reading ELF file out/bin/out_231_0.elf
+@0 Reading ELF file out/bin/out_286_0.elf
+@0 Reading ELF file out/bin/out_156_0.elf
+@0 Reading ELF file out/bin/out_57_0.elf
+@0 Reading ELF file out/bin/out_195_0.elf
+@0 Reading ELF file out/bin/out_298_0.elf
+@0 Reading ELF file out/bin/out_114_0.elf
+@0 Reading ELF file out/bin/out_6_0.elf
+@0 Reading ELF file out/bin/out_65_0.elf
+@0 Reading ELF file out/bin/out_109_0.elf
+@0 Reading ELF file out/bin/out_29_0.elf
+@0 Reading ELF file out/bin/out_16_0.elf
+@0 Reading ELF file out/bin/out_102_0.elf
+@0 Reading ELF file out/bin/out_75_0.elf
+@0 Reading ELF file out/bin/out_219_0.elf
+@0 Reading ELF file out/bin/out_93_0.elf
+@0 Reading ELF file out/bin/out_12_0.elf
+@0 Reading ELF file out/bin/out_223_0.elf
+@0 Reading ELF file out/bin/out_333_0.elf
+@0 Reading ELF file out/bin/out_85_0.elf
+@0 Reading ELF file out/bin/out_97_0.elf
 @0 Reading ELF file out/bin/out_335_0.elf
-@0 Reading ELF file out/bin/out_245_0.elf
-@0 Reading ELF file out/bin/out_206_0.elf
-@0 Reading ELF file out/bin/out_323_0.elf
+@0 Reading ELF file out/bin/out_4_0.elf
+@0 Reading ELF file out/bin/out_184_0.elf
+@0 Reading ELF file out/bin/out_142_0.elf
+@0 Reading ELF file out/bin/out_128_0.elf
+@0 Reading ELF file out/bin/out_26_0.elf
+@0 Reading ELF file out/bin/out_23_0.elf
+@0 Reading ELF file out/bin/out_123_0.elf
+@0 Reading ELF file out/bin/out_76_0.elf
+@0 Reading ELF file out/bin/out_238_0.elf
 @0 Reading ELF file out/bin/out_314_0.elf
-@0 Reading ELF file out/bin/out_260_0.elf
-@0 Reading ELF file out/bin/out_308_0.elf
+@0 Reading ELF file out/bin/out_50_0.elf
+@0 Reading ELF file out/bin/out_56_0.elf
+@0 Reading ELF file out/bin/out_104_0.elf
+@0 Reading ELF file out/bin/out_264_0.elf
+@0 Reading ELF file out/bin/out_266_0.elf
+@0 Reading ELF file out/bin/out_316_0.elf
+@0 Reading ELF file out/bin/out_148_0.elf
 @0 Reading ELF file out/bin/out_329_0.elf
-@0 Reading ELF file out/bin/out_317_0.elf
-@0 Reading ELF file out/bin/out_332_0.elf
+@0 Reading ELF file out/bin/out_183_0.elf
+@0 Reading ELF file out/bin/out_290_0.elf
+@0 Reading ELF file out/bin/out_301_0.elf
+@0 Reading ELF file out/bin/out_53_0.elf
+@0 Reading ELF file out/bin/out_232_0.elf
+@0 Reading ELF file out/bin/out_224_0.elf
+@0 Reading ELF file out/bin/out_170_0.elf
+@0 Reading ELF file out/bin/out_302_0.elf
+@0 Reading ELF file out/bin/out_58_0.elf
+@0 Reading ELF file out/bin/out_218_0.elf
+@0 Reading ELF file out/bin/out_10_0.elf
+@0 Reading ELF file out/bin/out_207_0.elf
+@0 Reading ELF file out/bin/out_39_0.elf
+@0 Reading ELF file out/bin/out_212_0.elf
+@0 Reading ELF file out/bin/out_62_0.elf
+@0 Reading ELF file out/bin/out_153_0.elf
+@0 Reading ELF file out/bin/out_149_0.elf
+@0 Reading ELF file out/bin/out_206_0.elf
+@0 Reading ELF file out/bin/out_163_0.elf
+@0 Reading ELF file out/bin/out_242_0.elf
+@0 Reading ELF file out/bin/out_150_0.elf
+@0 Reading ELF file out/bin/out_147_0.elf
+@0 Reading ELF file out/bin/out_139_0.elf
+@0 Reading ELF file out/bin/out_295_0.elf
+@0 Reading ELF file out/bin/out_197_0.elf
+@0 Reading ELF file out/bin/out_94_0.elf
+@0 Reading ELF file out/bin/out_252_0.elf
+@0 Reading ELF file out/bin/out_254_0.elf
+@0 Reading ELF file out/bin/out_20_0.elf
+@0 Reading ELF file out/bin/out_52_0.elf
+@0 Reading ELF file out/bin/out_253_0.elf
+@0 Reading ELF file out/bin/out_0_0.elf
+@0 Reading ELF file out/bin/out_126_0.elf
+@0 Reading ELF file out/bin/out_173_0.elf
+@0 Reading ELF file out/bin/out_289_0.elf
+@0 Reading ELF file out/bin/out_33_0.elf
+@0 Reading ELF file out/bin/out_155_0.elf
+@0 Reading ELF file out/bin/out_192_0.elf
+@0 Reading ELF file out/bin/out_14_0.elf
+@0 Reading ELF file out/bin/out_69_0.elf
+@0 Reading ELF file out/bin/out_230_0.elf
+@0 Reading ELF file out/bin/out_271_0.elf
+@0 Reading ELF file out/bin/out_178_0.elf
+@0 Reading ELF file out/bin/out_30_0.elf
+@0 Reading ELF file out/bin/out_235_0.elf
+@0 Reading ELF file out/bin/out_256_0.elf
+@0 Reading ELF file out/bin/out_236_0.elf
+@0 Reading ELF file out/bin/out_141_0.elf
+@0 Reading ELF file out/bin/out_328_0.elf
+@0 Reading ELF file out/bin/out_313_0.elf
+@0 Reading ELF file out/bin/out_127_0.elf
+@0 Reading ELF file out/bin/out_22_0.elf
+@0 Reading ELF file out/bin/out_27_0.elf
+@0 Reading ELF file out/bin/out_55_0.elf
+@0 Reading ELF file out/bin/out_135_0.elf
+@0 Reading ELF file out/bin/out_25_0.elf
+@0 Reading ELF file out/bin/out_270_0.elf
+@0 Reading ELF file out/bin/out_311_0.elf
+@0 Reading ELF file out/bin/out_77_0.elf
+@0 Reading ELF file out/bin/out_151_0.elf
+@0 Reading ELF file out/bin/out_49_0.elf
+@0 Reading ELF file out/bin/out_272_0.elf
+@0 Reading ELF file out/bin/out_263_0.elf
 @0 Reading ELF file out/bin/out_284_0.elf
-@0 Reading ELF file out/bin/out_287_0.elf
-@0 Reading ELF file out/east/bin/out_5_0.elf
-@0 Reading ELF file out/east/bin/out_4_0.elf
-@0 Reading ELF file out/east/bin/out_13_0.elf
-@0 Reading ELF file out/east/bin/out_1_0.elf
-@0 Reading ELF file out/east/bin/out_15_0.elf
-@0 Reading ELF file out/east/bin/out_3_0.elf
-@0 Reading ELF file out/east/bin/out_16_0.elf
-@0 Reading ELF file out/east/bin/out_11_0.elf
-@0 Reading ELF file out/east/bin/out_7_0.elf
-@0 Reading ELF file out/east/bin/out_3_1.elf
+@0 Reading ELF file out/bin/out_40_0.elf
+@0 Reading ELF file out/bin/out_267_0.elf
+@0 Reading ELF file out/bin/out_327_0.elf
+@0 Reading ELF file out/bin/out_133_0.elf
+@0 Reading ELF file out/bin/out_78_0.elf
+@0 Reading ELF file out/bin/out_229_0.elf
+@0 Reading ELF file out/bin/out_106_0.elf
+@0 Reading ELF file out/bin/out_18_0.elf
+@0 Reading ELF file out/bin/out_179_0.elf
+@0 Reading ELF file out/bin/out_64_0.elf
+@0 Reading ELF file out/bin/out_72_0.elf
+@0 Reading ELF file out/east/bin/out_17_0.elf
 @0 Reading ELF file out/east/bin/out_9_0.elf
 @0 Reading ELF file out/east/bin/out_0_0.elf
-@0 Reading ELF file out/east/bin/out_8_0.elf
-@0 Reading ELF file out/east/bin/out_17_0.elf
-@0 Reading ELF file out/east/bin/out_2_0.elf
-@0 Reading ELF file out/east/bin/out_14_0.elf
 @0 Reading ELF file out/east/bin/out_12_0.elf
-@0 Reading ELF file out/east/bin/out_6_0.elf
+@0 Reading ELF file out/east/bin/out_5_0.elf
+@0 Reading ELF file out/east/bin/out_8_0.elf
 @0 Reading ELF file out/east/bin/out_4_1.elf
+@0 Reading ELF file out/east/bin/out_3_1.elf
 @0 Reading ELF file out/east/bin/out_10_0.elf
-@0 Reading ELF file out/west/bin/out_16_0.elf
-@0 Reading ELF file out/west/bin/out_2_0.elf
-@0 Reading ELF file out/west/bin/out_7_0.elf
-@0 Reading ELF file out/west/bin/out_9_0.elf
-@0 Reading ELF file out/west/bin/out_0_0.elf
-@0 Reading ELF file out/west/bin/out_3_0.elf
-@0 Reading ELF file out/west/bin/out_4_0.elf
-@0 Reading ELF file out/west/bin/out_6_0.elf
+@0 Reading ELF file out/east/bin/out_2_0.elf
+@0 Reading ELF file out/east/bin/out_13_0.elf
+@0 Reading ELF file out/east/bin/out_14_0.elf
+@0 Reading ELF file out/east/bin/out_16_0.elf
+@0 Reading ELF file out/east/bin/out_4_0.elf
+@0 Reading ELF file out/east/bin/out_15_0.elf
+@0 Reading ELF file out/east/bin/out_7_0.elf
+@0 Reading ELF file out/east/bin/out_6_0.elf
+@0 Reading ELF file out/east/bin/out_11_0.elf
+@0 Reading ELF file out/east/bin/out_1_0.elf
+@0 Reading ELF file out/east/bin/out_3_0.elf
+@0 Reading ELF file out/west/bin/out_17_0.elf
 @0 Reading ELF file out/west/bin/out_11_0.elf
 @0 Reading ELF file out/west/bin/out_13_0.elf
-@0 Reading ELF file out/west/bin/out_5_0.elf
-@0 Reading ELF file out/west/bin/out_10_0.elf
+@0 Reading ELF file out/west/bin/out_9_0.elf
 @0 Reading ELF file out/west/bin/out_1_0.elf
-@0 Reading ELF file out/west/bin/out_12_0.elf
-@0 Reading ELF file out/west/bin/out_8_0.elf
+@0 Reading ELF file out/west/bin/out_3_0.elf
 @0 Reading ELF file out/west/bin/out_19_0.elf
-@0 Reading ELF file out/west/bin/out_18_0.elf
-@0 Reading ELF file out/west/bin/out_17_0.elf
 @0 Reading ELF file out/west/bin/out_15_0.elf
+@0 Reading ELF file out/west/bin/out_7_0.elf
+@0 Reading ELF file out/west/bin/out_2_0.elf
+@0 Reading ELF file out/west/bin/out_5_0.elf
+@0 Reading ELF file out/west/bin/out_8_0.elf
+@0 Reading ELF file out/west/bin/out_6_0.elf
+@0 Reading ELF file out/west/bin/out_16_0.elf
+@0 Reading ELF file out/west/bin/out_12_0.elf
+@0 Reading ELF file out/west/bin/out_4_0.elf
+@0 Reading ELF file out/west/bin/out_10_0.elf
+@0 Reading ELF file out/west/bin/out_0_0.elf
 @0 Reading ELF file out/west/bin/out_14_0.elf
+@0 Reading ELF file out/west/bin/out_18_0.elf
 @0 Reading ELF file out/generated/MEMCPY_XY_ROUTES.elf
-@0 Invocation key is: simFB780814AFDD0656931C03B2649FE6A2
+@0 Invocation key is: sim36B37E5624BE8EA5C6EADEF03BDD4C9D
 @0 Plan key is: planA8168E7E3FE04264DD079185FE09E286
 @0 SimTraceCtf, flags:  wavelets=0 landing=1 inst=1 switch_positions=0 stalls=1
 @0 P0.0 (nul) tile trace flag: inst_trace,landing,stalls
@@ -1234,712 +1234,898 @@
 @0 LS14 (nul) tile trace flag: inst_trace,landing,stalls
 @0 Architecture is: SDR
 @0 Simtile is: hwtile
-@0 Sim stats: config-time=0.48, nodes=1, threads=64
+@0 Sim stats: config-time=1.08, nodes=1, threads=64
 @0 Sim stats: tiles=846, simulated_tiles=618, hwtile=608, iotile=10, nultile=228
-@61261 ivf_select start: global=(0,11) local=(0,7) sub=(8x8 at 0,4)
+@61252 ivf_select start: global=(0,11) local=(0,7) sub=(8x8 at 0,4)
+@61252 
+@61254 ivf_select start: global=(0,10) local=(0,6) sub=(8x8 at 0,4)
+@61254 
+@61255 ivf_select start: global=(1,11) local=(1,7) sub=(8x8 at 0,4)
+@61255 
+@61256 ivf_select start: global=(0,8) local=(0,4) sub=(8x8 at 0,4)
+@61256 
+@61257 ivf_select start: global=(0,9) local=(0,5) sub=(8x8 at 0,4)
+@61257 
+@61257 ivf_select start: global=(2,11) local=(2,7) sub=(8x8 at 0,4)
+@61257 
+@61258 ivf_select start: global=(1,10) local=(1,6) sub=(8x8 at 0,4)
+@61258 
+@61259 ivf_select start: global=(1,8) local=(1,4) sub=(8x8 at 0,4)
+@61259 
+@61259 ivf_select start: global=(3,11) local=(3,7) sub=(8x8 at 0,4)
+@61259 
+@61260 ivf_select start: global=(1,9) local=(1,5) sub=(8x8 at 0,4)
+@61260 
+@61260 ivf_select start: global=(2,10) local=(2,6) sub=(8x8 at 0,4)
+@61260 
+@61260 ivf_select start: global=(4,11) local=(4,7) sub=(8x8 at 0,4)
+@61260 
+@61261 ivf_select start: global=(0,7) local=(0,3) sub=(8x8 at 0,4)
 @61261 
-@61263 ivf_select start: global=(0,10) local=(0,6) sub=(8x8 at 0,4)
+@61261 ivf_select start: global=(2,8) local=(2,4) sub=(8x8 at 0,4)
+@61261 
+@61262 ivf_select start: global=(0,6) local=(0,2) sub=(8x8 at 0,4)
+@61262 
+@61262 ivf_select start: global=(2,9) local=(2,5) sub=(8x8 at 0,4)
+@61262 
+@61262 ivf_select start: global=(3,10) local=(3,6) sub=(8x8 at 0,4)
+@61262 
+@61263 ivf_select start: global=(3,8) local=(3,4) sub=(8x8 at 0,4)
 @61263 
-@61264 ivf_select start: global=(1,11) local=(1,7) sub=(8x8 at 0,4)
+@61263 ivf_select start: global=(4,10) local=(4,6) sub=(8x8 at 0,4)
+@61263 
+@61264 ivf_select start: global=(0,4) local=(0,0) sub=(8x8 at 0,4)
 @61264 
-@61265 ivf_select start: global=(0,8) local=(0,4) sub=(8x8 at 0,4)
+@61264 ivf_select start: global=(1,7) local=(1,3) sub=(8x8 at 0,4)
+@61264 
+@61264 ivf_select start: global=(4,8) local=(4,4) sub=(8x8 at 0,4)
+@61264 
+@61264 ivf_select start: global=(3,9) local=(3,5) sub=(8x8 at 0,4)
+@61264 
+@61264 ivf_select start: global=(5,11) local=(5,7) sub=(8x8 at 0,4)
+@61264 
+@61265 ivf_select start: global=(4,9) local=(4,5) sub=(8x8 at 0,4)
 @61265 
-@61266 ivf_select start: global=(2,11) local=(2,7) sub=(8x8 at 0,4)
+@61266 ivf_select start: global=(0,5) local=(0,1) sub=(8x8 at 0,4)
 @61266 
-@61266 ivf_select start: global=(0,9) local=(0,5) sub=(8x8 at 0,4)
+@61266 ivf_select start: global=(1,6) local=(1,2) sub=(8x8 at 0,4)
 @61266 
-@61267 ivf_select start: global=(1,10) local=(1,6) sub=(8x8 at 0,4)
+@61266 ivf_select start: global=(2,7) local=(2,3) sub=(8x8 at 0,4)
+@61266 
+@61266 ivf_select start: global=(3,7) local=(3,3) sub=(8x8 at 0,4)
+@61266 
+@61266 ivf_select start: global=(6,11) local=(6,7) sub=(8x8 at 0,4)
+@61266 
+@61266 ivf_select start: global=(7,11) local=(7,7) sub=(8x8 at 0,4)
+@61266 
+@61267 ivf_select start: global=(1,5) local=(1,1) sub=(8x8 at 0,4)
 @61267 
-@61268 ivf_select start: global=(3,11) local=(3,7) sub=(8x8 at 0,4)
+@61267 ivf_select start: global=(2,6) local=(2,2) sub=(8x8 at 0,4)
+@61267 
+@61267 ivf_select start: global=(5,10) local=(5,6) sub=(8x8 at 0,4)
+@61267 
+@61268 ivf_select start: global=(1,4) local=(1,0) sub=(8x8 at 0,4)
 @61268 
-@61268 ivf_select start: global=(1,8) local=(1,4) sub=(8x8 at 0,4)
+@61268 ivf_select start: global=(5,8) local=(5,4) sub=(8x8 at 0,4)
 @61268 
-@61269 ivf_select start: global=(2,10) local=(2,6) sub=(8x8 at 0,4)
+@61268 ivf_select start: global=(6,10) local=(6,6) sub=(8x8 at 0,4)
+@61268 
+@61268 ivf_select start: global=(5,9) local=(5,5) sub=(8x8 at 0,4)
+@61268 
+@61269 ivf_select start: global=(4,7) local=(4,3) sub=(8x8 at 0,4)
 @61269 
-@61269 ivf_select start: global=(1,9) local=(1,5) sub=(8x8 at 0,4)
-@61269 
-@61269 ivf_select start: global=(4,11) local=(4,7) sub=(8x8 at 0,4)
-@61269 
-@61270 ivf_select start: global=(0,7) local=(0,3) sub=(8x8 at 0,4)
+@61270 ivf_select start: global=(2,4) local=(2,0) sub=(8x8 at 0,4)
 @61270 
-@61270 ivf_select start: global=(2,8) local=(2,4) sub=(8x8 at 0,4)
+@61270 ivf_select start: global=(2,5) local=(2,1) sub=(8x8 at 0,4)
 @61270 
-@61271 ivf_select start: global=(0,6) local=(0,2) sub=(8x8 at 0,4)
+@61270 ivf_select start: global=(6,8) local=(6,4) sub=(8x8 at 0,4)
+@61270 
+@61270 ivf_select start: global=(7,8) local=(7,4) sub=(8x8 at 0,4)
+@61270 
+@61270 ivf_select start: global=(7,10) local=(7,6) sub=(8x8 at 0,4)
+@61270 
+@61271 ivf_select start: global=(3,6) local=(3,2) sub=(8x8 at 0,4)
 @61271 
-@61271 ivf_select start: global=(3,10) local=(3,6) sub=(8x8 at 0,4)
+@61271 ivf_select start: global=(4,6) local=(4,2) sub=(8x8 at 0,4)
 @61271 
-@61271 ivf_select start: global=(2,9) local=(2,5) sub=(8x8 at 0,4)
+@61271 ivf_select start: global=(7,9) local=(7,5) sub=(8x8 at 0,4)
 @61271 
-@61272 ivf_select start: global=(4,10) local=(4,6) sub=(8x8 at 0,4)
+@61271 ivf_select start: global=(6,9) local=(6,5) sub=(8x8 at 0,4)
+@61271 
+@61272 ivf_select start: global=(3,4) local=(3,0) sub=(8x8 at 0,4)
 @61272 
-@61272 ivf_select start: global=(3,8) local=(3,4) sub=(8x8 at 0,4)
+@61272 ivf_select start: global=(3,5) local=(3,1) sub=(8x8 at 0,4)
 @61272 
-@61273 ivf_select start: global=(1,7) local=(1,3) sub=(8x8 at 0,4)
-@61273 ivf_select start: global=(4,8) local=(4,4) sub=(8x8 at 0,4)
+@61273 ivf_select start: global=(4,4) local=(4,0) sub=(8x8 at 0,4)
 @61273 
+@61273 ivf_select start: global=(5,7) local=(5,3) sub=(8x8 at 0,4)
 @61273 
-@61273 ivf_select start: global=(0,4) local=(0,0) sub=(8x8 at 0,4)
-@61273 
-@61273 ivf_select start: global=(5,11) local=(5,7) sub=(8x8 at 0,4)
-@61273 
-@61273 ivf_select start: global=(3,9) local=(3,5) sub=(8x8 at 0,4)
-@61273 
-@61274 ivf_select start: global=(4,9) local=(4,5) sub=(8x8 at 0,4)
+@61274 ivf_select start: global=(4,5) local=(4,1) sub=(8x8 at 0,4)
 @61274 
-@61275 ivf_select start: global=(2,7) local=(2,3) sub=(8x8 at 0,4)
+@61275 ivf_select start: global=(5,6) local=(5,2) sub=(8x8 at 0,4)
 @61275 
-@61275 ivf_select start: global=(0,5) local=(0,1) sub=(8x8 at 0,4)
+@61275 ivf_select start: global=(6,7) local=(6,3) sub=(8x8 at 0,4)
 @61275 
-@61275 ivf_select start: global=(1,6) local=(1,2) sub=(8x8 at 0,4)
+@61275 ivf_select start: global=(7,7) local=(7,3) sub=(8x8 at 0,4)
 @61275 
-@61275 ivf_select start: global=(3,7) local=(3,3) sub=(8x8 at 0,4)
-@61275 
-@61275 ivf_select start: global=(6,11) local=(6,7) sub=(8x8 at 0,4)
-@61275 
-@61275 ivf_select start: global=(7,11) local=(7,7) sub=(8x8 at 0,4)
-@61275 
-@61276 ivf_select start: global=(1,5) local=(1,1) sub=(8x8 at 0,4)
+@61276 ivf_select start: global=(5,4) local=(5,0) sub=(8x8 at 0,4)
 @61276 
-@61276 ivf_select start: global=(2,6) local=(2,2) sub=(8x8 at 0,4)
+@61276 ivf_select start: global=(5,5) local=(5,1) sub=(8x8 at 0,4)
 @61276 
-@61276 ivf_select start: global=(5,10) local=(5,6) sub=(8x8 at 0,4)
-@61276 
-@61277 ivf_select start: global=(5,8) local=(5,4) sub=(8x8 at 0,4)
+@61277 ivf_select start: global=(6,6) local=(6,2) sub=(8x8 at 0,4)
 @61277 
-@61277 ivf_select start: global=(1,4) local=(1,0) sub=(8x8 at 0,4)
+@61277 ivf_select start: global=(7,6) local=(7,2) sub=(8x8 at 0,4)
 @61277 
-@61277 ivf_select start: global=(6,10) local=(6,6) sub=(8x8 at 0,4)
-@61277 
-@61277 ivf_select start: global=(5,9) local=(5,5) sub=(8x8 at 0,4)
-@61277 
-@61278 ivf_select start: global=(4,7) local=(4,3) sub=(8x8 at 0,4)
+@61278 ivf_select start: global=(6,4) local=(6,0) sub=(8x8 at 0,4)
 @61278 
-@61279 ivf_select start: global=(6,8) local=(6,4) sub=(8x8 at 0,4)
+@61279 ivf_select start: global=(7,4) local=(7,0) sub=(8x8 at 0,4)
 @61279 
-@61279 ivf_select start: global=(7,8) local=(7,4) sub=(8x8 at 0,4)
+@61279 ivf_select start: global=(7,5) local=(7,1) sub=(8x8 at 0,4)
 @61279 
-@61279 ivf_select start: global=(2,4) local=(2,0) sub=(8x8 at 0,4)
-@61279 
-@61279 ivf_select start: global=(2,5) local=(2,1) sub=(8x8 at 0,4)
-@61279 
-@61279 ivf_select start: global=(7,10) local=(7,6) sub=(8x8 at 0,4)
-@61279 
-@61280 ivf_select start: global=(7,9) local=(7,5) sub=(8x8 at 0,4)
+@61280 ivf_select start: global=(6,5) local=(6,1) sub=(8x8 at 0,4)
 @61280 
-@61280 ivf_select start: global=(3,6) local=(3,2) sub=(8x8 at 0,4)
-@61280 
-@61280 ivf_select start: global=(4,6) local=(4,2) sub=(8x8 at 0,4)
-@61280 
-@61280 ivf_select start: global=(6,9) local=(6,5) sub=(8x8 at 0,4)
-@61280 
-@61281 ivf_select start: global=(3,4) local=(3,0) sub=(8x8 at 0,4)
-@61281 
-@61281 ivf_select start: global=(3,5) local=(3,1) sub=(8x8 at 0,4)
-@61281 
-@61282 ivf_select start: global=(5,7) local=(5,3) sub=(8x8 at 0,4)
-@61282 
-@61282 ivf_select start: global=(4,4) local=(4,0) sub=(8x8 at 0,4)
-@61282 
-@61283 ivf_select start: global=(4,5) local=(4,1) sub=(8x8 at 0,4)
-@61283 
-@61284 ivf_select start: global=(6,7) local=(6,3) sub=(8x8 at 0,4)
-@61284 
-@61284 ivf_select start: global=(5,6) local=(5,2) sub=(8x8 at 0,4)
-@61284 
-@61284 ivf_select start: global=(7,7) local=(7,3) sub=(8x8 at 0,4)
-@61284 
-@61285 ivf_select start: global=(5,5) local=(5,1) sub=(8x8 at 0,4)
-@61285 
-@61285 ivf_select start: global=(5,4) local=(5,0) sub=(8x8 at 0,4)
-@61285 
-@61286 ivf_select start: global=(6,6) local=(6,2) sub=(8x8 at 0,4)
-@61286 
-@61286 ivf_select start: global=(7,6) local=(7,2) sub=(8x8 at 0,4)
-@61286 
-@61287 ivf_select start: global=(6,4) local=(6,0) sub=(8x8 at 0,4)
-@61287 
-@61288 ivf_select start: global=(7,5) local=(7,1) sub=(8x8 at 0,4)
-@61288 
-@61288 ivf_select start: global=(7,4) local=(7,0) sub=(8x8 at 0,4)
-@61288 
-@61289 ivf_select start: global=(6,5) local=(6,1) sub=(8x8 at 0,4)
-@61289 
-@61351 PE(0, 11) need to process 1 data
-@61353 PE(0, 10) need to process 1 data
-@61354 PE(1, 11) need to process 1 data
-@61356 PE(0, 9) need to process 1 data
-@61356 PE(0, 8) need to process 2 data
-@61357 PE(1, 10) need to process 1 data
-@61358 PE(2, 11) need to process 1 data
-@61358 PE(3, 11) need to process 1 data
-@61358 PE(1, 8) need to process 2 data
-@61359 PE(1, 9) need to process 1 data
-@61361 PE(0, 6) need to process 2 data
-@61361 PE(4, 11) need to process 1 data
-@61361 PE(2, 10) need to process 1 data
-@61361 PE(3, 10) need to process 1 data
-@61361 PE(0, 7) need to process 2 data
-@61362 PE(2, 8) need to process 2 data
-@61362 PE(3, 8) need to process 2 data
-@61363 PE(1, 7) need to process 2 data
-@61363 PE(0, 4) need to process 2 data
-@61363 PE(5, 11) need to process 1 data
-@61363 PE(2, 9) need to process 1 data
-@61363 PE(3, 9) need to process 1 data
-@61364 PE(4, 10) need to process 1 data
-@61365 PE(4, 8) need to process 1 data
-@61365 PE(1, 6) need to process 2 data
-@61365 PE(3, 7) need to process 2 data
-@61366 PE(0, 5) need to process 2 data
-@61366 PE(1, 5) need to process 2 data
-@61366 PE(5, 10) need to process 1 data
-@61366 PE(4, 9) need to process 1 data
-@61367 PE(2, 7) need to process 2 data
-@61367 PE(5, 8) need to process 1 data
-@61367 PE(1, 4) need to process 2 data
-@61367 PE(6, 11) need to process 1 data
-@61367 PE(5, 9) need to process 1 data
-@61368 PE(2, 6) need to process 2 data
-@61368 PE(7, 11) need to process 1 data
-@61369 PE(6, 10) need to process 1 data
-@61370 PE(7, 8) need to process 1 data
-@61370 PE(3, 6) need to process 2 data
-@61370 PE(4, 7) need to process 2 data
-@61370 PE(7, 10) need to process 1 data
-@61371 PE(6, 8) need to process 1 data
-@61371 PE(5, 7) need to process 2 data
-@61371 PE(2, 4) need to process 2 data
-@61371 PE(2, 5) need to process 2 data
-@61371 PE(3, 4) need to process 2 data
-@61371 PE(3, 5) need to process 2 data
-@61372 PE(4, 6) need to process 2 data
-@61372 PE(6, 9) need to process 1 data
-@61373 PE(7, 9) need to process 1 data
-@61373 PE(4, 4) need to process 2 data
-@61374 PE(5, 6) need to process 2 data
-@61374 PE(7, 7) need to process 2 data
-@61375 PE(5, 4) need to process 2 data
-@61375 PE(4, 5) need to process 2 data
-@61375 PE(5, 5) need to process 2 data
-@61376 PE(6, 7) need to process 2 data
-@61377 PE(6, 6) need to process 2 data
-@61378 PE(7, 6) need to process 2 data
-@61379 PE(6, 4) need to process 2 data
-@61380 PE(7, 4) need to process 2 data
-@61380 PE(7, 5) need to process 2 data
-@61381 PE(6, 5) need to process 2 data
-@76836 PE(0, 11) compute finished 
-@76836 PE(1, 11) compute finished 
-@76836 PE(0, 10) compute finished 
-@76839 PE(1, 10) compute finished 
-@76840 PE(0, 8) compute finished 
-@76841 PE(3, 11) compute finished 
-@76841 PE(0, 9) compute finished 
-@76841 PE(1, 9) compute finished 
-@76841 PE(1, 8) compute finished 
-@76842 PE(2, 11) compute finished 
-@76843 PE(0, 4) compute finished 
-@76844 PE(0, 6) compute finished 
-@76844 PE(3, 10) compute finished 
-@76845 PE(2, 10) compute finished 
-@76845 PE(4, 11) compute finished 
-@76845 PE(5, 11) compute finished 
-@76845 PE(3, 8) compute finished 
-@76846 PE(1, 7) compute finished 
-@76846 PE(3, 9) compute finished 
-@76846 PE(0, 7) compute finished 
-@76846 PE(2, 8) compute finished 
-@76847 PE(1, 6) compute finished 
-@76847 PE(2, 9) compute finished 
-@76848 PE(1, 5) compute finished 
-@76848 PE(3, 7) compute finished 
-@76848 PE(4, 10) compute finished 
-@76848 PE(5, 10) compute finished 
-@76849 PE(4, 8) compute finished 
-@76849 PE(1, 4) compute finished 
-@76849 PE(5, 9) compute finished 
-@76850 PE(5, 8) compute finished 
-@76850 PE(4, 9) compute finished 
-@76851 PE(2, 7) compute finished 
-@76851 PE(6, 11) compute finished 
-@76852 PE(0, 5) compute finished 
-@76852 PE(2, 6) compute finished 
-@76852 PE(3, 6) compute finished 
-@76853 PE(7, 8) compute finished 
-@76853 PE(6, 10) compute finished 
-@76853 PE(7, 11) compute finished 
-@76854 PE(4, 7) compute finished 
-@76854 PE(5, 7) compute finished 
-@76854 PE(3, 4) compute finished 
-@76855 PE(6, 8) compute finished 
-@76855 PE(2, 4) compute finished 
-@76855 PE(2, 5) compute finished 
-@76855 PE(7, 10) compute finished 
-@76856 PE(3, 5) compute finished 
-@76856 PE(5, 6) compute finished 
-@76856 PE(7, 7) compute finished 
-@76856 PE(5, 5) compute finished 
-@76856 PE(4, 4) compute finished 
-@76856 PE(6, 9) compute finished 
-@76857 PE(4, 6) compute finished 
-@76858 PE(7, 9) compute finished 
-@76858 PE(5, 4) compute finished 
-@76859 PE(4, 5) compute finished 
-@76860 PE(6, 7) compute finished 
-@76861 PE(6, 6) compute finished 
-@76861 PE(7, 6) compute finished 
-@76863 PE(6, 4) compute finished 
-@76863 PE(7, 4) compute finished 
-@76864 PE(7, 5) compute finished 
-@76865 PE(6, 5) compute finished 
-@77135 PE(0, 11) complete the result 56 387.604 -1 inf -1 inf -1 inf 
-@77140 PE(0, 9) complete the result 40 389.192 -1 inf -1 inf -1 inf 
-@77143 PE(4, 11) complete the result 60 387.046 -1 inf -1 inf -1 inf 
-@77145 PE(0, 10) complete the result 48 387.737 -1 inf -1 inf -1 inf 
-@77145 PE(2, 11) complete the result 58 386.737 -1 inf -1 inf -1 inf 
-@77146 PE(4, 10) complete the result 52 387.49 -1 inf -1 inf -1 inf 
-@77147 PE(4, 8) complete the result 36 389.707 -1 inf -1 inf -1 inf 
-@77148 PE(2, 10) complete the result 50 388.376 -1 inf -1 inf -1 inf 
-@77148 PE(4, 9) complete the result 44 386.185 -1 inf -1 inf -1 inf 
-@77150 PE(2, 9) complete the result 42 388.435 -1 inf -1 inf -1 inf 
-@77151 PE(7, 11) complete the result 63 386.499 -1 inf -1 inf -1 inf 
-@77154 PE(6, 11) complete the result 62 389.33 -1 inf -1 inf -1 inf 
-@77155 PE(7, 10) complete the result 55 388.993 -1 inf -1 inf -1 inf 
-@77156 PE(7, 9) complete the result 47 388.392 -1 inf -1 inf -1 inf 
-@77156 PE(6, 10) complete the result 54 386.858 -1 inf -1 inf -1 inf 
-@77158 PE(6, 8) complete the result 38 388.696 -1 inf -1 inf -1 inf 
-@77159 PE(5, 11) complete the result 61 387.869 -1 inf -1 inf -1 inf 
-@77159 PE(6, 9) complete the result 46 387.059 -1 inf -1 inf -1 inf 
-@77161 PE(1, 11) complete the result 57 386.989 -1 inf -1 inf -1 inf 
-@77162 PE(5, 10) complete the result 53 387.719 -1 inf -1 inf -1 inf 
-@77163 PE(5, 9) complete the result 45 385.728 -1 inf -1 inf -1 inf 
-@77164 PE(1, 10) complete the result 49 386.779 -1 inf -1 inf -1 inf 
-@77166 PE(1, 9) complete the result 41 387.563 -1 inf -1 inf -1 inf 
-@77168 PE(3, 11) complete the result 59 387.649 -1 inf -1 inf -1 inf 
-@77171 PE(3, 10) complete the result 51 388.591 -1 inf -1 inf -1 inf 
-@77173 PE(3, 9) complete the result 43 387.213 -1 inf -1 inf -1 inf 
-@77177 PE(5, 8) complete the result 37 388.367 -1 inf -1 inf -1 inf 
-@77179 PE(7, 8) complete the result 39 386.925 -1 inf -1 inf -1 inf 
-@77279 PE(3, 8) complete the result 35 387.818 99 388.281 -1 inf -1 inf 
-@77285 PE(0, 4) complete the result 0 386.784 64 386.897 -1 inf -1 inf 
-@77285 PE(4, 4) complete the result 4 386.318 68 387.04 -1 inf -1 inf 
-@77285 PE(0, 8) complete the result 32 387.849 96 388.113 -1 inf -1 inf 
-@77285 PE(0, 7) complete the result 88 386.476 24 387.859 -1 inf -1 inf 
-@77288 PE(0, 5) complete the result 72 387.018 8 388.146 -1 inf -1 inf 
-@77289 PE(2, 7) complete the result 26 387.5 90 387.543 -1 inf -1 inf 
-@77289 PE(0, 11)  Results before reduce along column 56 387.604 -1 inf -1 inf -1 inf 
-@77291 PE(4, 7) complete the result 92 386.944 28 388.028 -1 inf -1 inf 
-@77291 PE(3, 5) complete the result 11 386.911 75 389.309 -1 inf -1 inf 
-@77291 PE(4, 5) complete the result 12 387.254 76 388.173 -1 inf -1 inf 
-@77291 PE(2, 8) complete the result 98 387.507 34 389.037 -1 inf -1 inf 
-@77294 PE(4, 6) complete the result 20 387.772 84 397.133 -1 inf -1 inf 
-@77294 PE(0, 9)  Results before reduce along column 40 389.192 -1 inf -1 inf -1 inf 
-@77294 PE(6, 6) complete the result 22 386.917 86 388.163 -1 inf -1 inf 
-@77296 PE(2, 5) complete the result 10 386.431 74 401.759 -1 inf -1 inf 
-@77297 PE(4, 11)  Results before reduce along column 60 387.046 -1 inf -1 inf -1 inf 
-@77298 PE(2, 6) complete the result 82 387.747 18 388.095 -1 inf -1 inf 
-@77298 PE(6, 7) complete the result 30 387.286 94 387.929 -1 inf -1 inf 
-@77299 PE(2, 11)  Results before reduce along column 58 386.737 -1 inf -1 inf -1 inf 
-@77300 PE(0, 6) complete the result 80 387.507 16 390.158 -1 inf -1 inf 
-@77300 PE(2, 4) complete the result 66 388.497 2 389.224 -1 inf -1 inf 
-@77300 PE(4, 10)  Results before reduce along column 52 387.49 -1 inf -1 inf -1 inf 
-@77301 PE(4, 8)  Results before reduce along column 36 389.707 -1 inf -1 inf -1 inf 
-@77302 PE(0, 10)  Results before reduce along column 48 387.737 -1 inf -1 inf -1 inf 
-@77302 PE(2, 10)  Results before reduce along column 50 388.376 -1 inf -1 inf -1 inf 
-@77302 PE(4, 9)  Results before reduce along column 44 386.185 -1 inf -1 inf -1 inf 
-@77304 PE(7, 5) complete the result 15 386.477 79 388.251 -1 inf -1 inf 
-@77304 PE(2, 9)  Results before reduce along column 42 388.435 -1 inf -1 inf -1 inf 
-@77306 PE(6, 4) complete the result 6 386.328 70 387.018 -1 inf -1 inf 
-@77307 PE(6, 5) complete the result 14 386.916 78 387.343 -1 inf -1 inf 
-@77308 PE(6, 11)  Results before reduce along column 62 389.33 -1 inf -1 inf -1 inf 
-@77308 PE(7, 11)  Results before reduce along column 63 386.499 -1 inf -1 inf -1 inf 
-@77309 PE(7, 10)  Results before reduce along column 55 388.993 -1 inf -1 inf -1 inf 
-@77310 PE(6, 10)  Results before reduce along column 54 386.858 -1 inf -1 inf -1 inf 
-@77312 PE(6, 8)  Results before reduce along column 38 388.696 -1 inf -1 inf -1 inf 
-@77313 PE(7, 9)  Results before reduce along column 47 388.392 -1 inf -1 inf -1 inf 
-@77313 PE(1, 11)  Results before reduce along column 57 386.989 -1 inf -1 inf -1 inf 
-@77313 PE(5, 11)  Results before reduce along column 61 387.869 -1 inf -1 inf -1 inf 
-@77313 PE(6, 9)  Results before reduce along column 46 387.059 -1 inf -1 inf -1 inf 
-@77316 PE(5, 6) complete the result 21 387.945 85 388.264 -1 inf -1 inf 
-@77316 PE(1, 10)  Results before reduce along column 49 386.779 -1 inf -1 inf -1 inf 
-@77316 PE(5, 10)  Results before reduce along column 53 387.719 -1 inf -1 inf -1 inf 
-@77317 PE (0,11) start to reduce along column
-@77317 PE(5, 9)  Results before reduce along column 45 385.728 -1 inf -1 inf -1 inf 
-@77318 PE(1, 9)  Results before reduce along column 41 387.563 -1 inf -1 inf -1 inf 
-@77320 PE(3, 6) complete the result 83 387.415 19 391.583 -1 inf -1 inf 
-@77321 PE(3, 11)  Results before reduce along column 59 387.649 -1 inf -1 inf -1 inf 
-@77321 PE(7, 7) complete the result 95 389.193 31 389.519 -1 inf -1 inf 
-@77322 PE (0,9) start to reduce along column
-@77324 PE(3, 10)  Results before reduce along column 51 388.591 -1 inf -1 inf -1 inf 
-@77325 PE (4,11) start to reduce along column
-@77326 PE(3, 9)  Results before reduce along column 43 387.213 -1 inf -1 inf -1 inf 
-@77327 PE (2,11) start to reduce along column
-@77328 PE (4,10) start to reduce along column
-@77329 PE (4,8) start to reduce along column
-@77329 PE(1, 5) complete the result 9 388.118 73 388.576 -1 inf -1 inf 
-@77330 PE(5, 8)  Results before reduce along column 37 388.367 -1 inf -1 inf -1 inf 
-@77330 PE(1, 4) complete the result 1 387.864 65 387.901 -1 inf -1 inf 
-@77330 PE (2,10) start to reduce along column
-@77330 PE (4,9) start to reduce along column
-@77332 PE(7, 8)  Results before reduce along column 39 386.925 -1 inf -1 inf -1 inf 
-@77332 PE (0,10) start to reduce along column
-@77332 PE (2,9) start to reduce along column
-@77334 PE(1, 8) complete the result 97 385.938 33 388.038 -1 inf -1 inf 
-@77336 PE (6,11) start to reduce along column
-@77336 PE (7,11) start to reduce along column
-@77337 PE (7,10) start to reduce along column
-@77338 PE(5, 5) complete the result 13 386.562 77 386.688 -1 inf -1 inf 
-@77338 PE (6,10) start to reduce along column
-@77340 PE (6,8) start to reduce along column
-@77341 PE (7,9) start to reduce along column
-@77341 PE(1, 6) complete the result 81 386.351 17 387.08 -1 inf -1 inf 
-@77341 PE (5,11) start to reduce along column
-@77341 PE (6,9) start to reduce along column
-@77342 PE(1, 7) complete the result 89 386.467 25 386.723 -1 inf -1 inf 
-@77342 PE (1,11) start to reduce along column
-@77343 PE(5, 4) complete the result 5 386.765 69 386.784 -1 inf -1 inf 
-@77344 PE (5,10) start to reduce along column
-@77345 PE(3, 7) complete the result 91 387.409 27 387.722 -1 inf -1 inf 
-@77345 PE (1,10) start to reduce along column
-@77345 PE (5,9) start to reduce along column
-@77346 PE(7, 6) complete the result 23 386.393 87 388.082 -1 inf -1 inf 
-@77347 PE (1,9) start to reduce along column
-@77349 PE (3,11) start to reduce along column
-@77351 PE(3, 4) complete the result 67 387.28 3 387.62 -1 inf -1 inf 
-@77352 PE (3,10) start to reduce along column
-@77353 PE(5, 7) complete the result 93 388.281 29 401.094 -1 inf -1 inf 
-@77354 PE (3,9) start to reduce along column
-@77358 PE (5,8) start to reduce along column
-@77360 PE (7,8) start to reduce along column
-@77360 PE(7, 4) complete the result 71 386.639 7 387.43 -1 inf -1 inf 
-@77435 PE(3, 8)  Results before reduce along column 35 387.818 99 388.281 -1 inf -1 inf 
-@77437 PE(4, 4)  Results before reduce along column 4 386.318 68 387.04 -1 inf -1 inf 
-@77439 PE(0, 7)  Results before reduce along column 88 386.476 24 387.859 -1 inf -1 inf 
-@77442 PE(0, 5)  Results before reduce along column 72 387.018 8 388.146 -1 inf -1 inf 
-@77442 PE(0, 4)  Results before reduce along column 0 386.784 64 386.897 -1 inf -1 inf 
-@77442 PE(0, 8)  Results before reduce along column 32 387.849 96 388.113 -1 inf -1 inf 
-@77444 PE(2, 7)  Results before reduce along column 26 387.5 90 387.543 -1 inf -1 inf 
-@77445 PE(4, 7)  Results before reduce along column 92 386.944 28 388.028 -1 inf -1 inf 
-@77445 PE(3, 5)  Results before reduce along column 11 386.911 75 389.309 -1 inf -1 inf 
-@77445 PE(4, 5)  Results before reduce along column 12 387.254 76 388.173 -1 inf -1 inf 
-@77445 PE(2, 8)  Results before reduce along column 98 387.507 34 389.037 -1 inf -1 inf 
-@77448 PE(6, 6)  Results before reduce along column 22 386.917 86 388.163 -1 inf -1 inf 
-@77450 PE(2, 5)  Results before reduce along column 10 386.431 74 401.759 -1 inf -1 inf 
-@77450 PE(4, 6)  Results before reduce along column 20 387.772 84 397.133 -1 inf -1 inf 
-@77452 PE(2, 6)  Results before reduce along column 82 387.747 18 388.095 -1 inf -1 inf 
-@77453 PE(6, 7)  Results before reduce along column 30 387.286 94 387.929 -1 inf -1 inf 
-@77454 PE(2, 4)  Results before reduce along column 66 388.497 2 389.224 -1 inf -1 inf 
-@77457 PE(0, 6)  Results before reduce along column 80 387.507 16 390.158 -1 inf -1 inf 
-@77459 PE(7, 5)  Results before reduce along column 15 386.477 79 388.251 -1 inf -1 inf 
-@77460 PE(6, 4)  Results before reduce along column 6 386.328 70 387.018 -1 inf -1 inf 
-@77461 PE(6, 5)  Results before reduce along column 14 386.916 78 387.343 -1 inf -1 inf 
-@77463 PE (3,8) start to reduce along column
-@77465 PE (4,4) start to reduce along column
-@77467 PE (0,7) start to reduce along column
-@77470 PE (0,5) start to reduce along column
-@77470 PE(5, 6)  Results before reduce along column 21 387.945 85 388.264 -1 inf -1 inf 
-@77472 PE (0,4) start to reduce along column
-@77472 PE (2,7) start to reduce along column
-@77472 PE (0,8) start to reduce along column
-@77473 PE (3,5) start to reduce along column
-@77473 PE (4,7) start to reduce along column
-@77473 PE (4,5) start to reduce along column
-@77473 PE (2,8) start to reduce along column
-@77474 PE(3, 6)  Results before reduce along column 83 387.415 19 391.583 -1 inf -1 inf 
-@77475 PE(7, 7)  Results before reduce along column 95 389.193 31 389.519 -1 inf -1 inf 
-@77476 PE (6,6) start to reduce along column
-@77478 PE (2,5) start to reduce along column
-@77478 PE (4,6) start to reduce along column
-@77480 PE (2,6) start to reduce along column
-@77481 PE(1, 5)  Results before reduce along column 9 388.118 73 388.576 -1 inf -1 inf 
-@77481 PE (6,7) start to reduce along column
-@77482 PE(1, 4)  Results before reduce along column 1 387.864 65 387.901 -1 inf -1 inf 
-@77482 PE (2,4) start to reduce along column
-@77486 PE(1, 8)  Results before reduce along column 97 385.938 33 388.038 -1 inf -1 inf 
-@77487 PE (0,6) start to reduce along column
-@77487 PE (7,5) start to reduce along column
-@77488 PE (6,4) start to reduce along column
-@77489 PE (6,5) start to reduce along column
-@77492 PE(5, 5)  Results before reduce along column 13 386.562 77 386.688 -1 inf -1 inf 
-@77493 PE(1, 6)  Results before reduce along column 81 386.351 17 387.08 -1 inf -1 inf 
-@77496 PE(1, 7)  Results before reduce along column 89 386.467 25 386.723 -1 inf -1 inf 
-@77496 PE(5, 4)  Results before reduce along column 5 386.765 69 386.784 -1 inf -1 inf 
-@77498 PE(3, 7)  Results before reduce along column 91 387.409 27 387.722 -1 inf -1 inf 
-@77498 PE (5,6) start to reduce along column
-@77500 PE(7, 6)  Results before reduce along column 23 386.393 87 388.082 -1 inf -1 inf 
-@77502 PE (3,6) start to reduce along column
-@77503 PE (7,7) start to reduce along column
-@77504 PE(3, 4)  Results before reduce along column 67 387.28 3 387.62 -1 inf -1 inf 
-@77507 PE(5, 7)  Results before reduce along column 93 388.281 29 401.094 -1 inf -1 inf 
-@77510 PE (1,5) start to reduce along column
-@77511 PE (1,4) start to reduce along column
-@77514 PE(7, 4)  Results before reduce along column 71 386.639 7 387.43 -1 inf -1 inf 
-@77514 PE (1,8) start to reduce along column
-@77520 PE (5,5) start to reduce along column
-@77522 PE (1,6) start to reduce along column
-@77524 PE (1,7) start to reduce along column
-@77524 PE (5,4) start to reduce along column
-@77526 PE (3,7) start to reduce along column
-@77528 PE (7,6) start to reduce along column
-@77532 PE (3,4) start to reduce along column
-@77535 PE (5,7) start to reduce along column
-@77542 PE (7,4) start to reduce along column
-@77578 PE(7, 11)  Results send to (6,11) reduce along column at stride 1 : 63 386.499 -1 inf -1 inf -1 inf 
-@77580 PE(7, 10)  Results send to (6,10) reduce along column at stride 1 : 55 388.993 -1 inf -1 inf -1 inf 
-@77583 PE(7, 9)  Results send to (6,9) reduce along column at stride 1 : 47 388.392 -1 inf -1 inf -1 inf 
-@77584 PE(1, 11)  Results send to (0,11) reduce along column at stride 1 : 57 386.989 -1 inf -1 inf -1 inf 
-@77584 PE(5, 11)  Results send to (4,11) reduce along column at stride 1 : 61 387.869 -1 inf -1 inf -1 inf 
-@77587 PE(1, 10)  Results send to (0,10) reduce along column at stride 1 : 49 386.779 -1 inf -1 inf -1 inf 
-@77587 PE(5, 10)  Results send to (4,10) reduce along column at stride 1 : 53 387.719 -1 inf -1 inf -1 inf 
-@77588 PE(5, 9)  Results send to (4,9) reduce along column at stride 1 : 45 385.728 -1 inf -1 inf -1 inf 
-@77589 PE(1, 9)  Results send to (0,9) reduce along column at stride 1 : 41 387.563 -1 inf -1 inf -1 inf 
-@77589 PE(6, 11)  Recieve before reduce along column at stride 1 : 63 386.499 -1 inf -1 inf -1 inf 
-@77590 PE(6, 10)  Recieve before reduce along column at stride 1 : 55 388.993 -1 inf -1 inf -1 inf 
-@77591 PE(4, 11)  Recieve before reduce along column at stride 1 : 61 387.869 -1 inf -1 inf -1 inf 
-@77592 PE(3, 11)  Results send to (2,11) reduce along column at stride 1 : 59 387.649 -1 inf -1 inf -1 inf 
-@77593 PE(0, 11)  Recieve before reduce along column at stride 1 : 57 386.989 -1 inf -1 inf -1 inf 
-@77594 PE(4, 10)  Recieve before reduce along column at stride 1 : 53 387.719 -1 inf -1 inf -1 inf 
-@77594 PE(6, 9)  Recieve before reduce along column at stride 1 : 47 388.392 -1 inf -1 inf -1 inf 
-@77595 PE(0, 10)  Recieve before reduce along column at stride 1 : 49 386.779 -1 inf -1 inf -1 inf 
-@77595 PE(3, 10)  Results send to (2,10) reduce along column at stride 1 : 51 388.591 -1 inf -1 inf -1 inf 
-@77595 PE(4, 9)  Recieve before reduce along column at stride 1 : 45 385.728 -1 inf -1 inf -1 inf 
-@77597 PE(3, 9)  Results send to (2,9) reduce along column at stride 1 : 43 387.213 -1 inf -1 inf -1 inf 
-@77598 PE(0, 9)  Recieve before reduce along column at stride 1 : 41 387.563 -1 inf -1 inf -1 inf 
-@77600 PE(5, 8)  Results send to (4,8) reduce along column at stride 1 : 37 388.367 -1 inf -1 inf -1 inf 
-@77602 PE(7, 8)  Results send to (6,8) reduce along column at stride 1 : 39 386.925 -1 inf -1 inf -1 inf 
-@77603 PE(2, 11)  Recieve before reduce along column at stride 1 : 59 387.649 -1 inf -1 inf -1 inf 
-@77606 PE(2, 10)  Recieve before reduce along column at stride 1 : 51 388.591 -1 inf -1 inf -1 inf 
-@77608 PE(4, 8)  Recieve before reduce along column at stride 1 : 37 388.367 -1 inf -1 inf -1 inf 
-@77608 PE(2, 9)  Recieve before reduce along column at stride 1 : 43 387.213 -1 inf -1 inf -1 inf 
-@77614 PE(6, 8)  Recieve before reduce along column at stride 1 : 39 386.925 -1 inf -1 inf -1 inf 
-@77671 PE (7,11) exit
-@77673 PE (7,10) exit
-@77676 PE (7,9) exit
-@77677 PE (1,11) exit
-@77677 PE (5,11) exit
-@77680 PE (1,10) exit
-@77680 PE (5,10) exit
-@77681 PE (5,9) exit
-@77682 PE (1,9) exit
-@77685 PE (3,11) exit
-@77688 PE (3,10) exit
-@77690 PE (3,9) exit
-@77693 PE (5,8) exit
-@77695 PE (7,8) exit
-@77704 PE(3, 8)  Results send to (2,8) reduce along column at stride 1 : 35 387.818 99 388.281 -1 inf -1 inf 
-@77715 PE(3, 5)  Results send to (2,5) reduce along column at stride 1 : 11 386.911 75 389.309 -1 inf -1 inf 
-@77716 PE(2, 8)  Recieve before reduce along column at stride 1 : 35 387.818 99 388.281 -1 inf -1 inf 
-@77725 PE(2, 5)  Recieve before reduce along column at stride 1 : 11 386.911 75 389.309 -1 inf -1 inf 
-@77728 PE(7, 5)  Results send to (6,5) reduce along column at stride 1 : 15 386.477 79 388.251 -1 inf -1 inf 
-@77740 PE(6, 5)  Recieve before reduce along column at stride 1 : 15 386.477 79 388.251 -1 inf -1 inf 
-@77740 PE(5, 6)  Results send to (4,6) reduce along column at stride 1 : 21 387.945 85 388.264 -1 inf -1 inf 
-@77744 PE(3, 6)  Results send to (2,6) reduce along column at stride 1 : 83 387.415 19 391.583 -1 inf -1 inf 
-@77746 PE(7, 7)  Results send to (6,7) reduce along column at stride 1 : 95 389.193 31 389.519 -1 inf -1 inf 
-@77748 PE(4, 6)  Recieve before reduce along column at stride 1 : 21 387.945 85 388.264 -1 inf -1 inf 
-@77751 PE(1, 5)  Results send to (0,5) reduce along column at stride 1 : 9 388.118 73 388.576 -1 inf -1 inf 
-@77752 PE(1, 4)  Results send to (0,4) reduce along column at stride 1 : 1 387.864 65 387.901 -1 inf -1 inf 
-@77755 PE(2, 6)  Recieve before reduce along column at stride 1 : 83 387.415 19 391.583 -1 inf -1 inf 
-@77755 PE(1, 8)  Results send to (0,8) reduce along column at stride 1 : 97 385.938 33 388.038 -1 inf -1 inf 
-@77756 PE(6, 7)  Recieve before reduce along column at stride 1 : 95 389.193 31 389.519 -1 inf -1 inf 
-@77760 PE(0, 4)  Recieve before reduce along column at stride 1 : 1 387.864 65 387.901 -1 inf -1 inf 
-@77761 PE(5, 5)  Results send to (4,5) reduce along column at stride 1 : 13 386.562 77 386.688 -1 inf -1 inf 
-@77762 PE(0, 5)  Recieve before reduce along column at stride 1 : 9 388.118 73 388.576 -1 inf -1 inf 
-@77763 PE(1, 6)  Results send to (0,6) reduce along column at stride 1 : 81 386.351 17 387.08 -1 inf -1 inf 
-@77764 PE(0, 8)  Recieve before reduce along column at stride 1 : 97 385.938 33 388.038 -1 inf -1 inf 
-@77765 PE(1, 7)  Results send to (0,7) reduce along column at stride 1 : 89 386.467 25 386.723 -1 inf -1 inf 
-@77765 PE(5, 4)  Results send to (4,4) reduce along column at stride 1 : 5 386.765 69 386.784 -1 inf -1 inf 
-@77768 PE(3, 7)  Results send to (2,7) reduce along column at stride 1 : 91 387.409 27 387.722 -1 inf -1 inf 
-@77768 PE(7, 6)  Results send to (6,6) reduce along column at stride 1 : 23 386.393 87 388.082 -1 inf -1 inf 
-@77769 PE(4, 5)  Recieve before reduce along column at stride 1 : 13 386.562 77 386.688 -1 inf -1 inf 
-@77771 PE(0, 6)  Recieve before reduce along column at stride 1 : 81 386.351 17 387.08 -1 inf -1 inf 
-@77774 PE(3, 4)  Results send to (2,4) reduce along column at stride 1 : 67 387.28 3 387.62 -1 inf -1 inf 
-@77774 PE(4, 4)  Recieve before reduce along column at stride 1 : 5 386.765 69 386.784 -1 inf -1 inf 
-@77775 PE(0, 7)  Recieve before reduce along column at stride 1 : 89 386.467 25 386.723 -1 inf -1 inf 
-@77777 PE(5, 7)  Results send to (4,7) reduce along column at stride 1 : 93 388.281 29 401.094 -1 inf -1 inf 
-@77779 PE(2, 7)  Recieve before reduce along column at stride 1 : 91 387.409 27 387.722 -1 inf -1 inf 
-@77779 PE(6, 6)  Recieve before reduce along column at stride 1 : 23 386.393 87 388.082 -1 inf -1 inf 
-@77783 PE(7, 4)  Results send to (6,4) reduce along column at stride 1 : 71 386.639 7 387.43 -1 inf -1 inf 
-@77784 PE(2, 4)  Recieve before reduce along column at stride 1 : 67 387.28 3 387.62 -1 inf -1 inf 
-@77785 PE(4, 7)  Recieve before reduce along column at stride 1 : 93 388.281 29 401.094 -1 inf -1 inf 
-@77795 PE(6, 4)  Recieve before reduce along column at stride 1 : 71 386.639 7 387.43 -1 inf -1 inf 
-@77797 PE (3,8) exit
-@77808 PE (3,5) exit
-@77821 PE (7,5) exit
-@77833 PE (5,6) exit
-@77837 PE (3,6) exit
-@77838 PE (7,7) exit
-@77844 PE (1,5) exit
-@77845 PE (1,4) exit
-@77848 PE (1,8) exit
-@77853 PE (5,5) exit
-@77856 PE (1,6) exit
-@77858 PE (1,7) exit
-@77858 PE (5,4) exit
-@77861 PE (3,7) exit
-@77861 PE (7,6) exit
-@77867 PE (3,4) exit
-@77870 PE (5,7) exit
-@77876 PE (7,4) exit
-@78298 PE(6, 11)  Results after reduce along column at stride 1 : 63 386.499 62 389.33 -1 inf -1 inf 
-@78299 PE(4, 11)  Results after reduce along column at stride 1 : 60 387.046 61 387.869 -1 inf -1 inf 
-@78299 PE(6, 10)  Results after reduce along column at stride 1 : 54 386.858 55 388.993 -1 inf -1 inf 
-@78301 PE(0, 11)  Results after reduce along column at stride 1 : 57 386.989 56 387.604 -1 inf -1 inf 
-@78302 PE(4, 10)  Results after reduce along column at stride 1 : 52 387.49 53 387.719 -1 inf -1 inf 
-@78303 PE(4, 9)  Results after reduce along column at stride 1 : 45 385.728 44 386.185 -1 inf -1 inf 
-@78303 PE(6, 9)  Results after reduce along column at stride 1 : 46 387.059 47 388.392 -1 inf -1 inf 
-@78306 PE(0, 9)  Results after reduce along column at stride 1 : 41 387.563 40 389.192 -1 inf -1 inf 
-@78310 PE(2, 11)  Results after reduce along column at stride 1 : 58 386.737 59 387.649 -1 inf -1 inf 
-@78313 PE(2, 10)  Results after reduce along column at stride 1 : 50 388.376 51 388.591 -1 inf -1 inf 
-@78315 PE(2, 9)  Results after reduce along column at stride 1 : 43 387.213 42 388.435 -1 inf -1 inf 
-@78316 PE(4, 8)  Results after reduce along column at stride 1 : 37 388.367 36 389.707 -1 inf -1 inf 
-@78321 PE(6, 8)  Results after reduce along column at stride 1 : 39 386.925 38 388.696 -1 inf -1 inf 
-@78326 PE(0, 10)  Results after reduce along column at stride 1 : 49 386.779 48 387.737 -1 inf -1 inf 
-@78422 PE(2, 8)  Results after reduce along column at stride 1 : 98 387.507 35 387.818 99 388.281 34 389.037 
-@78432 PE(2, 5)  Results after reduce along column at stride 1 : 10 386.431 11 386.911 75 389.309 74 401.759 
-@78444 PE(6, 5)  Results after reduce along column at stride 1 : 15 386.477 14 386.916 78 387.343 79 388.251 
-@78453 PE(4, 6)  Results after reduce along column at stride 1 : 20 387.772 21 387.945 85 388.264 84 397.133 
-@78459 PE(2, 6)  Results after reduce along column at stride 1 : 83 387.415 82 387.747 18 388.095 19 391.583 
-@78461 PE(6, 7)  Results after reduce along column at stride 1 : 30 387.286 94 387.929 95 389.193 31 389.519 
-@78466 PE(0, 5)  Results after reduce along column at stride 1 : 72 387.018 9 388.118 8 388.146 73 388.576 
-@78474 PE(4, 5)  Results after reduce along column at stride 1 : 13 386.562 77 386.688 12 387.254 76 388.173 
-@78478 PE(4, 4)  Results after reduce along column at stride 1 : 4 386.318 5 386.765 69 386.784 68 387.04 
-@78480 PE(0, 7)  Results after reduce along column at stride 1 : 89 386.467 88 386.476 25 386.723 24 387.859 
-@78482 PE(6, 6)  Results after reduce along column at stride 1 : 23 386.393 22 386.917 87 388.082 86 388.163 
-@78484 PE(2, 7)  Results after reduce along column at stride 1 : 91 387.409 26 387.5 90 387.543 27 387.722 
-@78487 PE(0, 4)  Results after reduce along column at stride 1 : 0 386.784 64 386.897 1 387.864 65 387.901 
-@78490 PE(4, 7)  Results after reduce along column at stride 1 : 92 386.944 28 388.028 93 388.281 29 401.094 
-@78491 PE(2, 4)  Results after reduce along column at stride 1 : 67 387.28 3 387.62 66 388.497 2 389.224 
-@78491 PE(0, 8)  Results after reduce along column at stride 1 : 97 385.938 32 387.849 33 388.038 96 388.113 
-@78498 PE(0, 6)  Results after reduce along column at stride 1 : 81 386.351 17 387.08 80 387.507 16 390.158 
-@78499 PE(6, 4)  Results after reduce along column at stride 1 : 6 386.328 71 386.639 70 387.018 7 387.43 
-@78539 PE(6, 11)  Results send to (4,11) reduce along column at stride 2 : 63 386.499 62 389.33 -1 inf -1 inf 
-@78540 PE(6, 10)  Results send to (4,10) reduce along column at stride 2 : 54 386.858 55 388.993 -1 inf -1 inf 
-@78544 PE(6, 9)  Results send to (4,9) reduce along column at stride 2 : 46 387.059 47 388.392 -1 inf -1 inf 
-@78554 PE(2, 11)  Results send to (0,11) reduce along column at stride 2 : 58 386.737 59 387.649 -1 inf -1 inf 
-@78557 PE(2, 10)  Results send to (0,10) reduce along column at stride 2 : 50 388.376 51 388.591 -1 inf -1 inf 
-@78559 PE(2, 9)  Results send to (0,9) reduce along column at stride 2 : 43 387.213 42 388.435 -1 inf -1 inf 
-@78563 PE(0, 11)  Recieve before reduce along column at stride 2 : 58 386.737 59 387.649 -1 inf -1 inf 
-@78564 PE(6, 8)  Results send to (4,8) reduce along column at stride 2 : 39 386.925 38 388.696 -1 inf -1 inf 
-@78568 PE(0, 9)  Recieve before reduce along column at stride 2 : 43 387.213 42 388.435 -1 inf -1 inf 
-@78569 PE(0, 10)  Recieve before reduce along column at stride 2 : 50 388.376 51 388.591 -1 inf -1 inf 
-@78597 PE(4, 11)  Recieve before reduce along column at stride 2 : 63 386.499 62 389.33 -1 inf -1 inf 
-@78600 PE(4, 10)  Recieve before reduce along column at stride 2 : 54 386.858 55 388.993 -1 inf -1 inf 
-@78601 PE(4, 9)  Recieve before reduce along column at stride 2 : 46 387.059 47 388.392 -1 inf -1 inf 
-@78614 PE(4, 8)  Recieve before reduce along column at stride 2 : 39 386.925 38 388.696 -1 inf -1 inf 
-@78632 PE (6,11) exit
-@78633 PE (6,10) exit
-@78637 PE (6,9) exit
-@78647 PE (2,11) exit
-@78650 PE (2,10) exit
-@78652 PE (2,9) exit
-@78657 PE (6,8) exit
-@78663 PE(2, 8)  Results send to (0,8) reduce along column at stride 2 : 98 387.507 35 387.818 99 388.281 34 389.037 
-@78673 PE(2, 5)  Results send to (0,5) reduce along column at stride 2 : 10 386.431 11 386.911 75 389.309 74 401.759 
-@78686 PE(6, 5)  Results send to (4,5) reduce along column at stride 2 : 15 386.477 14 386.916 78 387.343 79 388.251 
-@78702 PE(2, 6)  Results send to (0,6) reduce along column at stride 2 : 83 387.415 82 387.747 18 388.095 19 391.583 
-@78702 PE(6, 7)  Results send to (4,7) reduce along column at stride 2 : 30 387.286 94 387.929 95 389.193 31 389.519 
-@78709 PE(0, 5)  Recieve before reduce along column at stride 2 : 10 386.431 11 386.911 75 389.309 74 401.759 
-@78723 PE(6, 6)  Results send to (4,6) reduce along column at stride 2 : 23 386.393 22 386.917 87 388.082 86 388.163 
-@78726 PE(2, 7)  Results send to (0,7) reduce along column at stride 2 : 91 387.409 26 387.5 90 387.543 27 387.722 
-@78732 PE(2, 4)  Results send to (0,4) reduce along column at stride 2 : 67 387.28 3 387.62 66 388.497 2 389.224 
-@78734 PE(0, 8)  Recieve before reduce along column at stride 2 : 98 387.507 35 387.818 99 388.281 34 389.037 
-@78736 PE(0, 7)  Recieve before reduce along column at stride 2 : 91 387.409 26 387.5 90 387.543 27 387.722 
-@78740 PE(0, 4)  Recieve before reduce along column at stride 2 : 67 387.28 3 387.62 66 388.497 2 389.224 
-@78740 PE(6, 4)  Results send to (4,4) reduce along column at stride 2 : 6 386.328 71 386.639 70 387.018 7 387.43 
-@78741 PE(0, 6)  Recieve before reduce along column at stride 2 : 83 387.415 82 387.747 18 388.095 19 391.583 
-@78752 PE(4, 6)  Recieve before reduce along column at stride 2 : 23 386.393 22 386.917 87 388.082 86 388.163 
-@78756 PE (2,8) exit
-@78766 PE (2,5) exit
-@78772 PE(4, 5)  Recieve before reduce along column at stride 2 : 15 386.477 14 386.916 78 387.343 79 388.251 
-@78776 PE(4, 4)  Recieve before reduce along column at stride 2 : 6 386.328 71 386.639 70 387.018 7 387.43 
-@78779 PE (6,5) exit
-@78788 PE(4, 7)  Recieve before reduce along column at stride 2 : 30 387.286 94 387.929 95 389.193 31 389.519 
-@78795 PE (2,6) exit
-@78795 PE (6,7) exit
-@78815 PE (6,6) exit
-@78819 PE (2,7) exit
-@78825 PE (2,4) exit
-@78833 PE (6,4) exit
-@79268 PE(0, 11)  Results after reduce along column at stride 2 : 58 386.737 57 386.989 56 387.604 59 387.649 
-@79273 PE(0, 9)  Results after reduce along column at stride 2 : 43 387.213 41 387.563 42 388.435 40 389.192 
-@79296 PE(0, 10)  Results after reduce along column at stride 2 : 49 386.779 48 387.737 50 388.376 51 388.591 
-@79302 PE(4, 11)  Results after reduce along column at stride 2 : 63 386.499 60 387.046 61 387.869 62 389.33 
-@79305 PE(4, 10)  Results after reduce along column at stride 2 : 54 386.858 52 387.49 53 387.719 55 388.993 
-@79306 PE(4, 9)  Results after reduce along column at stride 2 : 45 385.728 44 386.185 46 387.059 47 388.392 
-@79319 PE(4, 8)  Results after reduce along column at stride 2 : 39 386.925 37 388.367 38 388.696 36 389.707 
-@79413 PE(0, 5)  Results after reduce along column at stride 2 : 10 386.431 11 386.911 72 387.018 9 388.118 
-@79444 PE(0, 7)  Results after reduce along column at stride 2 : 89 386.467 88 386.476 25 386.723 91 387.409 
-@79457 PE(4, 6)  Results after reduce along column at stride 2 : 23 386.393 22 386.917 20 387.772 21 387.945 
-@79461 PE(0, 8)  Results after reduce along column at stride 2 : 97 385.938 98 387.507 35 387.818 32 387.849 
-@79467 PE(0, 4)  Results after reduce along column at stride 2 : 0 386.784 64 386.897 67 387.28 3 387.62 
-@79472 PE(0, 6)  Results after reduce along column at stride 2 : 81 386.351 17 387.08 83 387.415 80 387.507 
-@79477 PE(4, 5)  Results after reduce along column at stride 2 : 15 386.477 13 386.562 77 386.688 14 386.916 
-@79480 PE(4, 4)  Results after reduce along column at stride 2 : 4 386.318 6 386.328 71 386.639 5 386.765 
-@79493 PE(4, 7)  Results after reduce along column at stride 2 : 92 386.944 30 387.286 94 387.929 28 388.028 
-@79594 PE(4, 11)  Results send to (0,11) reduce along column at stride 4 : 63 386.499 60 387.046 61 387.869 62 389.33 
-@79597 PE(4, 10)  Results send to (0,10) reduce along column at stride 4 : 54 386.858 52 387.49 53 387.719 55 388.993 
-@79598 PE(4, 9)  Results send to (0,9) reduce along column at stride 4 : 45 385.728 44 386.185 46 387.059 47 388.392 
-@79607 PE(0, 11)  Recieve before reduce along column at stride 4 : 63 386.499 60 387.046 61 387.869 62 389.33 
-@79609 PE(0, 10)  Recieve before reduce along column at stride 4 : 54 386.858 52 387.49 53 387.719 55 388.993 
-@79610 PE(4, 8)  Results send to (0,8) reduce along column at stride 4 : 39 386.925 37 388.367 38 388.696 36 389.707 
-@79611 PE(0, 9)  Recieve before reduce along column at stride 4 : 45 385.728 44 386.185 46 387.059 47 388.392 
-@79687 PE (4,11) exit
-@79690 PE (4,10) exit
-@79691 PE (4,9) exit
-@79703 PE (4,8) exit
-@79704 PE(0, 8)  Recieve before reduce along column at stride 4 : 39 386.925 37 388.367 38 388.696 36 389.707 
-@79748 PE(4, 6)  Results send to (0,6) reduce along column at stride 4 : 23 386.393 22 386.917 20 387.772 21 387.945 
-@79760 PE(0, 6)  Recieve before reduce along column at stride 4 : 23 386.393 22 386.917 20 387.772 21 387.945 
-@79768 PE(4, 5)  Results send to (0,5) reduce along column at stride 4 : 15 386.477 13 386.562 77 386.688 14 386.916 
-@79768 PE(4, 4)  Results send to (0,4) reduce along column at stride 4 : 4 386.318 6 386.328 71 386.639 5 386.765 
-@79783 PE(0, 5)  Recieve before reduce along column at stride 4 : 15 386.477 13 386.562 77 386.688 14 386.916 
-@79783 PE(0, 4)  Recieve before reduce along column at stride 4 : 4 386.318 6 386.328 71 386.639 5 386.765 
-@79784 PE(4, 7)  Results send to (0,7) reduce along column at stride 4 : 92 386.944 30 387.286 94 387.929 28 388.028 
-@79798 PE(0, 7)  Recieve before reduce along column at stride 4 : 92 386.944 30 387.286 94 387.929 28 388.028 
-@79841 PE (4,6) exit
-@79860 PE (4,4) exit
-@79861 PE (4,5) exit
-@79877 PE (4,7) exit
-@80312 PE(0, 11)  Results after reduce along column at stride 4 : 63 386.499 58 386.737 57 386.989 60 387.046 
-@80313 PE(0, 9)  Results after reduce along column at stride 4 : 45 385.728 44 386.185 46 387.059 43 387.213 
-@80332 PE(0, 10)  Results after reduce along column at stride 4 : 49 386.779 54 386.858 52 387.49 53 387.719 
-@80435 PE(0, 8)  Results after reduce along column at stride 4 : 97 385.938 39 386.925 98 387.507 35 387.818 
-@80468 PE(0, 11)  Results before reduce along rows 63 386.499 58 386.737 57 386.989 60 387.046 
-@80469 PE(0, 9)  Results before reduce along rows 45 385.728 44 386.185 46 387.059 43 387.213 
-@80484 PE(0, 5)  Results after reduce along column at stride 4 : 10 386.431 15 386.477 13 386.562 77 386.688 
-@80486 PE(0, 10)  Results before reduce along rows 49 386.779 54 386.858 52 387.49 53 387.719 
-@80487 PE(0, 6)  Results after reduce along column at stride 4 : 81 386.351 23 386.393 22 386.917 17 387.08 
-@80496 PE (0,11) start to reduce along row
-@80497 PE (0,9) start to reduce along row
-@80502 PE(0, 4)  Results after reduce along column at stride 4 : 4 386.318 6 386.328 71 386.639 5 386.765 
-@80506 PE(0, 7)  Results after reduce along column at stride 4 : 89 386.467 88 386.476 25 386.723 92 386.944 
-@80514 PE (0,10) start to reduce along row
-@80589 PE(0, 8)  Results before reduce along rows 97 385.938 39 386.925 98 387.507 35 387.818 
-@80617 PE (0,8) start to reduce along row
-@80640 PE(0, 5)  Results before reduce along rows 10 386.431 15 386.477 13 386.562 77 386.688 
-@80641 PE(0, 6)  Results before reduce along rows 81 386.351 23 386.393 22 386.917 17 387.08 
-@80649 PE (0,11) exit
-@80650 PE (0,9) exit
-@80660 PE(0, 4)  Results before reduce along rows 4 386.318 6 386.328 71 386.639 5 386.765 
-@80662 PE(0, 7)  Results before reduce along rows 89 386.467 88 386.476 25 386.723 92 386.944 
-@80668 PE (0,5) start to reduce along row
-@80669 PE (0,6) start to reduce along row
-@80689 PE (0,4) start to reduce along row
-@80690 PE (0,7) start to reduce along row
-@80820 PE (0,5) exit
-@80843 PE (0,7) exit
-@81315 PE (0,10) exit
-@81507 PE (0,6) exit
-@82068 PE (0,8) exit
-@82695 GLOBAL TOPK ready at root (0,4)
-@82835 PE(0, 4) Global results 45 385.728 97 385.938 44 386.185 4 386.318 
-@82925 PE (0,4) exit
+@61342 PE(0, 11) need to process 1 data
+@61344 PE(0, 10) need to process 1 data
+@61345 PE(1, 11) need to process 1 data
+@61347 PE(0, 8) need to process 2 data
+@61347 PE(0, 9) need to process 1 data
+@61348 PE(1, 10) need to process 1 data
+@61349 PE(1, 8) need to process 2 data
+@61349 PE(2, 11) need to process 1 data
+@61349 PE(3, 11) need to process 1 data
+@61350 PE(1, 9) need to process 1 data
+@61352 PE(0, 6) need to process 2 data
+@61352 PE(0, 7) need to process 2 data
+@61352 PE(2, 10) need to process 1 data
+@61352 PE(3, 10) need to process 1 data
+@61352 PE(4, 11) need to process 1 data
+@61353 PE(2, 8) need to process 2 data
+@61353 PE(3, 8) need to process 2 data
+@61354 PE(0, 4) need to process 2 data
+@61354 PE(1, 7) need to process 2 data
+@61354 PE(2, 9) need to process 1 data
+@61354 PE(3, 9) need to process 1 data
+@61354 PE(5, 11) need to process 1 data
+@61355 PE(4, 10) need to process 1 data
+@61356 PE(1, 6) need to process 2 data
+@61356 PE(3, 7) need to process 2 data
+@61356 PE(4, 8) need to process 1 data
+@61357 PE(0, 5) need to process 2 data
+@61357 PE(1, 5) need to process 2 data
+@61357 PE(4, 9) need to process 1 data
+@61357 PE(5, 10) need to process 1 data
+@61358 PE(1, 4) need to process 2 data
+@61358 PE(2, 7) need to process 2 data
+@61358 PE(5, 8) need to process 1 data
+@61358 PE(5, 9) need to process 1 data
+@61358 PE(6, 11) need to process 1 data
+@61359 PE(2, 6) need to process 2 data
+@61359 PE(7, 11) need to process 1 data
+@61360 PE(6, 10) need to process 1 data
+@61361 PE(3, 6) need to process 2 data
+@61361 PE(4, 7) need to process 2 data
+@61361 PE(7, 8) need to process 1 data
+@61361 PE(7, 10) need to process 1 data
+@61362 PE(2, 4) need to process 2 data
+@61362 PE(3, 4) need to process 2 data
+@61362 PE(2, 5) need to process 2 data
+@61362 PE(3, 5) need to process 2 data
+@61362 PE(5, 7) need to process 2 data
+@61362 PE(6, 8) need to process 1 data
+@61363 PE(4, 6) need to process 2 data
+@61363 PE(6, 9) need to process 1 data
+@61364 PE(4, 4) need to process 2 data
+@61364 PE(7, 9) need to process 1 data
+@61365 PE(5, 6) need to process 2 data
+@61365 PE(7, 7) need to process 2 data
+@61366 PE(4, 5) need to process 2 data
+@61366 PE(5, 4) need to process 2 data
+@61366 PE(5, 5) need to process 2 data
+@61367 PE(6, 7) need to process 2 data
+@61368 PE(6, 6) need to process 2 data
+@61369 PE(7, 6) need to process 2 data
+@61370 PE(6, 4) need to process 2 data
+@61371 PE(7, 4) need to process 2 data
+@61371 PE(7, 5) need to process 2 data
+@61372 PE(6, 5) need to process 2 data
+@76827 PE(0, 10) compute finished 
+@76827 PE(0, 11) compute finished 
+@76827 PE(1, 11) compute finished 
+@76830 PE(1, 10) compute finished 
+@76831 PE(0, 8) compute finished 
+@76832 PE(1, 8) compute finished 
+@76832 PE(0, 9) compute finished 
+@76832 PE(1, 9) compute finished 
+@76832 PE(3, 11) compute finished 
+@76833 PE(2, 11) compute finished 
+@76834 PE(0, 4) compute finished 
+@76835 PE(0, 6) compute finished 
+@76835 PE(3, 10) compute finished 
+@76836 PE(3, 8) compute finished 
+@76836 PE(2, 10) compute finished 
+@76836 PE(4, 11) compute finished 
+@76836 PE(5, 11) compute finished 
+@76837 PE(0, 7) compute finished 
+@76837 PE(1, 7) compute finished 
+@76837 PE(2, 8) compute finished 
+@76837 PE(3, 9) compute finished 
+@76838 PE(1, 6) compute finished 
+@76838 PE(2, 9) compute finished 
+@76839 PE(1, 5) compute finished 
+@76839 PE(3, 7) compute finished 
+@76839 PE(4, 10) compute finished 
+@76839 PE(5, 10) compute finished 
+@76840 PE(1, 4) compute finished 
+@76840 PE(4, 8) compute finished 
+@76840 PE(5, 9) compute finished 
+@76841 PE(5, 8) compute finished 
+@76841 PE(4, 9) compute finished 
+@76842 PE(2, 7) compute finished 
+@76842 PE(6, 11) compute finished 
+@76843 PE(0, 5) compute finished 
+@76843 PE(2, 6) compute finished 
+@76843 PE(3, 6) compute finished 
+@76844 PE(7, 8) compute finished 
+@76844 PE(6, 10) compute finished 
+@76844 PE(7, 11) compute finished 
+@76845 PE(3, 4) compute finished 
+@76845 PE(4, 7) compute finished 
+@76845 PE(5, 7) compute finished 
+@76846 PE(2, 4) compute finished 
+@76846 PE(2, 5) compute finished 
+@76846 PE(6, 8) compute finished 
+@76846 PE(7, 10) compute finished 
+@76847 PE(4, 4) compute finished 
+@76847 PE(3, 5) compute finished 
+@76847 PE(5, 5) compute finished 
+@76847 PE(5, 6) compute finished 
+@76847 PE(7, 7) compute finished 
+@76847 PE(6, 9) compute finished 
+@76848 PE(4, 6) compute finished 
+@76849 PE(5, 4) compute finished 
+@76849 PE(7, 9) compute finished 
+@76850 PE(4, 5) compute finished 
+@76851 PE(6, 7) compute finished 
+@76852 PE(6, 6) compute finished 
+@76852 PE(7, 6) compute finished 
+@76854 PE(6, 4) compute finished 
+@76854 PE(7, 4) compute finished 
+@76855 PE(7, 5) compute finished 
+@76856 PE(6, 5) compute finished 
+@77126 PE(0, 11) complete the result 56 387.604 -1 inf -1 inf -1 inf 
+@77131 PE(0, 9) complete the result 40 389.192 -1 inf -1 inf -1 inf 
+@77134 PE(4, 11) complete the result 60 387.046 -1 inf -1 inf -1 inf 
+@77136 PE(0, 10) complete the result 48 387.737 -1 inf -1 inf -1 inf 
+@77136 PE(2, 11) complete the result 58 386.737 -1 inf -1 inf -1 inf 
+@77137 PE(4, 10) complete the result 52 387.49 -1 inf -1 inf -1 inf 
+@77138 PE(4, 8) complete the result 36 389.707 -1 inf -1 inf -1 inf 
+@77139 PE(4, 9) complete the result 44 386.185 -1 inf -1 inf -1 inf 
+@77139 PE(2, 10) complete the result 50 388.376 -1 inf -1 inf -1 inf 
+@77141 PE(2, 9) complete the result 42 388.435 -1 inf -1 inf -1 inf 
+@77142 PE(7, 11) complete the result 63 386.499 -1 inf -1 inf -1 inf 
+@77145 PE(6, 11) complete the result 62 389.33 -1 inf -1 inf -1 inf 
+@77146 PE(7, 10) complete the result 55 388.993 -1 inf -1 inf -1 inf 
+@77147 PE(7, 9) complete the result 47 388.392 -1 inf -1 inf -1 inf 
+@77147 PE(6, 10) complete the result 54 386.858 -1 inf -1 inf -1 inf 
+@77149 PE(6, 8) complete the result 38 388.696 -1 inf -1 inf -1 inf 
+@77150 PE(6, 9) complete the result 46 387.059 -1 inf -1 inf -1 inf 
+@77150 PE(5, 11) complete the result 61 387.869 -1 inf -1 inf -1 inf 
+@77152 PE(1, 11) complete the result 57 386.989 -1 inf -1 inf -1 inf 
+@77153 PE(5, 10) complete the result 53 387.719 -1 inf -1 inf -1 inf 
+@77154 PE(5, 9) complete the result 45 385.728 -1 inf -1 inf -1 inf 
+@77155 PE(1, 10) complete the result 49 386.779 -1 inf -1 inf -1 inf 
+@77157 PE(1, 9) complete the result 41 387.563 -1 inf -1 inf -1 inf 
+@77159 PE(3, 11) complete the result 59 387.649 -1 inf -1 inf -1 inf 
+@77162 PE(3, 10) complete the result 51 388.591 -1 inf -1 inf -1 inf 
+@77164 PE(3, 9) complete the result 43 387.213 -1 inf -1 inf -1 inf 
+@77168 PE(5, 8) complete the result 37 388.367 -1 inf -1 inf -1 inf 
+@77170 PE(7, 8) complete the result 39 386.925 -1 inf -1 inf -1 inf 
+@77270 PE(3, 8) complete the result 35 387.818 99 388.281 -1 inf -1 inf 
+@77276 PE(0, 4) complete the result 0 386.784 64 386.897 -1 inf -1 inf 
+@77276 PE(4, 4) complete the result 4 386.318 68 387.04 -1 inf -1 inf 
+@77276 PE(0, 7) complete the result 88 386.476 24 387.859 -1 inf -1 inf 
+@77276 PE(0, 8) complete the result 32 387.849 96 388.113 -1 inf -1 inf 
+@77279 PE(0, 5) complete the result 72 387.018 8 388.146 -1 inf -1 inf 
+@77280 PE(2, 7) complete the result 26 387.5 90 387.543 -1 inf -1 inf 
+@77280 PE(0, 11)  Results before reduce along column 56 387.604 -1 inf -1 inf -1 inf 
+@77282 PE(3, 5) complete the result 11 386.911 75 389.309 -1 inf -1 inf 
+@77282 PE(4, 5) complete the result 12 387.254 76 388.173 -1 inf -1 inf 
+@77282 PE(4, 7) complete the result 92 386.944 28 388.028 -1 inf -1 inf 
+@77282 PE(2, 8) complete the result 98 387.507 34 389.037 -1 inf -1 inf 
+@77285 PE(4, 6) complete the result 20 387.772 84 397.133 -1 inf -1 inf 
+@77285 PE(6, 6) complete the result 22 386.917 86 388.163 -1 inf -1 inf 
+@77285 PE(0, 9)  Results before reduce along column 40 389.192 -1 inf -1 inf -1 inf 
+@77287 PE(2, 5) complete the result 10 386.431 74 401.759 -1 inf -1 inf 
+@77288 PE(4, 11)  Results before reduce along column 60 387.046 -1 inf -1 inf -1 inf 
+@77289 PE(2, 6) complete the result 82 387.747 18 388.095 -1 inf -1 inf 
+@77289 PE(6, 7) complete the result 30 387.286 94 387.929 -1 inf -1 inf 
+@77290 PE(2, 11)  Results before reduce along column 58 386.737 -1 inf -1 inf -1 inf 
+@77291 PE(2, 4) complete the result 66 388.497 2 389.224 -1 inf -1 inf 
+@77291 PE(0, 6) complete the result 80 387.507 16 390.158 -1 inf -1 inf 
+@77291 PE(4, 10)  Results before reduce along column 52 387.49 -1 inf -1 inf -1 inf 
+@77292 PE(4, 8)  Results before reduce along column 36 389.707 -1 inf -1 inf -1 inf 
+@77293 PE(0, 10)  Results before reduce along column 48 387.737 -1 inf -1 inf -1 inf 
+@77293 PE(2, 10)  Results before reduce along column 50 388.376 -1 inf -1 inf -1 inf 
+@77293 PE(4, 9)  Results before reduce along column 44 386.185 -1 inf -1 inf -1 inf 
+@77295 PE(7, 5) complete the result 15 386.477 79 388.251 -1 inf -1 inf 
+@77295 PE(2, 9)  Results before reduce along column 42 388.435 -1 inf -1 inf -1 inf 
+@77297 PE(6, 4) complete the result 6 386.328 70 387.018 -1 inf -1 inf 
+@77298 PE(6, 5) complete the result 14 386.916 78 387.343 -1 inf -1 inf 
+@77299 PE(6, 11)  Results before reduce along column 62 389.33 -1 inf -1 inf -1 inf 
+@77299 PE(7, 11)  Results before reduce along column 63 386.499 -1 inf -1 inf -1 inf 
+@77300 PE(7, 10)  Results before reduce along column 55 388.993 -1 inf -1 inf -1 inf 
+@77301 PE(6, 10)  Results before reduce along column 54 386.858 -1 inf -1 inf -1 inf 
+@77303 PE(6, 8)  Results before reduce along column 38 388.696 -1 inf -1 inf -1 inf 
+@77304 PE(7, 9)  Results before reduce along column 47 388.392 -1 inf -1 inf -1 inf 
+@77304 PE(6, 9)  Results before reduce along column 46 387.059 -1 inf -1 inf -1 inf 
+@77304 PE(1, 11)  Results before reduce along column 57 386.989 -1 inf -1 inf -1 inf 
+@77304 PE(5, 11)  Results before reduce along column 61 387.869 -1 inf -1 inf -1 inf 
+@77307 PE(5, 6) complete the result 21 387.945 85 388.264 -1 inf -1 inf 
+@77307 PE(1, 10)  Results before reduce along column 49 386.779 -1 inf -1 inf -1 inf 
+@77307 PE(5, 10)  Results before reduce along column 53 387.719 -1 inf -1 inf -1 inf 
+@77308 PE(5, 9)  Results before reduce along column 45 385.728 -1 inf -1 inf -1 inf 
+@77308 PE (0,11) start to reduce along column
+@77309 PE(1, 9)  Results before reduce along column 41 387.563 -1 inf -1 inf -1 inf 
+@77311 PE(3, 6) complete the result 83 387.415 19 391.583 -1 inf -1 inf 
+@77312 PE(7, 7) complete the result 95 389.193 31 389.519 -1 inf -1 inf 
+@77312 PE(3, 11)  Results before reduce along column 59 387.649 -1 inf -1 inf -1 inf 
+@77313 PE (0,9) start to reduce along column
+@77315 PE(3, 10)  Results before reduce along column 51 388.591 -1 inf -1 inf -1 inf 
+@77316 PE (4,11) start to reduce along column
+@77317 PE(3, 9)  Results before reduce along column 43 387.213 -1 inf -1 inf -1 inf 
+@77318 PE (2,11) start to reduce along column
+@77319 PE (4,10) start to reduce along column
+@77320 PE(1, 5) complete the result 9 388.118 73 388.576 -1 inf -1 inf 
+@77320 PE (4,8) start to reduce along column
+@77321 PE(1, 4) complete the result 1 387.864 65 387.901 -1 inf -1 inf 
+@77321 PE(5, 8)  Results before reduce along column 37 388.367 -1 inf -1 inf -1 inf 
+@77321 PE (2,10) start to reduce along column
+@77321 PE (4,9) start to reduce along column
+@77323 PE(7, 8)  Results before reduce along column 39 386.925 -1 inf -1 inf -1 inf 
+@77323 PE (0,10) start to reduce along column
+@77323 PE (2,9) start to reduce along column
+@77325 PE(1, 8) complete the result 97 385.938 33 388.038 -1 inf -1 inf 
+@77327 PE (6,11) start to reduce along column
+@77327 PE (7,11) start to reduce along column
+@77328 PE (7,10) start to reduce along column
+@77329 PE(5, 5) complete the result 13 386.562 77 386.688 -1 inf -1 inf 
+@77329 PE (6,10) start to reduce along column
+@77331 PE (6,8) start to reduce along column
+@77332 PE(1, 6) complete the result 81 386.351 17 387.08 -1 inf -1 inf 
+@77332 PE (7,9) start to reduce along column
+@77332 PE (6,9) start to reduce along column
+@77332 PE (5,11) start to reduce along column
+@77333 PE(1, 7) complete the result 89 386.467 25 386.723 -1 inf -1 inf 
+@77333 PE (1,11) start to reduce along column
+@77334 PE(5, 4) complete the result 5 386.765 69 386.784 -1 inf -1 inf 
+@77335 PE (5,10) start to reduce along column
+@77336 PE(3, 7) complete the result 91 387.409 27 387.722 -1 inf -1 inf 
+@77336 PE (1,10) start to reduce along column
+@77336 PE (5,9) start to reduce along column
+@77337 PE(7, 6) complete the result 23 386.393 87 388.082 -1 inf -1 inf 
+@77338 PE (1,9) start to reduce along column
+@77340 PE (3,11) start to reduce along column
+@77342 PE(3, 4) complete the result 67 387.28 3 387.62 -1 inf -1 inf 
+@77343 PE (3,10) start to reduce along column
+@77344 PE(5, 7) complete the result 93 388.281 29 401.094 -1 inf -1 inf 
+@77345 PE (3,9) start to reduce along column
+@77349 PE (5,8) start to reduce along column
+@77351 PE(7, 4) complete the result 71 386.639 7 387.43 -1 inf -1 inf 
+@77351 PE (7,8) start to reduce along column
+@77426 PE(3, 8)  Results before reduce along column 35 387.818 99 388.281 -1 inf -1 inf 
+@77428 PE(4, 4)  Results before reduce along column 4 386.318 68 387.04 -1 inf -1 inf 
+@77430 PE(0, 7)  Results before reduce along column 88 386.476 24 387.859 -1 inf -1 inf 
+@77433 PE(0, 4)  Results before reduce along column 0 386.784 64 386.897 -1 inf -1 inf 
+@77433 PE(0, 5)  Results before reduce along column 72 387.018 8 388.146 -1 inf -1 inf 
+@77433 PE(0, 8)  Results before reduce along column 32 387.849 96 388.113 -1 inf -1 inf 
+@77435 PE(2, 7)  Results before reduce along column 26 387.5 90 387.543 -1 inf -1 inf 
+@77436 PE(3, 5)  Results before reduce along column 11 386.911 75 389.309 -1 inf -1 inf 
+@77436 PE(4, 5)  Results before reduce along column 12 387.254 76 388.173 -1 inf -1 inf 
+@77436 PE(4, 7)  Results before reduce along column 92 386.944 28 388.028 -1 inf -1 inf 
+@77436 PE(2, 8)  Results before reduce along column 98 387.507 34 389.037 -1 inf -1 inf 
+@77439 PE(6, 6)  Results before reduce along column 22 386.917 86 388.163 -1 inf -1 inf 
+@77441 PE(2, 5)  Results before reduce along column 10 386.431 74 401.759 -1 inf -1 inf 
+@77441 PE(4, 6)  Results before reduce along column 20 387.772 84 397.133 -1 inf -1 inf 
+@77443 PE(2, 6)  Results before reduce along column 82 387.747 18 388.095 -1 inf -1 inf 
+@77444 PE(6, 7)  Results before reduce along column 30 387.286 94 387.929 -1 inf -1 inf 
+@77445 PE(2, 4)  Results before reduce along column 66 388.497 2 389.224 -1 inf -1 inf 
+@77448 PE(0, 6)  Results before reduce along column 80 387.507 16 390.158 -1 inf -1 inf 
+@77450 PE(7, 5)  Results before reduce along column 15 386.477 79 388.251 -1 inf -1 inf 
+@77451 PE(6, 4)  Results before reduce along column 6 386.328 70 387.018 -1 inf -1 inf 
+@77452 PE(6, 5)  Results before reduce along column 14 386.916 78 387.343 -1 inf -1 inf 
+@77454 PE (3,8) start to reduce along column
+@77456 PE (4,4) start to reduce along column
+@77458 PE (0,7) start to reduce along column
+@77461 PE (0,5) start to reduce along column
+@77461 PE(5, 6)  Results before reduce along column 21 387.945 85 388.264 -1 inf -1 inf 
+@77463 PE (0,4) start to reduce along column
+@77463 PE (2,7) start to reduce along column
+@77463 PE (0,8) start to reduce along column
+@77464 PE (3,5) start to reduce along column
+@77464 PE (4,5) start to reduce along column
+@77464 PE (4,7) start to reduce along column
+@77464 PE (2,8) start to reduce along column
+@77465 PE(3, 6)  Results before reduce along column 83 387.415 19 391.583 -1 inf -1 inf 
+@77466 PE(7, 7)  Results before reduce along column 95 389.193 31 389.519 -1 inf -1 inf 
+@77467 PE (6,6) start to reduce along column
+@77469 PE (2,5) start to reduce along column
+@77469 PE (4,6) start to reduce along column
+@77471 PE (2,6) start to reduce along column
+@77472 PE(1, 5)  Results before reduce along column 9 388.118 73 388.576 -1 inf -1 inf 
+@77472 PE (6,7) start to reduce along column
+@77473 PE(1, 4)  Results before reduce along column 1 387.864 65 387.901 -1 inf -1 inf 
+@77473 PE (2,4) start to reduce along column
+@77477 PE(1, 8)  Results before reduce along column 97 385.938 33 388.038 -1 inf -1 inf 
+@77478 PE (7,5) start to reduce along column
+@77478 PE (0,6) start to reduce along column
+@77479 PE (6,4) start to reduce along column
+@77480 PE (6,5) start to reduce along column
+@77483 PE(5, 5)  Results before reduce along column 13 386.562 77 386.688 -1 inf -1 inf 
+@77484 PE(1, 6)  Results before reduce along column 81 386.351 17 387.08 -1 inf -1 inf 
+@77487 PE(5, 4)  Results before reduce along column 5 386.765 69 386.784 -1 inf -1 inf 
+@77487 PE(1, 7)  Results before reduce along column 89 386.467 25 386.723 -1 inf -1 inf 
+@77489 PE(3, 7)  Results before reduce along column 91 387.409 27 387.722 -1 inf -1 inf 
+@77489 PE (5,6) start to reduce along column
+@77491 PE(7, 6)  Results before reduce along column 23 386.393 87 388.082 -1 inf -1 inf 
+@77493 PE (3,6) start to reduce along column
+@77494 PE (7,7) start to reduce along column
+@77495 PE(3, 4)  Results before reduce along column 67 387.28 3 387.62 -1 inf -1 inf 
+@77498 PE(5, 7)  Results before reduce along column 93 388.281 29 401.094 -1 inf -1 inf 
+@77501 PE (1,5) start to reduce along column
+@77502 PE (1,4) start to reduce along column
+@77505 PE(7, 4)  Results before reduce along column 71 386.639 7 387.43 -1 inf -1 inf 
+@77505 PE (1,8) start to reduce along column
+@77511 PE (5,5) start to reduce along column
+@77513 PE (1,6) start to reduce along column
+@77515 PE (5,4) start to reduce along column
+@77515 PE (1,7) start to reduce along column
+@77517 PE (3,7) start to reduce along column
+@77519 PE (7,6) start to reduce along column
+@77523 PE (3,4) start to reduce along column
+@77526 PE (5,7) start to reduce along column
+@77533 PE (7,4) start to reduce along column
+@77569 PE(7, 11)  Results send to (6,11) reduce along column at stride 1 : 63 386.499 -1 inf -1 inf -1 inf 
+@77571 PE(7, 10)  Results send to (6,10) reduce along column at stride 1 : 55 388.993 -1 inf -1 inf -1 inf 
+@77574 PE(7, 9)  Results send to (6,9) reduce along column at stride 1 : 47 388.392 -1 inf -1 inf -1 inf 
+@77575 PE(1, 11)  Results send to (0,11) reduce along column at stride 1 : 57 386.989 -1 inf -1 inf -1 inf 
+@77575 PE(5, 11)  Results send to (4,11) reduce along column at stride 1 : 61 387.869 -1 inf -1 inf -1 inf 
+@77578 PE(1, 10)  Results send to (0,10) reduce along column at stride 1 : 49 386.779 -1 inf -1 inf -1 inf 
+@77578 PE(5, 10)  Results send to (4,10) reduce along column at stride 1 : 53 387.719 -1 inf -1 inf -1 inf 
+@77579 PE(5, 9)  Results send to (4,9) reduce along column at stride 1 : 45 385.728 -1 inf -1 inf -1 inf 
+@77580 PE(1, 9)  Results send to (0,9) reduce along column at stride 1 : 41 387.563 -1 inf -1 inf -1 inf 
+@77580 PE(6, 11)  Recieve before reduce along column at stride 1 : 63 386.499 -1 inf -1 inf -1 inf 
+@77581 PE(6, 10)  Recieve before reduce along column at stride 1 : 55 388.993 -1 inf -1 inf -1 inf 
+@77582 PE(4, 11)  Recieve before reduce along column at stride 1 : 61 387.869 -1 inf -1 inf -1 inf 
+@77583 PE(3, 11)  Results send to (2,11) reduce along column at stride 1 : 59 387.649 -1 inf -1 inf -1 inf 
+@77584 PE(0, 11)  Recieve before reduce along column at stride 1 : 57 386.989 -1 inf -1 inf -1 inf 
+@77585 PE(4, 10)  Recieve before reduce along column at stride 1 : 53 387.719 -1 inf -1 inf -1 inf 
+@77585 PE(6, 9)  Recieve before reduce along column at stride 1 : 47 388.392 -1 inf -1 inf -1 inf 
+@77586 PE(0, 10)  Recieve before reduce along column at stride 1 : 49 386.779 -1 inf -1 inf -1 inf 
+@77586 PE(3, 10)  Results send to (2,10) reduce along column at stride 1 : 51 388.591 -1 inf -1 inf -1 inf 
+@77586 PE(4, 9)  Recieve before reduce along column at stride 1 : 45 385.728 -1 inf -1 inf -1 inf 
+@77588 PE(3, 9)  Results send to (2,9) reduce along column at stride 1 : 43 387.213 -1 inf -1 inf -1 inf 
+@77589 PE(0, 9)  Recieve before reduce along column at stride 1 : 41 387.563 -1 inf -1 inf -1 inf 
+@77591 PE(5, 8)  Results send to (4,8) reduce along column at stride 1 : 37 388.367 -1 inf -1 inf -1 inf 
+@77593 PE(7, 8)  Results send to (6,8) reduce along column at stride 1 : 39 386.925 -1 inf -1 inf -1 inf 
+@77594 PE(2, 11)  Recieve before reduce along column at stride 1 : 59 387.649 -1 inf -1 inf -1 inf 
+@77597 PE(2, 10)  Recieve before reduce along column at stride 1 : 51 388.591 -1 inf -1 inf -1 inf 
+@77599 PE(4, 8)  Recieve before reduce along column at stride 1 : 37 388.367 -1 inf -1 inf -1 inf 
+@77599 PE(2, 9)  Recieve before reduce along column at stride 1 : 43 387.213 -1 inf -1 inf -1 inf 
+@77605 PE(6, 8)  Recieve before reduce along column at stride 1 : 39 386.925 -1 inf -1 inf -1 inf 
+@77662 PE (7,11) exit
+@77664 PE (7,10) exit
+@77667 PE (7,9) exit
+@77668 PE (1,11) exit
+@77668 PE (5,11) exit
+@77671 PE (1,10) exit
+@77671 PE (5,10) exit
+@77672 PE (5,9) exit
+@77673 PE (1,9) exit
+@77676 PE (3,11) exit
+@77679 PE (3,10) exit
+@77681 PE (3,9) exit
+@77684 PE (5,8) exit
+@77686 PE (7,8) exit
+@77695 PE(3, 8)  Results send to (2,8) reduce along column at stride 1 : 35 387.818 99 388.281 -1 inf -1 inf 
+@77706 PE(3, 5)  Results send to (2,5) reduce along column at stride 1 : 11 386.911 75 389.309 -1 inf -1 inf 
+@77707 PE(2, 8)  Recieve before reduce along column at stride 1 : 35 387.818 99 388.281 -1 inf -1 inf 
+@77716 PE(2, 5)  Recieve before reduce along column at stride 1 : 11 386.911 75 389.309 -1 inf -1 inf 
+@77719 PE(7, 5)  Results send to (6,5) reduce along column at stride 1 : 15 386.477 79 388.251 -1 inf -1 inf 
+@77731 PE(6, 5)  Recieve before reduce along column at stride 1 : 15 386.477 79 388.251 -1 inf -1 inf 
+@77731 PE(5, 6)  Results send to (4,6) reduce along column at stride 1 : 21 387.945 85 388.264 -1 inf -1 inf 
+@77735 PE(3, 6)  Results send to (2,6) reduce along column at stride 1 : 83 387.415 19 391.583 -1 inf -1 inf 
+@77737 PE(7, 7)  Results send to (6,7) reduce along column at stride 1 : 95 389.193 31 389.519 -1 inf -1 inf 
+@77739 PE(4, 6)  Recieve before reduce along column at stride 1 : 21 387.945 85 388.264 -1 inf -1 inf 
+@77742 PE(1, 5)  Results send to (0,5) reduce along column at stride 1 : 9 388.118 73 388.576 -1 inf -1 inf 
+@77743 PE(1, 4)  Results send to (0,4) reduce along column at stride 1 : 1 387.864 65 387.901 -1 inf -1 inf 
+@77746 PE(2, 6)  Recieve before reduce along column at stride 1 : 83 387.415 19 391.583 -1 inf -1 inf 
+@77746 PE(1, 8)  Results send to (0,8) reduce along column at stride 1 : 97 385.938 33 388.038 -1 inf -1 inf 
+@77747 PE(6, 7)  Recieve before reduce along column at stride 1 : 95 389.193 31 389.519 -1 inf -1 inf 
+@77751 PE(0, 4)  Recieve before reduce along column at stride 1 : 1 387.864 65 387.901 -1 inf -1 inf 
+@77752 PE(5, 5)  Results send to (4,5) reduce along column at stride 1 : 13 386.562 77 386.688 -1 inf -1 inf 
+@77753 PE(0, 5)  Recieve before reduce along column at stride 1 : 9 388.118 73 388.576 -1 inf -1 inf 
+@77754 PE(1, 6)  Results send to (0,6) reduce along column at stride 1 : 81 386.351 17 387.08 -1 inf -1 inf 
+@77755 PE(0, 8)  Recieve before reduce along column at stride 1 : 97 385.938 33 388.038 -1 inf -1 inf 
+@77756 PE(5, 4)  Results send to (4,4) reduce along column at stride 1 : 5 386.765 69 386.784 -1 inf -1 inf 
+@77756 PE(1, 7)  Results send to (0,7) reduce along column at stride 1 : 89 386.467 25 386.723 -1 inf -1 inf 
+@77759 PE(3, 7)  Results send to (2,7) reduce along column at stride 1 : 91 387.409 27 387.722 -1 inf -1 inf 
+@77759 PE(7, 6)  Results send to (6,6) reduce along column at stride 1 : 23 386.393 87 388.082 -1 inf -1 inf 
+@77760 PE(4, 5)  Recieve before reduce along column at stride 1 : 13 386.562 77 386.688 -1 inf -1 inf 
+@77762 PE(0, 6)  Recieve before reduce along column at stride 1 : 81 386.351 17 387.08 -1 inf -1 inf 
+@77765 PE(3, 4)  Results send to (2,4) reduce along column at stride 1 : 67 387.28 3 387.62 -1 inf -1 inf 
+@77765 PE(4, 4)  Recieve before reduce along column at stride 1 : 5 386.765 69 386.784 -1 inf -1 inf 
+@77766 PE(0, 7)  Recieve before reduce along column at stride 1 : 89 386.467 25 386.723 -1 inf -1 inf 
+@77768 PE(5, 7)  Results send to (4,7) reduce along column at stride 1 : 93 388.281 29 401.094 -1 inf -1 inf 
+@77770 PE(2, 7)  Recieve before reduce along column at stride 1 : 91 387.409 27 387.722 -1 inf -1 inf 
+@77770 PE(6, 6)  Recieve before reduce along column at stride 1 : 23 386.393 87 388.082 -1 inf -1 inf 
+@77774 PE(7, 4)  Results send to (6,4) reduce along column at stride 1 : 71 386.639 7 387.43 -1 inf -1 inf 
+@77775 PE(2, 4)  Recieve before reduce along column at stride 1 : 67 387.28 3 387.62 -1 inf -1 inf 
+@77776 PE(4, 7)  Recieve before reduce along column at stride 1 : 93 388.281 29 401.094 -1 inf -1 inf 
+@77786 PE(6, 4)  Recieve before reduce along column at stride 1 : 71 386.639 7 387.43 -1 inf -1 inf 
+@77788 PE (3,8) exit
+@77799 PE (3,5) exit
+@77812 PE (7,5) exit
+@77824 PE (5,6) exit
+@77828 PE (3,6) exit
+@77829 PE (7,7) exit
+@77835 PE (1,5) exit
+@77836 PE (1,4) exit
+@77839 PE (1,8) exit
+@77844 PE (5,5) exit
+@77847 PE (1,6) exit
+@77849 PE (5,4) exit
+@77849 PE (1,7) exit
+@77852 PE (7,6) exit
+@77852 PE (3,7) exit
+@77858 PE (3,4) exit
+@77861 PE (5,7) exit
+@77867 PE (7,4) exit
+@78289 PE(6, 11)  Results after reduce along column at stride 1 : 63 386.499 62 389.33 -1 inf -1 inf 
+@78290 PE(6, 10)  Results after reduce along column at stride 1 : 54 386.858 55 388.993 -1 inf -1 inf 
+@78290 PE(4, 11)  Results after reduce along column at stride 1 : 60 387.046 61 387.869 -1 inf -1 inf 
+@78292 PE(0, 11)  Results after reduce along column at stride 1 : 57 386.989 56 387.604 -1 inf -1 inf 
+@78293 PE(4, 10)  Results after reduce along column at stride 1 : 52 387.49 53 387.719 -1 inf -1 inf 
+@78294 PE(4, 9)  Results after reduce along column at stride 1 : 45 385.728 44 386.185 -1 inf -1 inf 
+@78294 PE(6, 9)  Results after reduce along column at stride 1 : 46 387.059 47 388.392 -1 inf -1 inf 
+@78297 PE(0, 9)  Results after reduce along column at stride 1 : 41 387.563 40 389.192 -1 inf -1 inf 
+@78301 PE(2, 11)  Results after reduce along column at stride 1 : 58 386.737 59 387.649 -1 inf -1 inf 
+@78304 PE(2, 10)  Results after reduce along column at stride 1 : 50 388.376 51 388.591 -1 inf -1 inf 
+@78306 PE(2, 9)  Results after reduce along column at stride 1 : 43 387.213 42 388.435 -1 inf -1 inf 
+@78307 PE(4, 8)  Results after reduce along column at stride 1 : 37 388.367 36 389.707 -1 inf -1 inf 
+@78312 PE(6, 8)  Results after reduce along column at stride 1 : 39 386.925 38 388.696 -1 inf -1 inf 
+@78317 PE(0, 10)  Results after reduce along column at stride 1 : 49 386.779 48 387.737 -1 inf -1 inf 
+@78413 PE(2, 8)  Results after reduce along column at stride 1 : 98 387.507 35 387.818 99 388.281 34 389.037 
+@78423 PE(2, 5)  Results after reduce along column at stride 1 : 10 386.431 11 386.911 75 389.309 74 401.759 
+@78435 PE(6, 5)  Results after reduce along column at stride 1 : 15 386.477 14 386.916 78 387.343 79 388.251 
+@78444 PE(4, 6)  Results after reduce along column at stride 1 : 20 387.772 21 387.945 85 388.264 84 397.133 
+@78450 PE(2, 6)  Results after reduce along column at stride 1 : 83 387.415 82 387.747 18 388.095 19 391.583 
+@78452 PE(6, 7)  Results after reduce along column at stride 1 : 30 387.286 94 387.929 95 389.193 31 389.519 
+@78457 PE(0, 5)  Results after reduce along column at stride 1 : 72 387.018 9 388.118 8 388.146 73 388.576 
+@78465 PE(4, 5)  Results after reduce along column at stride 1 : 13 386.562 77 386.688 12 387.254 76 388.173 
+@78469 PE(4, 4)  Results after reduce along column at stride 1 : 4 386.318 5 386.765 69 386.784 68 387.04 
+@78471 PE(0, 7)  Results after reduce along column at stride 1 : 89 386.467 88 386.476 25 386.723 24 387.859 
+@78473 PE(6, 6)  Results after reduce along column at stride 1 : 23 386.393 22 386.917 87 388.082 86 388.163 
+@78475 PE(2, 7)  Results after reduce along column at stride 1 : 91 387.409 26 387.5 90 387.543 27 387.722 
+@78478 PE(0, 4)  Results after reduce along column at stride 1 : 0 386.784 64 386.897 1 387.864 65 387.901 
+@78481 PE(4, 7)  Results after reduce along column at stride 1 : 92 386.944 28 388.028 93 388.281 29 401.094 
+@78482 PE(2, 4)  Results after reduce along column at stride 1 : 67 387.28 3 387.62 66 388.497 2 389.224 
+@78482 PE(0, 8)  Results after reduce along column at stride 1 : 97 385.938 32 387.849 33 388.038 96 388.113 
+@78489 PE(0, 6)  Results after reduce along column at stride 1 : 81 386.351 17 387.08 80 387.507 16 390.158 
+@78490 PE(6, 4)  Results after reduce along column at stride 1 : 6 386.328 71 386.639 70 387.018 7 387.43 
+@78530 PE(6, 11)  Results send to (4,11) reduce along column at stride 2 : 63 386.499 62 389.33 -1 inf -1 inf 
+@78531 PE(6, 10)  Results send to (4,10) reduce along column at stride 2 : 54 386.858 55 388.993 -1 inf -1 inf 
+@78535 PE(6, 9)  Results send to (4,9) reduce along column at stride 2 : 46 387.059 47 388.392 -1 inf -1 inf 
+@78545 PE(2, 11)  Results send to (0,11) reduce along column at stride 2 : 58 386.737 59 387.649 -1 inf -1 inf 
+@78548 PE(2, 10)  Results send to (0,10) reduce along column at stride 2 : 50 388.376 51 388.591 -1 inf -1 inf 
+@78550 PE(2, 9)  Results send to (0,9) reduce along column at stride 2 : 43 387.213 42 388.435 -1 inf -1 inf 
+@78554 PE(0, 11)  Recieve before reduce along column at stride 2 : 58 386.737 59 387.649 -1 inf -1 inf 
+@78555 PE(6, 8)  Results send to (4,8) reduce along column at stride 2 : 39 386.925 38 388.696 -1 inf -1 inf 
+@78559 PE(0, 9)  Recieve before reduce along column at stride 2 : 43 387.213 42 388.435 -1 inf -1 inf 
+@78560 PE(0, 10)  Recieve before reduce along column at stride 2 : 50 388.376 51 388.591 -1 inf -1 inf 
+@78588 PE(4, 11)  Recieve before reduce along column at stride 2 : 63 386.499 62 389.33 -1 inf -1 inf 
+@78591 PE(4, 10)  Recieve before reduce along column at stride 2 : 54 386.858 55 388.993 -1 inf -1 inf 
+@78592 PE(4, 9)  Recieve before reduce along column at stride 2 : 46 387.059 47 388.392 -1 inf -1 inf 
+@78605 PE(4, 8)  Recieve before reduce along column at stride 2 : 39 386.925 38 388.696 -1 inf -1 inf 
+@78623 PE (6,11) exit
+@78624 PE (6,10) exit
+@78628 PE (6,9) exit
+@78638 PE (2,11) exit
+@78641 PE (2,10) exit
+@78643 PE (2,9) exit
+@78648 PE (6,8) exit
+@78654 PE(2, 8)  Results send to (0,8) reduce along column at stride 2 : 98 387.507 35 387.818 99 388.281 34 389.037 
+@78664 PE(2, 5)  Results send to (0,5) reduce along column at stride 2 : 10 386.431 11 386.911 75 389.309 74 401.759 
+@78677 PE(6, 5)  Results send to (4,5) reduce along column at stride 2 : 15 386.477 14 386.916 78 387.343 79 388.251 
+@78693 PE(2, 6)  Results send to (0,6) reduce along column at stride 2 : 83 387.415 82 387.747 18 388.095 19 391.583 
+@78693 PE(6, 7)  Results send to (4,7) reduce along column at stride 2 : 30 387.286 94 387.929 95 389.193 31 389.519 
+@78700 PE(0, 5)  Recieve before reduce along column at stride 2 : 10 386.431 11 386.911 75 389.309 74 401.759 
+@78714 PE(6, 6)  Results send to (4,6) reduce along column at stride 2 : 23 386.393 22 386.917 87 388.082 86 388.163 
+@78717 PE(2, 7)  Results send to (0,7) reduce along column at stride 2 : 91 387.409 26 387.5 90 387.543 27 387.722 
+@78723 PE(2, 4)  Results send to (0,4) reduce along column at stride 2 : 67 387.28 3 387.62 66 388.497 2 389.224 
+@78725 PE(0, 8)  Recieve before reduce along column at stride 2 : 98 387.507 35 387.818 99 388.281 34 389.037 
+@78727 PE(0, 7)  Recieve before reduce along column at stride 2 : 91 387.409 26 387.5 90 387.543 27 387.722 
+@78731 PE(0, 4)  Recieve before reduce along column at stride 2 : 67 387.28 3 387.62 66 388.497 2 389.224 
+@78731 PE(6, 4)  Results send to (4,4) reduce along column at stride 2 : 6 386.328 71 386.639 70 387.018 7 387.43 
+@78732 PE(0, 6)  Recieve before reduce along column at stride 2 : 83 387.415 82 387.747 18 388.095 19 391.583 
+@78743 PE(4, 6)  Recieve before reduce along column at stride 2 : 23 386.393 22 386.917 87 388.082 86 388.163 
+@78747 PE (2,8) exit
+@78757 PE (2,5) exit
+@78763 PE(4, 5)  Recieve before reduce along column at stride 2 : 15 386.477 14 386.916 78 387.343 79 388.251 
+@78767 PE(4, 4)  Recieve before reduce along column at stride 2 : 6 386.328 71 386.639 70 387.018 7 387.43 
+@78770 PE (6,5) exit
+@78779 PE(4, 7)  Recieve before reduce along column at stride 2 : 30 387.286 94 387.929 95 389.193 31 389.519 
+@78786 PE (2,6) exit
+@78786 PE (6,7) exit
+@78806 PE (6,6) exit
+@78810 PE (2,7) exit
+@78816 PE (2,4) exit
+@78824 PE (6,4) exit
+@79259 PE(0, 11)  Results after reduce along column at stride 2 : 58 386.737 57 386.989 56 387.604 59 387.649 
+@79264 PE(0, 9)  Results after reduce along column at stride 2 : 43 387.213 41 387.563 42 388.435 40 389.192 
+@79287 PE(0, 10)  Results after reduce along column at stride 2 : 49 386.779 48 387.737 50 388.376 51 388.591 
+@79293 PE(4, 11)  Results after reduce along column at stride 2 : 63 386.499 60 387.046 61 387.869 62 389.33 
+@79296 PE(4, 10)  Results after reduce along column at stride 2 : 54 386.858 52 387.49 53 387.719 55 388.993 
+@79297 PE(4, 9)  Results after reduce along column at stride 2 : 45 385.728 44 386.185 46 387.059 47 388.392 
+@79310 PE(4, 8)  Results after reduce along column at stride 2 : 39 386.925 37 388.367 38 388.696 36 389.707 
+@79404 PE(0, 5)  Results after reduce along column at stride 2 : 10 386.431 11 386.911 72 387.018 9 388.118 
+@79435 PE(0, 7)  Results after reduce along column at stride 2 : 89 386.467 88 386.476 25 386.723 91 387.409 
+@79448 PE(4, 6)  Results after reduce along column at stride 2 : 23 386.393 22 386.917 20 387.772 21 387.945 
+@79452 PE(0, 8)  Results after reduce along column at stride 2 : 97 385.938 98 387.507 35 387.818 32 387.849 
+@79458 PE(0, 4)  Results after reduce along column at stride 2 : 0 386.784 64 386.897 67 387.28 3 387.62 
+@79463 PE(0, 6)  Results after reduce along column at stride 2 : 81 386.351 17 387.08 83 387.415 80 387.507 
+@79468 PE(4, 5)  Results after reduce along column at stride 2 : 15 386.477 13 386.562 77 386.688 14 386.916 
+@79471 PE(4, 4)  Results after reduce along column at stride 2 : 4 386.318 6 386.328 71 386.639 5 386.765 
+@79484 PE(4, 7)  Results after reduce along column at stride 2 : 92 386.944 30 387.286 94 387.929 28 388.028 
+@79585 PE(4, 11)  Results send to (0,11) reduce along column at stride 4 : 63 386.499 60 387.046 61 387.869 62 389.33 
+@79588 PE(4, 10)  Results send to (0,10) reduce along column at stride 4 : 54 386.858 52 387.49 53 387.719 55 388.993 
+@79589 PE(4, 9)  Results send to (0,9) reduce along column at stride 4 : 45 385.728 44 386.185 46 387.059 47 388.392 
+@79598 PE(0, 11)  Recieve before reduce along column at stride 4 : 63 386.499 60 387.046 61 387.869 62 389.33 
+@79600 PE(0, 10)  Recieve before reduce along column at stride 4 : 54 386.858 52 387.49 53 387.719 55 388.993 
+@79601 PE(4, 8)  Results send to (0,8) reduce along column at stride 4 : 39 386.925 37 388.367 38 388.696 36 389.707 
+@79602 PE(0, 9)  Recieve before reduce along column at stride 4 : 45 385.728 44 386.185 46 387.059 47 388.392 
+@79678 PE (4,11) exit
+@79681 PE (4,10) exit
+@79682 PE (4,9) exit
+@79694 PE (4,8) exit
+@79695 PE(0, 8)  Recieve before reduce along column at stride 4 : 39 386.925 37 388.367 38 388.696 36 389.707 
+@79739 PE(4, 6)  Results send to (0,6) reduce along column at stride 4 : 23 386.393 22 386.917 20 387.772 21 387.945 
+@79751 PE(0, 6)  Recieve before reduce along column at stride 4 : 23 386.393 22 386.917 20 387.772 21 387.945 
+@79759 PE(4, 4)  Results send to (0,4) reduce along column at stride 4 : 4 386.318 6 386.328 71 386.639 5 386.765 
+@79759 PE(4, 5)  Results send to (0,5) reduce along column at stride 4 : 15 386.477 13 386.562 77 386.688 14 386.916 
+@79774 PE(0, 4)  Recieve before reduce along column at stride 4 : 4 386.318 6 386.328 71 386.639 5 386.765 
+@79774 PE(0, 5)  Recieve before reduce along column at stride 4 : 15 386.477 13 386.562 77 386.688 14 386.916 
+@79775 PE(4, 7)  Results send to (0,7) reduce along column at stride 4 : 92 386.944 30 387.286 94 387.929 28 388.028 
+@79789 PE(0, 7)  Recieve before reduce along column at stride 4 : 92 386.944 30 387.286 94 387.929 28 388.028 
+@79832 PE (4,6) exit
+@79851 PE (4,4) exit
+@79852 PE (4,5) exit
+@79868 PE (4,7) exit
+@80303 PE(0, 11)  Results after reduce along column at stride 4 : 63 386.499 58 386.737 57 386.989 60 387.046 
+@80304 PE(0, 9)  Results after reduce along column at stride 4 : 45 385.728 44 386.185 46 387.059 43 387.213 
+@80323 PE(0, 10)  Results after reduce along column at stride 4 : 49 386.779 54 386.858 52 387.49 53 387.719 
+@80426 PE(0, 8)  Results after reduce along column at stride 4 : 97 385.938 39 386.925 98 387.507 35 387.818 
+@80459 PE(0, 11)  Results before reduce along rows 63 386.499 58 386.737 57 386.989 60 387.046 
+@80460 PE(0, 9)  Results before reduce along rows 45 385.728 44 386.185 46 387.059 43 387.213 
+@80475 PE(0, 5)  Results after reduce along column at stride 4 : 10 386.431 15 386.477 13 386.562 77 386.688 
+@80477 PE(0, 10)  Results before reduce along rows 49 386.779 54 386.858 52 387.49 53 387.719 
+@80478 PE(0, 6)  Results after reduce along column at stride 4 : 81 386.351 23 386.393 22 386.917 17 387.08 
+@80487 PE (0,11) start to reduce along row
+@80488 PE (0,9) start to reduce along row
+@80493 PE(0, 4)  Results after reduce along column at stride 4 : 4 386.318 6 386.328 71 386.639 5 386.765 
+@80497 PE(0, 7)  Results after reduce along column at stride 4 : 89 386.467 88 386.476 25 386.723 92 386.944 
+@80505 PE (0,10) start to reduce along row
+@80580 PE(0, 8)  Results before reduce along rows 97 385.938 39 386.925 98 387.507 35 387.818 
+@80608 PE (0,8) start to reduce along row
+@80631 PE(0, 5)  Results before reduce along rows 10 386.431 15 386.477 13 386.562 77 386.688 
+@80632 PE(0, 6)  Results before reduce along rows 81 386.351 23 386.393 22 386.917 17 387.08 
+@80640 PE (0,11) exit
+@80641 PE (0,9) exit
+@80651 PE(0, 4)  Results before reduce along rows 4 386.318 6 386.328 71 386.639 5 386.765 
+@80653 PE(0, 7)  Results before reduce along rows 89 386.467 88 386.476 25 386.723 92 386.944 
+@80659 PE (0,5) start to reduce along row
+@80660 PE (0,6) start to reduce along row
+@80680 PE (0,4) start to reduce along row
+@80681 PE (0,7) start to reduce along row
+@80811 PE (0,5) exit
+@80834 PE (0,7) exit
+@81306 PE (0,10) exit
+@81498 PE (0,6) exit
+@82059 PE (0,8) exit
+@82686 GLOBAL TOPK ready at root (0,4)
+@82826 PE(0, 4) Global results 45 385.728 97 385.938 44 386.185 4 386.318 
+@82916 PE (0,4) exit
+@149661 lut start
+@149663 lut start
+@149663 lut start
+@149665 lut start
+@149665 lut start
+@149665 lut start
+@149667 lut start
+@149667 lut start
+@149667 lut start
+@149667 lut start
+@149669 lut start
+@149669 lut start
+@149669 lut start
+@149669 lut start
+@149669 lut start
+@149671 lut start
+@149671 lut start
+@149671 lut start
+@149671 lut start
+@149671 lut start
+@149671 lut start
+@149673 lut start
+@149673 lut start
+@149673 lut start
+@149673 lut start
+@149673 lut start
+@149673 lut start
+@149673 lut start
+@149675 lut start
+@149675 lut start
+@149675 lut start
+@149675 lut start
+@149675 lut start
+@149675 lut start
+@149675 lut start
+@149675 lut start
+@149677 lut start
+@149677 lut start
+@149677 lut start
+@149677 lut start
+@149677 lut start
+@149677 lut start
+@149677 lut start
+@149677 lut start
+@149679 lut start
+@149679 lut start
+@149679 lut start
+@149679 lut start
+@149679 lut start
+@149679 lut start
+@149679 lut start
+@149679 lut start
+@149681 lut start
+@149681 lut start
+@149681 lut start
+@149681 lut start
+@149681 lut start
+@149681 lut start
+@149681 lut start
+@149681 lut start
+@149683 lut start
+@149683 lut start
+@149683 lut start
+@149683 lut start
+@149683 lut start
+@149683 lut start
+@149683 lut start
+@149683 lut start
+@149685 lut start
+@149685 lut start
+@149685 lut start
+@149685 lut start
+@149685 lut start
+@149685 lut start
+@149685 lut start
+@149685 lut start
+@149687 lut start
+@149687 lut start
+@149687 lut start
+@149687 lut start
+@149687 lut start
+@149687 lut start
+@149687 lut start
+@149687 lut start
+@149689 lut start
+@149689 lut start
+@149689 lut start
+@149689 lut start
+@149689 lut start
+@149689 lut start
+@149689 lut start
+@149689 lut start
+@149691 lut start
+@149691 lut start
+@149691 lut start
+@149691 lut start
+@149691 lut start
+@149691 lut start
+@149691 lut start
+@149691 lut start
+@149693 lut start
+@149693 lut start
+@149693 lut start
+@149693 lut start
+@149693 lut start
+@149693 lut start
+@149693 lut start
+@149693 lut start
+@149695 lut start
+@149695 lut start
+@149695 lut start
+@149695 lut start
+@149695 lut start
+@149695 lut start
+@149695 lut start
+@149695 lut start
+@149697 lut start
+@149697 lut start
+@149697 lut start
+@149697 lut start
+@149697 lut start
+@149697 lut start
+@149697 lut start
+@149697 lut start
+@149699 lut start
+@149699 lut start
+@149699 lut start
+@149699 lut start
+@149699 lut start
+@149699 lut start
+@149699 lut start
+@149699 lut start
+@149701 lut start
+@149701 lut start
+@149701 lut start
+@149701 lut start
+@149701 lut start
+@149701 lut start
+@149701 lut start
+@149701 lut start
+@149703 lut start
+@149703 lut start
+@149703 lut start
+@149703 lut start
+@149703 lut start
+@149703 lut start
+@149703 lut start
+@149703 lut start
+@149705 lut start
+@149705 lut start
+@149705 lut start
+@149705 lut start
+@149705 lut start
+@149705 lut start
+@149705 lut start
+@149705 lut start
+@149707 lut start
+@149707 lut start
+@149707 lut start
+@149707 lut start
+@149707 lut start
+@149707 lut start
+@149707 lut start
+@149707 lut start
+@149709 lut start
+@149709 lut start
+@149709 lut start
+@149709 lut start
+@149709 lut start
+@149709 lut start
+@149709 lut start
 @149709 lut start
 @149711 lut start
 @149711 lut start
+@149711 lut start
+@149711 lut start
+@149711 lut start
+@149711 lut start
+@149711 lut start
+@149711 lut start
 @149713 lut start
 @149713 lut start
 @149713 lut start
+@149713 lut start
+@149713 lut start
+@149713 lut start
+@149713 lut start
+@149713 lut start
+@149715 lut start
+@149715 lut start
+@149715 lut start
+@149715 lut start
 @149715 lut start
 @149715 lut start
 @149715 lut start
@@ -1949,12 +2135,17 @@
 @149717 lut start
 @149717 lut start
 @149717 lut start
+@149717 lut start
+@149717 lut start
+@149717 lut start
 @149719 lut start
 @149719 lut start
 @149719 lut start
 @149719 lut start
 @149719 lut start
 @149719 lut start
+@149719 lut start
+@149720 lut start
 @149721 lut start
 @149721 lut start
 @149721 lut start
@@ -1962,6 +2153,7 @@
 @149721 lut start
 @149721 lut start
 @149721 lut start
+@149722 lut start
 @149723 lut start
 @149723 lut start
 @149723 lut start
@@ -1969,489 +2161,297 @@
 @149723 lut start
 @149723 lut start
 @149723 lut start
-@149723 lut start
+@149724 lut start
 @149725 lut start
 @149725 lut start
 @149725 lut start
 @149725 lut start
 @149725 lut start
 @149725 lut start
-@149725 lut start
-@149725 lut start
+@149726 lut start
 @149727 lut start
 @149727 lut start
 @149727 lut start
 @149727 lut start
 @149727 lut start
-@149727 lut start
-@149727 lut start
-@149727 lut start
+@149728 lut start
 @149729 lut start
 @149729 lut start
 @149729 lut start
 @149729 lut start
-@149729 lut start
-@149729 lut start
-@149729 lut start
-@149729 lut start
+@149730 lut start
 @149731 lut start
 @149731 lut start
 @149731 lut start
-@149731 lut start
-@149731 lut start
-@149731 lut start
-@149731 lut start
-@149731 lut start
+@149732 lut start
 @149733 lut start
 @149733 lut start
-@149733 lut start
-@149733 lut start
-@149733 lut start
-@149733 lut start
-@149733 lut start
-@149733 lut start
-@149735 lut start
-@149735 lut start
-@149735 lut start
-@149735 lut start
-@149735 lut start
-@149735 lut start
+@149734 lut start
 @149735 lut start
 @149735 lut start
 @149737 lut start
-@149737 lut start
-@149737 lut start
-@149737 lut start
-@149737 lut start
-@149737 lut start
-@149737 lut start
-@149737 lut start
-@149739 lut start
-@149739 lut start
-@149739 lut start
-@149739 lut start
-@149739 lut start
-@149739 lut start
-@149739 lut start
-@149739 lut start
-@149741 lut start
-@149741 lut start
-@149741 lut start
-@149741 lut start
-@149741 lut start
-@149741 lut start
-@149741 lut start
-@149741 lut start
-@149743 lut start
-@149743 lut start
-@149743 lut start
-@149743 lut start
-@149743 lut start
-@149743 lut start
-@149743 lut start
-@149743 lut start
-@149745 lut start
-@149745 lut start
-@149745 lut start
-@149745 lut start
-@149745 lut start
-@149745 lut start
-@149745 lut start
-@149745 lut start
-@149747 lut start
-@149747 lut start
-@149747 lut start
-@149747 lut start
-@149747 lut start
-@149747 lut start
-@149747 lut start
-@149747 lut start
-@149749 lut start
-@149749 lut start
-@149749 lut start
-@149749 lut start
-@149749 lut start
-@149749 lut start
-@149749 lut start
-@149749 lut start
-@149751 lut start
-@149751 lut start
-@149751 lut start
-@149751 lut start
-@149751 lut start
-@149751 lut start
-@149751 lut start
-@149751 lut start
-@149753 lut start
-@149753 lut start
-@149753 lut start
-@149753 lut start
-@149753 lut start
-@149753 lut start
-@149753 lut start
-@149753 lut start
-@149755 lut start
-@149755 lut start
-@149755 lut start
-@149755 lut start
-@149755 lut start
-@149755 lut start
-@149755 lut start
-@149755 lut start
-@149757 lut start
-@149757 lut start
-@149757 lut start
-@149757 lut start
-@149757 lut start
-@149757 lut start
-@149757 lut start
-@149757 lut start
-@149759 lut start
-@149759 lut start
-@149759 lut start
-@149759 lut start
-@149759 lut start
-@149759 lut start
-@149759 lut start
-@149759 lut start
-@149761 lut start
-@149761 lut start
-@149761 lut start
-@149761 lut start
-@149761 lut start
-@149761 lut start
-@149761 lut start
-@149761 lut start
-@149763 lut start
-@149763 lut start
-@149763 lut start
-@149763 lut start
-@149763 lut start
-@149763 lut start
-@149763 lut start
-@149763 lut start
-@149765 lut start
-@149765 lut start
-@149765 lut start
-@149765 lut start
-@149765 lut start
-@149765 lut start
-@149765 lut start
-@149765 lut start
-@149767 lut start
-@149767 lut start
-@149767 lut start
-@149767 lut start
-@149767 lut start
-@149767 lut start
-@149767 lut start
-@149768 lut start
-@149769 lut start
-@149769 lut start
-@149769 lut start
-@149769 lut start
-@149769 lut start
-@149769 lut start
-@149769 lut start
-@149770 lut start
-@149771 lut start
-@149771 lut start
-@149771 lut start
-@149771 lut start
-@149771 lut start
-@149771 lut start
-@149771 lut start
-@149772 lut start
-@149773 lut start
-@149773 lut start
-@149773 lut start
-@149773 lut start
-@149773 lut start
-@149773 lut start
-@149774 lut start
-@149775 lut start
-@149775 lut start
-@149775 lut start
-@149775 lut start
-@149775 lut start
-@149776 lut start
-@149777 lut start
-@149777 lut start
-@149777 lut start
-@149777 lut start
-@149778 lut start
-@149779 lut start
-@149779 lut start
-@149779 lut start
-@149780 lut start
-@149781 lut start
-@149781 lut start
-@149782 lut start
-@149783 lut start
-@149783 lut start
-@149785 lut start
-@181489 PE (7, 43) finish its lut 
-@181491 PE (7, 42) finish its lut 
-@181493 PE (7, 41) finish its lut 
-@181495 PE (7, 40) finish its lut 
-@181497 PE (7, 39) finish its lut 
-@181498 PE (0, 43) finish its lut 
-@181499 PE (7, 38) finish its lut 
-@181500 PE (1, 43) finish its lut 
-@181500 PE (0, 42) finish its lut 
-@181501 PE (7, 37) finish its lut 
-@181502 PE (2, 43) finish its lut 
-@181502 PE (1, 42) finish its lut 
-@181502 PE (0, 41) finish its lut 
-@181503 PE (7, 36) finish its lut 
-@181504 PE (1, 41) finish its lut 
-@181504 PE (0, 40) finish its lut 
-@181504 PE (0, 32) finish its lut 
-@181504 PE (3, 43) finish its lut 
-@181504 PE (2, 42) finish its lut 
-@181505 PE (7, 35) finish its lut 
-@181506 PE (0, 39) finish its lut 
-@181506 PE (2, 41) finish its lut 
-@181506 PE (1, 40) finish its lut 
-@181506 PE (1, 32) finish its lut 
-@181506 PE (4, 43) finish its lut 
-@181506 PE (3, 42) finish its lut 
-@181507 PE (7, 34) finish its lut 
-@181508 PE (4, 42) finish its lut 
-@181508 PE (3, 41) finish its lut 
-@181508 PE (1, 39) finish its lut 
-@181508 PE (2, 40) finish its lut 
-@181508 PE (0, 38) finish its lut 
-@181508 PE (2, 32) finish its lut 
-@181508 PE (5, 43) finish its lut 
-@181509 PE (7, 33) finish its lut 
-@181510 PE (5, 42) finish its lut 
-@181510 PE (4, 41) finish its lut 
-@181510 PE (2, 39) finish its lut 
-@181510 PE (3, 40) finish its lut 
-@181510 PE (3, 32) finish its lut 
-@181510 PE (1, 38) finish its lut 
-@181510 PE (6, 43) finish its lut 
-@181510 PE (0, 37) finish its lut 
-@181512 PE (6, 42) finish its lut 
-@181512 PE (4, 40) finish its lut 
-@181512 PE (2, 38) finish its lut 
-@181512 PE (3, 39) finish its lut 
-@181512 PE (5, 41) finish its lut 
-@181512 PE (1, 37) finish its lut 
-@181512 PE (4, 32) finish its lut 
-@181512 PE (0, 36) finish its lut 
-@181513 PE (7, 31) finish its lut 
-@181514 PE (0, 35) finish its lut 
-@181514 PE (3, 38) finish its lut 
-@181514 PE (6, 41) finish its lut 
-@181514 PE (4, 39) finish its lut 
-@181514 PE (5, 40) finish its lut 
-@181514 PE (5, 32) finish its lut 
-@181514 PE (2, 37) finish its lut 
-@181514 PE (1, 36) finish its lut 
-@181515 PE (7, 30) finish its lut 
-@181516 PE (2, 36) finish its lut 
-@181516 PE (0, 34) finish its lut 
-@181516 PE (1, 35) finish its lut 
-@181516 PE (5, 39) finish its lut 
-@181516 PE (4, 38) finish its lut 
-@181516 PE (6, 40) finish its lut 
-@181516 PE (6, 32) finish its lut 
-@181516 PE (3, 37) finish its lut 
-@181517 PE (7, 29) finish its lut 
-@181518 PE (3, 36) finish its lut 
-@181518 PE (0, 33) finish its lut 
-@181518 PE (2, 35) finish its lut 
-@181518 PE (1, 34) finish its lut 
-@181518 PE (4, 37) finish its lut 
-@181518 PE (6, 39) finish its lut 
-@181518 PE (5, 38) finish its lut 
-@181519 PE (7, 28) finish its lut 
-@181520 PE (5, 37) finish its lut 
-@181520 PE (4, 36) finish its lut 
-@181520 PE (1, 33) finish its lut 
-@181520 PE (2, 34) finish its lut 
-@181520 PE (3, 35) finish its lut 
-@181520 PE (6, 38) finish its lut 
-@181521 PE (7, 27) finish its lut 
-@181522 PE (6, 37) finish its lut 
-@181522 PE (5, 36) finish its lut 
-@181522 PE (3, 34) finish its lut 
-@181522 PE (2, 33) finish its lut 
-@181522 PE (4, 35) finish its lut 
-@181522 PE (0, 31) finish its lut 
-@181523 PE (7, 26) finish its lut 
-@181524 PE (6, 36) finish its lut 
-@181524 PE (5, 35) finish its lut 
-@181524 PE (3, 33) finish its lut 
-@181524 PE (4, 34) finish its lut 
-@181524 PE (1, 31) finish its lut 
-@181524 PE (0, 30) finish its lut 
-@181525 PE (7, 25) finish its lut 
-@181526 PE (0, 29) finish its lut 
-@181526 PE (6, 35) finish its lut 
-@181526 PE (2, 31) finish its lut 
-@181526 PE (4, 33) finish its lut 
-@181526 PE (5, 34) finish its lut 
-@181526 PE (7, 32) finish its lut 
-@181526 PE (1, 30) finish its lut 
-@181527 PE (7, 24) finish its lut 
-@181528 PE (2, 30) finish its lut 
-@181528 PE (0, 28) finish its lut 
-@181528 PE (1, 29) finish its lut 
-@181528 PE (6, 34) finish its lut 
-@181528 PE (5, 33) finish its lut 
-@181528 PE (3, 31) finish its lut 
-@181529 PE (7, 23) finish its lut 
-@181530 PE (3, 30) finish its lut 
-@181530 PE (1, 28) finish its lut 
-@181530 PE (2, 29) finish its lut 
-@181530 PE (0, 27) finish its lut 
-@181530 PE (6, 33) finish its lut 
-@181530 PE (4, 31) finish its lut 
-@181531 PE (7, 22) finish its lut 
-@181532 PE (5, 31) finish its lut 
-@181532 PE (4, 30) finish its lut 
-@181532 PE (2, 28) finish its lut 
-@181532 PE (3, 29) finish its lut 
-@181532 PE (1, 27) finish its lut 
-@181532 PE (0, 26) finish its lut 
-@181532 PE (0, 14) finish its lut 
-@181533 PE (7, 21) finish its lut 
-@181534 PE (6, 31) finish its lut 
-@181534 PE (5, 30) finish its lut 
-@181534 PE (4, 29) finish its lut 
-@181534 PE (3, 28) finish its lut 
-@181534 PE (2, 27) finish its lut 
-@181534 PE (1, 26) finish its lut 
-@181534 PE (1, 14) finish its lut 
-@181534 PE (0, 25) finish its lut 
-@181535 PE (7, 20) finish its lut 
-@181536 PE (0, 24) finish its lut 
-@181536 PE (6, 30) finish its lut 
-@181536 PE (4, 28) finish its lut 
-@181536 PE (5, 29) finish its lut 
-@181536 PE (2, 26) finish its lut 
-@181536 PE (3, 27) finish its lut 
-@181536 PE (2, 14) finish its lut 
-@181536 PE (1, 25) finish its lut 
-@181537 PE (7, 19) finish its lut 
-@181538 PE (0, 23) finish its lut 
-@181538 PE (1, 24) finish its lut 
-@181538 PE (5, 28) finish its lut 
-@181538 PE (6, 29) finish its lut 
-@181538 PE (4, 27) finish its lut 
-@181538 PE (2, 25) finish its lut 
-@181538 PE (3, 26) finish its lut 
-@181538 PE (3, 14) finish its lut 
-@181539 PE (7, 18) finish its lut 
-@181540 PE (4, 14) finish its lut 
-@181540 PE (3, 25) finish its lut 
-@181540 PE (0, 22) finish its lut 
-@181540 PE (1, 23) finish its lut 
-@181540 PE (2, 24) finish its lut 
-@181540 PE (6, 28) finish its lut 
-@181540 PE (5, 27) finish its lut 
-@181540 PE (4, 26) finish its lut 
-@181541 PE (7, 17) finish its lut 
-@181542 PE (5, 14) finish its lut 
-@181542 PE (4, 25) finish its lut 
-@181542 PE (1, 22) finish its lut 
-@181542 PE (2, 23) finish its lut 
-@181542 PE (0, 21) finish its lut 
-@181542 PE (3, 24) finish its lut 
-@181542 PE (7, 16) finish its lut 
-@181542 PE (6, 27) finish its lut 
-@181542 PE (5, 26) finish its lut 
-@181544 PE (6, 26) finish its lut 
-@181544 PE (6, 14) finish its lut 
-@181544 PE (5, 25) finish its lut 
-@181544 PE (2, 22) finish its lut 
-@181544 PE (3, 23) finish its lut 
-@181544 PE (4, 24) finish its lut 
-@181544 PE (1, 21) finish its lut 
-@181544 PE (0, 20) finish its lut 
-@181545 PE (7, 15) finish its lut 
-@181546 PE (6, 25) finish its lut 
-@181546 PE (3, 22) finish its lut 
-@181546 PE (4, 23) finish its lut 
-@181546 PE (2, 21) finish its lut 
-@181546 PE (5, 24) finish its lut 
-@181546 PE (1, 20) finish its lut 
-@181546 PE (0, 19) finish its lut 
-@181548 PE (0, 18) finish its lut 
-@181548 PE (4, 22) finish its lut 
-@181548 PE (3, 21) finish its lut 
-@181548 PE (6, 24) finish its lut 
-@181548 PE (5, 23) finish its lut 
-@181548 PE (2, 20) finish its lut 
-@181548 PE (1, 19) finish its lut 
-@181549 PE (7, 13) finish its lut 
-@181550 PE (0, 17) finish its lut 
-@181550 PE (1, 18) finish its lut 
-@181550 PE (4, 21) finish its lut 
-@181550 PE (5, 22) finish its lut 
-@181550 PE (6, 23) finish its lut 
-@181550 PE (3, 20) finish its lut 
-@181550 PE (2, 19) finish its lut 
-@181551 PE (0, 16) finish its lut 
-@181551 PE (7, 12) finish its lut 
-@181552 PE (3, 19) finish its lut 
-@181552 PE (1, 17) finish its lut 
-@181552 PE (2, 18) finish its lut 
-@181552 PE (6, 22) finish its lut 
-@181552 PE (5, 21) finish its lut 
-@181552 PE (4, 20) finish its lut 
-@181553 PE (1, 16) finish its lut 
-@181554 PE (4, 19) finish its lut 
-@181554 PE (2, 17) finish its lut 
-@181554 PE (3, 18) finish its lut 
-@181554 PE (0, 15) finish its lut 
-@181554 PE (5, 20) finish its lut 
-@181554 PE (6, 21) finish its lut 
-@181555 PE (2, 16) finish its lut 
-@181556 PE (6, 20) finish its lut 
-@181556 PE (5, 19) finish its lut 
-@181556 PE (3, 17) finish its lut 
-@181556 PE (4, 18) finish its lut 
-@181556 PE (1, 15) finish its lut 
-@181557 PE (3, 16) finish its lut 
-@181558 PE (6, 19) finish its lut 
-@181558 PE (4, 17) finish its lut 
-@181558 PE (5, 18) finish its lut 
-@181558 PE (0, 13) finish its lut 
-@181558 PE (2, 15) finish its lut 
-@181559 PE (4, 16) finish its lut 
-@181560 PE (1, 13) finish its lut 
-@181560 PE (0, 12) finish its lut 
-@181560 PE (5, 17) finish its lut 
-@181560 PE (6, 18) finish its lut 
-@181560 PE (3, 15) finish its lut 
-@181561 PE (5, 16) finish its lut 
-@181562 PE (2, 13) finish its lut 
-@181562 PE (1, 12) finish its lut 
-@181562 PE (6, 17) finish its lut 
-@181562 PE (4, 15) finish its lut 
-@181563 PE (6, 16) finish its lut 
-@181564 PE (3, 13) finish its lut 
-@181564 PE (2, 12) finish its lut 
-@181564 PE (5, 15) finish its lut 
-@181566 PE (4, 13) finish its lut 
-@181566 PE (3, 12) finish its lut 
-@181566 PE (6, 15) finish its lut 
-@181568 PE (4, 12) finish its lut 
-@181568 PE (5, 13) finish its lut 
-@181570 PE (5, 12) finish its lut 
-@181570 PE (6, 13) finish its lut 
-@181572 PE (6, 12) finish its lut 
-@181587 PE (7, 14) finish its lut 
-@211658 Request to asynchronously stop simulation
-@211660 Stopping due to user request
-@211660 2876 cycles since an instruction was executed, 2875 cycles since a wavelet landed
-@211660 Simulation used 74.37 seconds, init-time=0.52, total-time=74.89, cycles=211660, cyc/sec=2846.12, tile-cyc/sec=1758903.59, tile-cyc/sec-thread=27482.87
-@211660 CTF Stats: num_stalls_       =            0
-@211660 CTF Stats: num_wavelets      =      6367418
-@211660 CTF Stats: num_inst_dispatch =      9321449
-@211660 CTF Stats: num_inst_pipe     =     32267658
-@211660 CTF Stats: num_switch_pos    =            0
+@181441 PE (7, 43) finish its lut 
+@181443 PE (7, 42) finish its lut 
+@181445 PE (7, 41) finish its lut 
+@181447 PE (7, 40) finish its lut 
+@181449 PE (7, 39) finish its lut 
+@181450 PE (0, 43) finish its lut 
+@181451 PE (7, 38) finish its lut 
+@181452 PE (0, 42) finish its lut 
+@181452 PE (1, 43) finish its lut 
+@181453 PE (7, 37) finish its lut 
+@181454 PE (0, 41) finish its lut 
+@181454 PE (1, 42) finish its lut 
+@181454 PE (2, 43) finish its lut 
+@181455 PE (7, 36) finish its lut 
+@181456 PE (0, 32) finish its lut 
+@181456 PE (0, 40) finish its lut 
+@181456 PE (1, 41) finish its lut 
+@181456 PE (2, 42) finish its lut 
+@181456 PE (3, 43) finish its lut 
+@181457 PE (7, 35) finish its lut 
+@181458 PE (1, 32) finish its lut 
+@181458 PE (0, 39) finish its lut 
+@181458 PE (1, 40) finish its lut 
+@181458 PE (2, 41) finish its lut 
+@181458 PE (3, 42) finish its lut 
+@181458 PE (4, 43) finish its lut 
+@181459 PE (7, 34) finish its lut 
+@181460 PE (2, 32) finish its lut 
+@181460 PE (0, 38) finish its lut 
+@181460 PE (1, 39) finish its lut 
+@181460 PE (2, 40) finish its lut 
+@181460 PE (3, 41) finish its lut 
+@181460 PE (4, 42) finish its lut 
+@181460 PE (5, 43) finish its lut 
+@181461 PE (7, 33) finish its lut 
+@181462 PE (3, 32) finish its lut 
+@181462 PE (0, 37) finish its lut 
+@181462 PE (2, 39) finish its lut 
+@181462 PE (3, 40) finish its lut 
+@181462 PE (4, 41) finish its lut 
+@181462 PE (5, 42) finish its lut 
+@181462 PE (6, 43) finish its lut 
+@181462 PE (1, 38) finish its lut 
+@181464 PE (4, 32) finish its lut 
+@181464 PE (1, 37) finish its lut 
+@181464 PE (2, 38) finish its lut 
+@181464 PE (3, 39) finish its lut 
+@181464 PE (4, 40) finish its lut 
+@181464 PE (5, 41) finish its lut 
+@181464 PE (6, 42) finish its lut 
+@181464 PE (0, 36) finish its lut 
+@181465 PE (7, 31) finish its lut 
+@181466 PE (5, 32) finish its lut 
+@181466 PE (0, 35) finish its lut 
+@181466 PE (1, 36) finish its lut 
+@181466 PE (2, 37) finish its lut 
+@181466 PE (3, 38) finish its lut 
+@181466 PE (4, 39) finish its lut 
+@181466 PE (5, 40) finish its lut 
+@181466 PE (6, 41) finish its lut 
+@181467 PE (7, 30) finish its lut 
+@181468 PE (6, 32) finish its lut 
+@181468 PE (0, 34) finish its lut 
+@181468 PE (1, 35) finish its lut 
+@181468 PE (2, 36) finish its lut 
+@181468 PE (3, 37) finish its lut 
+@181468 PE (4, 38) finish its lut 
+@181468 PE (5, 39) finish its lut 
+@181468 PE (6, 40) finish its lut 
+@181469 PE (7, 29) finish its lut 
+@181470 PE (0, 33) finish its lut 
+@181470 PE (1, 34) finish its lut 
+@181470 PE (2, 35) finish its lut 
+@181470 PE (3, 36) finish its lut 
+@181470 PE (4, 37) finish its lut 
+@181470 PE (5, 38) finish its lut 
+@181470 PE (6, 39) finish its lut 
+@181471 PE (7, 28) finish its lut 
+@181472 PE (1, 33) finish its lut 
+@181472 PE (2, 34) finish its lut 
+@181472 PE (3, 35) finish its lut 
+@181472 PE (4, 36) finish its lut 
+@181472 PE (5, 37) finish its lut 
+@181472 PE (6, 38) finish its lut 
+@181473 PE (7, 27) finish its lut 
+@181474 PE (0, 31) finish its lut 
+@181474 PE (2, 33) finish its lut 
+@181474 PE (3, 34) finish its lut 
+@181474 PE (4, 35) finish its lut 
+@181474 PE (5, 36) finish its lut 
+@181474 PE (6, 37) finish its lut 
+@181475 PE (7, 26) finish its lut 
+@181476 PE (1, 31) finish its lut 
+@181476 PE (0, 30) finish its lut 
+@181476 PE (3, 33) finish its lut 
+@181476 PE (4, 34) finish its lut 
+@181476 PE (5, 35) finish its lut 
+@181476 PE (6, 36) finish its lut 
+@181477 PE (7, 25) finish its lut 
+@181478 PE (0, 29) finish its lut 
+@181478 PE (1, 30) finish its lut 
+@181478 PE (2, 31) finish its lut 
+@181478 PE (4, 33) finish its lut 
+@181478 PE (7, 32) finish its lut 
+@181478 PE (5, 34) finish its lut 
+@181478 PE (6, 35) finish its lut 
+@181479 PE (7, 24) finish its lut 
+@181480 PE (0, 28) finish its lut 
+@181480 PE (2, 30) finish its lut 
+@181480 PE (1, 29) finish its lut 
+@181480 PE (3, 31) finish its lut 
+@181480 PE (5, 33) finish its lut 
+@181480 PE (6, 34) finish its lut 
+@181481 PE (7, 23) finish its lut 
+@181482 PE (0, 27) finish its lut 
+@181482 PE (1, 28) finish its lut 
+@181482 PE (3, 30) finish its lut 
+@181482 PE (2, 29) finish its lut 
+@181482 PE (4, 31) finish its lut 
+@181482 PE (6, 33) finish its lut 
+@181483 PE (7, 22) finish its lut 
+@181484 PE (0, 14) finish its lut 
+@181484 PE (0, 26) finish its lut 
+@181484 PE (1, 27) finish its lut 
+@181484 PE (2, 28) finish its lut 
+@181484 PE (4, 30) finish its lut 
+@181484 PE (3, 29) finish its lut 
+@181484 PE (5, 31) finish its lut 
+@181485 PE (7, 21) finish its lut 
+@181486 PE (1, 14) finish its lut 
+@181486 PE (0, 25) finish its lut 
+@181486 PE (1, 26) finish its lut 
+@181486 PE (2, 27) finish its lut 
+@181486 PE (3, 28) finish its lut 
+@181486 PE (4, 29) finish its lut 
+@181486 PE (5, 30) finish its lut 
+@181486 PE (6, 31) finish its lut 
+@181487 PE (7, 20) finish its lut 
+@181488 PE (2, 14) finish its lut 
+@181488 PE (0, 24) finish its lut 
+@181488 PE (1, 25) finish its lut 
+@181488 PE (2, 26) finish its lut 
+@181488 PE (3, 27) finish its lut 
+@181488 PE (4, 28) finish its lut 
+@181488 PE (5, 29) finish its lut 
+@181488 PE (6, 30) finish its lut 
+@181489 PE (7, 19) finish its lut 
+@181490 PE (3, 14) finish its lut 
+@181490 PE (0, 23) finish its lut 
+@181490 PE (1, 24) finish its lut 
+@181490 PE (2, 25) finish its lut 
+@181490 PE (3, 26) finish its lut 
+@181490 PE (4, 27) finish its lut 
+@181490 PE (5, 28) finish its lut 
+@181490 PE (6, 29) finish its lut 
+@181491 PE (7, 18) finish its lut 
+@181492 PE (4, 14) finish its lut 
+@181492 PE (0, 22) finish its lut 
+@181492 PE (1, 23) finish its lut 
+@181492 PE (2, 24) finish its lut 
+@181492 PE (3, 25) finish its lut 
+@181492 PE (4, 26) finish its lut 
+@181492 PE (5, 27) finish its lut 
+@181492 PE (6, 28) finish its lut 
+@181493 PE (7, 17) finish its lut 
+@181494 PE (5, 14) finish its lut 
+@181494 PE (7, 16) finish its lut 
+@181494 PE (0, 21) finish its lut 
+@181494 PE (1, 22) finish its lut 
+@181494 PE (2, 23) finish its lut 
+@181494 PE (3, 24) finish its lut 
+@181494 PE (4, 25) finish its lut 
+@181494 PE (5, 26) finish its lut 
+@181494 PE (6, 27) finish its lut 
+@181496 PE (6, 14) finish its lut 
+@181496 PE (0, 20) finish its lut 
+@181496 PE (1, 21) finish its lut 
+@181496 PE (2, 22) finish its lut 
+@181496 PE (4, 24) finish its lut 
+@181496 PE (5, 25) finish its lut 
+@181496 PE (6, 26) finish its lut 
+@181496 PE (3, 23) finish its lut 
+@181497 PE (7, 15) finish its lut 
+@181498 PE (0, 19) finish its lut 
+@181498 PE (1, 20) finish its lut 
+@181498 PE (2, 21) finish its lut 
+@181498 PE (3, 22) finish its lut 
+@181498 PE (4, 23) finish its lut 
+@181498 PE (5, 24) finish its lut 
+@181498 PE (6, 25) finish its lut 
+@181500 PE (0, 18) finish its lut 
+@181500 PE (1, 19) finish its lut 
+@181500 PE (2, 20) finish its lut 
+@181500 PE (3, 21) finish its lut 
+@181500 PE (4, 22) finish its lut 
+@181500 PE (5, 23) finish its lut 
+@181500 PE (6, 24) finish its lut 
+@181501 PE (7, 13) finish its lut 
+@181502 PE (0, 17) finish its lut 
+@181502 PE (1, 18) finish its lut 
+@181502 PE (2, 19) finish its lut 
+@181502 PE (3, 20) finish its lut 
+@181502 PE (4, 21) finish its lut 
+@181502 PE (5, 22) finish its lut 
+@181502 PE (6, 23) finish its lut 
+@181503 PE (7, 12) finish its lut 
+@181503 PE (0, 16) finish its lut 
+@181504 PE (1, 17) finish its lut 
+@181504 PE (2, 18) finish its lut 
+@181504 PE (3, 19) finish its lut 
+@181504 PE (4, 20) finish its lut 
+@181504 PE (5, 21) finish its lut 
+@181504 PE (6, 22) finish its lut 
+@181505 PE (1, 16) finish its lut 
+@181506 PE (0, 15) finish its lut 
+@181506 PE (2, 17) finish its lut 
+@181506 PE (3, 18) finish its lut 
+@181506 PE (4, 19) finish its lut 
+@181506 PE (5, 20) finish its lut 
+@181506 PE (6, 21) finish its lut 
+@181507 PE (2, 16) finish its lut 
+@181508 PE (1, 15) finish its lut 
+@181508 PE (3, 17) finish its lut 
+@181508 PE (4, 18) finish its lut 
+@181508 PE (5, 19) finish its lut 
+@181508 PE (6, 20) finish its lut 
+@181509 PE (3, 16) finish its lut 
+@181510 PE (0, 13) finish its lut 
+@181510 PE (2, 15) finish its lut 
+@181510 PE (4, 17) finish its lut 
+@181510 PE (5, 18) finish its lut 
+@181510 PE (6, 19) finish its lut 
+@181511 PE (4, 16) finish its lut 
+@181512 PE (0, 12) finish its lut 
+@181512 PE (1, 13) finish its lut 
+@181512 PE (3, 15) finish its lut 
+@181512 PE (5, 17) finish its lut 
+@181512 PE (6, 18) finish its lut 
+@181513 PE (5, 16) finish its lut 
+@181514 PE (2, 13) finish its lut 
+@181514 PE (1, 12) finish its lut 
+@181514 PE (4, 15) finish its lut 
+@181514 PE (6, 17) finish its lut 
+@181515 PE (6, 16) finish its lut 
+@181516 PE (3, 13) finish its lut 
+@181516 PE (2, 12) finish its lut 
+@181516 PE (5, 15) finish its lut 
+@181518 PE (4, 13) finish its lut 
+@181518 PE (3, 12) finish its lut 
+@181518 PE (6, 15) finish its lut 
+@181520 PE (5, 13) finish its lut 
+@181520 PE (4, 12) finish its lut 
+@181522 PE (6, 13) finish its lut 
+@181522 PE (5, 12) finish its lut 
+@181524 PE (6, 12) finish its lut 
+@181539 PE (7, 14) finish its lut 
+@194856 Request to asynchronously stop simulation
+@194858 Stopping due to user request
+@194858 957 cycles since an instruction was executed, 1020 cycles since a wavelet landed
+@194858 Simulation used 483.32 seconds, init-time=1.15, total-time=484.47, cycles=194858, cyc/sec=403.16, tile-cyc/sec=249155.91, tile-cyc/sec-thread=3893.06
+@194858 CTF Stats: num_stalls_       =            0
+@194858 CTF Stats: num_wavelets      =      6107481
+@194858 CTF Stats: num_inst_dispatch =      9025668
+@194858 CTF Stats: num_inst_pipe     =     31298827
+@194858 CTF Stats: num_switch_pos    =            0

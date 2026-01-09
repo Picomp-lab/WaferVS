@@ -28,6 +28,7 @@ const mp       = @import_module("<message_passing>",
                       .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
 const simprint = @import_module("<simprint>", .{ .enable = true });
 const math = @import_module("<math>");
+const timestamp = @import_module("<time>");
 const INF_F32: f32 = math.POSITIVE_INF(f32);
 
 
@@ -65,8 +66,6 @@ fn tik(id: i16) void {
         timestamp.enable_tsc();
         timestamp.get_timestamp(&tsc_memcpy_start_buf);
     }
-    
-
 }
 
 fn toc(id: i16) void {
