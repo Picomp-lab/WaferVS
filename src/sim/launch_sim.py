@@ -1,4 +1,5 @@
 import json
+import atexit
 import os
 import struct
 import argparse
@@ -276,6 +277,8 @@ def main():
     rows_selector = config.hardware_layout["rows_selection"]
     rows_lut = config.hardware_layout["rows_lut"]
     rows_retrieval = config.hardware_layout["rows_retrieval"]
+    lut_start_y = rows_embed + rows_selector
+    scan_start_y = rows_embed + rows_selector + rows_lut
     
     # 嵌入参数
     embedding_dims = config.embedding_config["embedding_dimension"]
@@ -348,6 +351,7 @@ def main():
 
     runner.load()
     runner.run()
+    # atexit.register(lambda: runner.stop())
     
     # -------------------------------------------------------------------------- #
     # ------------------------------ Get symbols ------------------------------ #
@@ -473,7 +477,7 @@ def main():
     # for i in range(num_selector_pe):
     #     print(f"PE {i} hosts {centroids_per_pe[i]} centroids")
     # runner.call("tik",[0],nonblock=True)
-    runner.launch("tik", np.int16(-1), nonblock=True)
+    # runner.launch("tik", np.int16(-1), nonblock=True)
     runner.memcpy_h2d(
         symbol_num_centroids, centroids_per_pe_u32, 0, selector_start_y, width_computer, rows_selector, 1,
         streaming=False, data_type=io_dtype, order=memcpy_order, nonblock=False
@@ -488,7 +492,7 @@ def main():
     )
     print("send centroids successfully")
     # runner.call("toc",[0],nonblock=True)
-    runner.launch("toc", np.int16(-1), nonblock=True)
+    # runner.launch("toc", np.int16(-1), nonblock=True)
     selector_memcpy_time = np.zeros(3*WIDTH * rows_selector, dtype=np.float32)
     runner.memcpy_d2h(
         selector_memcpy_time, runner.get_id("selector_time_centroids_buf"), 0, selector_start_y, width_computer, rows_selector, 3,
@@ -524,6 +528,69 @@ def main():
 
 
     # -------------------------------------------------------------------------- #
+    # ------------------------------ Preload PQcode to Scan PEs ---------------- #
+    # -------------------------------------------------------------------------- #
+    # Build PQcode entries: [list_id, vec_id, codes...]
+    # Note: PQcode is preloaded once. Scan PEs filter by list_id at runtime.
+    index = faiss.read_index("data/ivf_pq_index.faiss")
+    pq = index.pq
+    m_pq = pq.M
+    assert m_pq == P, "PQ m mismatch with P parameter"
+
+    invlists = index.invlists
+    all_entries = []
+    for lid in range(index.nlist):
+        size = invlists.list_size(lid)
+        if size == 0:
+            continue
+        codes_ptr = invlists.get_codes(lid)
+        codes = faiss.rev_swig_ptr(codes_ptr, size * pq.M)
+        codes = np.array(codes, dtype=np.int16).reshape(size, pq.M)
+        ids_ptr = invlists.get_ids(lid)
+        ids = faiss.rev_swig_ptr(ids_ptr, size)
+        ids = np.array(ids, dtype=np.int64)
+        list_ids = np.full((size, 1), lid, dtype=np.int16)
+        # truncate vec_id to int16 to save PE memory
+        vec_ids = (ids % np.iinfo(np.int16).max).astype(np.int16).reshape(-1, 1)
+        entries = np.hstack([list_ids, vec_ids, codes])
+        all_entries.append(entries)
+
+    if len(all_entries) == 0:
+        pq_all = np.zeros((0, m_pq + 2), dtype=np.int16)
+    else:
+        pq_all = np.vstack(all_entries).astype(np.int16)
+
+    # derive prefetch_list / chunk_list to match layout
+    with open(faiss_config, "r") as f:
+        faiss_cfg = json.load(f)
+    SUB_SPACE = faiss_cfg["pq_params"]["m"]
+    CHUNKS = faiss_cfg["pq_params"]["chunks"]
+    NQ = faiss_cfg["vector_params"]["nq"]
+    MEM_LIMIT = 40 * 1024 - CHUNKS * SUB_SPACE * 4
+    TOTAL_MEM = WIDTH * rows_retrieval * MEM_LIMIT
+    prefetch_list = TOTAL_MEM // (nprobe * NQ * (SUB_SPACE + 1) * 4)
+    chunk_list = (nprobe * NQ) // (WIDTH * rows_retrieval)
+
+    # pack entries into per-PE buffers (row-major by PE)
+    per_pe = prefetch_list * chunk_list
+    total_slots = per_pe * WIDTH * rows_retrieval
+    if pq_all.shape[0] < total_slots:
+        pad = np.full((total_slots - pq_all.shape[0], m_pq + 2), -1, dtype=np.int16)
+        pq_all = np.vstack([pq_all, pad])
+    else:
+        pq_all = pq_all[:total_slots]
+
+    pq_all = pq_all.reshape(WIDTH * rows_retrieval, per_pe, m_pq + 2)
+    pq_all_flat = pq_all.reshape(-1).astype(np.int16)
+    pq_all_u32 = input_array_to_u32(pq_all_flat, 1, 1)
+    symbol_pq_codes = runner.get_id("PQcode")
+    runner.memcpy_h2d(
+        symbol_pq_codes, pq_all_u32, 0, scan_start_y, WIDTH, rows_retrieval, per_pe * (m_pq + 2),
+        streaming=False, data_type=MemcpyDataType.MEMCPY_16BIT, order=memcpy_order, nonblock=False
+    )
+    print("[PQ scan] Preloaded PQcode to scan PEs.")
+
+    # -------------------------------------------------------------------------- #
     # ------------------------------ Select IVF List---------------------------- #
     # -------------------------------------------------------------------------- #
     #TODO
@@ -535,27 +602,37 @@ def main():
 
     # Send the query to inference core
     query_embedding_list_u32 = input_array_to_u32(query_embedding_list.ravel(),1, 1)
-    runner.launch("tik", np.int16(0), nonblock=True)
+    # runner.launch("tik", np.int16(0), nonblock=True)
     runner.memcpy_h2d(
         symbol_queries, query_embedding_list_u32, 0, selector_start_y, width_computer, rows_selector, embedding_dims,
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
     print("[Selector] send query data success")
-    runner.launch("toc", np.int16(0), nonblock=True)
-    selector_memcpy_time = np.zeros(3*WIDTH * rows_selector, dtype=np.float32)
-    runner.memcpy_d2h(
-        selector_memcpy_time, runner.get_id("selector_time_memcpy_buf"), 0, selector_start_y, width_computer, rows_selector, 3,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
-    selector_memcpy_hwl = selector_memcpy_time.view(np.float32).reshape( WIDTH, rows_selector, 3)
-    selector_memcpy_time_count = []
-    for i in range(WIDTH):
-        for j in range(rows_selector):
-            selector_memcpy_time_count.append(calculate_cycles(selector_memcpy_hwl[i, j, :]))
+    # runner.launch("toc", np.int16(0), nonblock=True)
+    # selector_memcpy_time = np.zeros(3*WIDTH * rows_selector, dtype=np.float32)
+    # runner.memcpy_d2h(
+    #     selector_memcpy_time, runner.get_id("selector_time_memcpy_buf"), 0, selector_start_y, width_computer, rows_selector, 3,
+    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    # )
+    # selector_memcpy_hwl = selector_memcpy_time.view(np.float32).reshape( WIDTH, rows_selector, 3)
+    # selector_memcpy_time_count = []
+    # for i in range(WIDTH):
+    #     for j in range(rows_selector):
+    #         selector_memcpy_time_count.append(calculate_cycles(selector_memcpy_hwl[i, j, :]))
 
-    print("[Selector] Selector send query time count:", np.mean(selector_memcpy_time_count))
+    # print("[Selector] Selector send query time count:", np.mean(selector_memcpy_time_count))
+
+    # init/print starts for LUT and PQ regions explicitly
+    # runner.launch("start", np.int16(1),nonblock=False)
+    # try:
+    #     runner.launch("start", np.int16(1),nonblock=False)
+    #     # runner.launch("start", np.int16(2),nonblock=False)
+    # except Exception as e:
+    #     print(f"[WARN] lut_start/pq_start launch failed: {e}")
 
     runner.launch("start", np.int16(0), nonblock=False)
+
+    # runner.launch("pq_start", nonblock=False)
 
     # runner.launch("ivf_select", nonblock = False)
     # runner.launch("start_reduce", nonblock = False)
@@ -563,210 +640,79 @@ def main():
     # print("launch ivf_select successfully")
     # runner.task_wait(task_handle)
 
-    selector_result_array = np.zeros(nprobe * 2, dtype=np.float32)
-    selector_symbol = runner.get_id("local_topk_pairs")
-    runner.memcpy_d2h(
-        selector_result_array, selector_symbol, 0, selector_start_y, 1, 1, nprobe * 2,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
-    print("[Selector] fetch centroids successfully")
-    print(selector_result_array)
-    centroid_indices = selector_result_array[::2].astype(int)
-    # centroid_indices = [45, 97, 44, 4]
-    print("[Selector] 选中的 centroid 索引:", centroid_indices)
-    selected_centroids = centroids[centroid_indices]
-    print("[Selector] 提取的 centroid 向量形状:", selected_centroids.shape)
+    print("[Selector] selector finished; pipeline proceeds on-device.")
 
     # get the time breakdown
-    selector_total_time_buf32   = np.zeros((WIDTH*rows_selector*3), dtype=np.uint32)
-    selector_compute_time_buf32 = np.zeros((WIDTH*rows_selector*3), dtype=np.uint32)
-    selector_reduce_time_buf32  = np.zeros((WIDTH*rows_selector*3), dtype=np.uint32)
+    # selector_total_time_buf32   = np.zeros((WIDTH*rows_selector*3), dtype=np.uint32)
+    # selector_compute_time_buf32 = np.zeros((WIDTH*rows_selector*3), dtype=np.uint32)
+    # selector_reduce_time_buf32  = np.zeros((WIDTH*rows_selector*3), dtype=np.uint32)
 
-    symbol_selector_time_total = runner.get_id("selector_time_total_buf")
-    symbol_selector_time_compute = runner.get_id("selector_time_compute_buf")
-    symbol_selector_time_reduce = runner.get_id("selector_time_reduce_buf")
+    # symbol_selector_time_total = runner.get_id("selector_time_total_buf")
+    # symbol_selector_time_compute = runner.get_id("selector_time_compute_buf")
+    # symbol_selector_time_reduce = runner.get_id("selector_time_reduce_buf")
 
-    runner.memcpy_d2h(
-        selector_total_time_buf32, symbol_selector_time_total, 0, selector_start_y, WIDTH, rows_selector, 3,
-        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
-    )
-    runner.memcpy_d2h(
-        selector_compute_time_buf32, symbol_selector_time_compute, 0, selector_start_y, WIDTH, rows_selector, 3,
-        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
-    )
-    runner.memcpy_d2h(
-        selector_reduce_time_buf32, symbol_selector_time_reduce, 0, selector_start_y, WIDTH, rows_selector, 3,
-        streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
-    )   
-    timer_selector_compute_hwl = selector_compute_time_buf32.view(np.float32).reshape((WIDTH, rows_selector, 3))
-    timer_selector_reduce_hwl = selector_reduce_time_buf32.view(np.float32).reshape((WIDTH, rows_selector, 3))
-    timer_selector_total_hwl = selector_total_time_buf32.view(np.float32).reshape((WIDTH, rows_selector, 3))
+    # try:
+    #     runner.memcpy_d2h(
+    #         selector_total_time_buf32, symbol_selector_time_total, 0, selector_start_y, WIDTH, rows_selector, 3,
+    #         streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    #     )
+    #     runner.memcpy_d2h(
+    #         selector_compute_time_buf32, symbol_selector_time_compute, 0, selector_start_y, WIDTH, rows_selector, 3,
+    #         streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    #     )
+    #     runner.memcpy_d2h(
+    #         selector_reduce_time_buf32, symbol_selector_time_reduce, 0, selector_start_y, WIDTH, rows_selector, 3,
+    #         streaming=False, data_type=MemcpyDataType.MEMCPY_32BIT, order=memcpy_order, nonblock=False
+    #     )
+    # except RuntimeError as e:
+    #     print(f"[Selector] time readback failed: {e}")
+    # timer_selector_compute_hwl = selector_compute_time_buf32.view(np.float32).reshape((WIDTH, rows_selector, 3))
+    # timer_selector_reduce_hwl = selector_reduce_time_buf32.view(np.float32).reshape((WIDTH, rows_selector, 3))
+    # timer_selector_total_hwl = selector_total_time_buf32.view(np.float32).reshape((WIDTH, rows_selector, 3))
 
-    timer_selector_compute_hwl= timer_selector_compute_hwl.view(np.float32).reshape((WIDTH, rows_selector, 3))
-    timer_selector_reduce_hwl = timer_selector_reduce_hwl.view(np.float32).reshape((WIDTH, rows_selector, 3))
-    timer_selector_total_hwl = timer_selector_total_hwl.view(np.float32).reshape((WIDTH, rows_selector, 3))
+    # timer_selector_compute_hwl= timer_selector_compute_hwl.view(np.float32).reshape((WIDTH, rows_selector, 3))
+    # timer_selector_reduce_hwl = timer_selector_reduce_hwl.view(np.float32).reshape((WIDTH, rows_selector, 3))
+    # timer_selector_total_hwl = timer_selector_total_hwl.view(np.float32).reshape((WIDTH, rows_selector, 3))
 
-    selector_cycles_count = np.zeros((WIDTH, rows_selector, 3))
-    for i in range(WIDTH):
-        for j in range(rows_selector):
-            selector_cycles_count[i, j, 0] =  calculate_cycles(timer_selector_compute_hwl[i, j, :])
-            selector_cycles_count[i, j, 1] = calculate_cycles(timer_selector_reduce_hwl[i, j, :])
-            selector_cycles_count[i, j, 2] = calculate_cycles(timer_selector_total_hwl[i, j, :])
-    selector_cycles_mean = selector_cycles_count.mean(axis=(0, 1))
-    print("[Selector] Compute Cycles count:", selector_cycles_mean[0])
-    print("[Selector] Reduce Cycles count:", selector_cycles_mean[1])
-    print("[Selector] Total Cycles count:", selector_cycles_mean[2])
+    # selector_cycles_count = np.zeros((WIDTH, rows_selector, 3))
+    # for i in range(WIDTH):
+    #     for j in range(rows_selector):
+    #         selector_cycles_count[i, j, 0] =  calculate_cycles(timer_selector_compute_hwl[i, j, :])
+    #         selector_cycles_count[i, j, 1] = calculate_cycles(timer_selector_reduce_hwl[i, j, :])
+    #         selector_cycles_count[i, j, 2] = calculate_cycles(timer_selector_total_hwl[i, j, :])
+    # selector_cycles_mean = selector_cycles_count.mean(axis=(0, 1))
+    # print("[Selector] Compute Cycles count:", selector_cycles_mean[0])
+    # print("[Selector] Reduce Cycles count:", selector_cycles_mean[1])
+    # print("[Selector] Total Cycles count:", selector_cycles_mean[2])
 
     # -------------------------------------------------------------------------- #
-    # ------------------------------ LUT build--------------- #
+    # ------------------------------ LUT codebook preload ---------------------- #
     # -------------------------------------------------------------------------- #
-    # TODO 
-    ### set the parameter to config
-    m = 8
-    dsub = int(embedding_dims / m)
-    ## read the data set
-    index = faiss.read_index("data/ivf_pq_index.faiss")
-    pq = index.pq
-    ks = 1 << pq.nbits
-    print("[LUT] ks is ", ks)## the dimension of code
-    codebooks = faiss.vector_to_array(pq.centroids).reshape(pq.M, ks, pq.dsub)
-    print("[LUT] The shape of Codebook", codebooks.shape)
+    # m = 8
+    # dsub = int(embedding_dims / m)
+    # pq = index.pq
+    # ks = 1 << pq.nbits
+    # codebooks = faiss.vector_to_array(pq.centroids).reshape(pq.M, ks, pq.dsub)
 
-    
-    num_pe_lut = WIDTH * rows_lut
-    num_pe_group = num_pe_lut / m   ## PEs per group for lut
-    lut_start_y = rows_embed + rows_selector
-    chunk_len = int(ks / num_pe_group) 
-    num_codebook_chunks = int(chunk_len * dsub) ## number of data per PE receive
-    print("[LUT] chunk length is ", chunk_len)
-    print("[LUT] num of PE for lut: ", num_pe_lut)
-
-    ## prefetch the codebook data to the PE, each PE will receive chunk_len * dsub data, and each data is 16 bit
-    codebook_send = codebooks.ravel()
-    codebook_symbol = runner.get_id("codebook_chunk_flat")
-    runner.launch("tik",np.int16(-2),nonblock = True)
-    runner.memcpy_h2d(
-        codebook_symbol, codebook_send, 0, lut_start_y, WIDTH, rows_lut, num_codebook_chunks,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
-    
-    print("[LUT] codebook send successfully")
-    runner.launch("toc", np.int16(-2), nonblock=True)
-    lut_codebook_time = np.zeros(3*WIDTH * rows_lut, dtype=np.float32)
-    runner.memcpy_d2h(
-        lut_codebook_time, runner.get_id("lut_time_codebook_buf"), 0, lut_start_y, width_computer, rows_lut, 3,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
-    lut_codebook_hwl = lut_codebook_time.view(np.float32).reshape( WIDTH, rows_lut, 3)
-    lut_codebook_time_count = []
-    for i in range(WIDTH):
-        for j in range(rows_lut):
-            lut_codebook_time_count.append(calculate_cycles(lut_codebook_hwl[i, j, :]))
-
-    print("[LUT] Lut send codebook time count:", np.mean(lut_codebook_time_count))
-    
-    ######################################################
-
-    residuals = query_embedding[None, :] - selected_centroids
-    residuals_array = np.reshape(residuals, (m, nprobe, dsub))
-    residuals_array = np.repeat(residuals_array, repeats = num_pe_group, axis = 0)
-    residuals_array= residuals_array.ravel()
-
-    print("[LUT]  Shape of residuals_array is ", residuals_array.shape)
-    residuals_symbol = runner.get_id("residual")
-    runner.launch("tik", np.int16(1), nonblock=True)
-    runner.memcpy_h2d(
-        residuals_symbol, residuals_array, 0, lut_start_y, WIDTH, rows_lut, nprobe * dsub,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
-    runner.launch("toc", np.int16(1), nonblock=False)
-    lut_memcpy_time = np.zeros(3*WIDTH * rows_lut, dtype=np.float32)
-    runner.memcpy_d2h(
-        lut_memcpy_time, runner.get_id("lut_time_memcpy_buf"), 0, lut_start_y, WIDTH, rows_lut, 3,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
-    print("[LUT] send residuals successfully")
-
-    lut_memcpy_hwl= lut_memcpy_time.view(np.float32).reshape( WIDTH, rows_lut, 3)
-    lut_memcpy_time_count = []
-    for i in range(WIDTH):
-        for j in range(rows_lut):
-            lut_memcpy_time_count.append(calculate_cycles(lut_memcpy_hwl[i, j, :]))
-    print("[LUT] Lut send residual time count:", np.mean(lut_memcpy_time_count))
-
-    #########   launch the task
-    # runner.launch("build_lut", nonblock = False)
-    runner.launch("start", np.int16(1), nonblock=False)
-
-    print("launch lut builder successfully")
-
-    lut_compute_time = np.zeros(WIDTH * rows_lut * 3, dtype=np.float32)
-    lut_time_compute_symbol = runner.get_id("lut_time_compute")
-    runner.memcpy_d2h(
-        lut_compute_time, lut_time_compute_symbol, 0, lut_start_y, WIDTH, rows_lut, 3,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
-    lut_compute_time_hwl = lut_compute_time.view(np.float32).reshape(WIDTH, rows_lut, 3)
-    lut_average_compute_time = [WIDTH * rows_lut]
-    for i in range(WIDTH):
-        for j in range(rows_lut):
-            count_cycle = calculate_cycles(lut_compute_time_hwl[i, j, :])
-            lut_average_compute_time.append(count_cycle)
-    print("[LUT] Average compute cycles:", np.mean(lut_average_compute_time))
-
-    ## get the output
-    lut_result = np.zeros(nprobe * num_pe_lut * chunk_len, dtype=np.float32)
-    lut_symbol = runner.get_id("lut")
-    runner.memcpy_d2h(
-        lut_result, lut_symbol, 0, lut_start_y, WIDTH, rows_lut, nprobe * chunk_len,
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
-    lut_result = lut_result.reshape(num_pe_lut, nprobe,  chunk_len)
-    lut_reordered = np.transpose(lut_result, (1, 0, 2)).reshape(nprobe, num_pe_lut * chunk_len)
-    print("[LUT] shape of lut_reordered", lut_reordered.shape)
-    
-
-    print("[LUT]  get the result successfully")
+    # num_pe_lut = WIDTH * rows_lut
+    # num_pe_group = num_pe_lut / m
+    # lut_start_y = rows_embed + rows_selector
+    # chunk_len = int(ks / num_pe_group)
+    # num_codebook_chunks = int(chunk_len * dsub)
+    # codebook_send = codebooks.ravel()
+    # codebook_symbol = runner.get_id("codebook_chunk_flat")
+    # runner.memcpy_h2d(
+    #     codebook_symbol, codebook_send, 0, lut_start_y, WIDTH, rows_lut, num_codebook_chunks,
+    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
+    # )
+    # print("[LUT] codebook preloaded.")
 
 
 
     # -------------------------------------------------------------------------- #
     # ------------------------------ PQ Scan --------------- #
     # -------------------------------------------------------------------------- #
-
-    # TODO: Implement the PQ scan logic
-    # 1. Prepare the input data for the scan (done
-    # 2. Launch the scan kernel (done)
-    # 3. Retrieve the results (done)
-    scan_start_y = rows_embed + rows_selector + rows_lut
-
-    pq_codes, ids, offsets = load_pqcodes_for_lists(index, centroid_indices)
-    print("[PQ scan] Loaded PQ codes shape:", pq_codes.shape)
-    group_num = WIDTH * rows_retrieval // nprobe
-    print("[PQ scan] group num is ", group_num)
-    
-    ## load PQcode to the PE, initialize the list_id_array
-    symbol_pq_codes = runner.get_id("PQcode")
-    pq_codes_i16 = pq_codes.astype(np.int16) # Convert to int16 for transfer
-    pq_codes_grouped, chunk_len = split_and_replicate_pqcodes(pq_codes_i16, group_num, nprobe)
-    print("[PQ scan] PQ codes grouped shape:", pq_codes_grouped.shape)
-    pq_code_u32 = input_array_to_u32(pq_codes_grouped.ravel(), 1, 1)
-    runner.launch("tik", np.int16(2), nonblock=True)
-    runner.memcpy_h2d(
-        symbol_pq_codes, pq_code_u32, 0, scan_start_y, WIDTH, rows_retrieval, pq_codes_grouped.shape[1] * pq_codes_grouped.shape[2],
-        streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    )
-    # runner.launch("toc", np.int16(2), nonblock=False)
-    
-    # ## load the LUT to the PE
-    # symbol_lut_scan = runner.get_id("lut_scan")
-    # lut_repeated = np.tile(lut_reordered[None, :, :], (group_num, 1, 1))
-    # print("[PQ scan] The lookup table repeated shape: ", lut_repeated.shape)
-    # lut_reordered_flat = lut_repeated.ravel()
-    # runner.memcpy_h2d(
-    #     symbol_lut_scan, lut_reordered_flat, 0, scan_start_y, WIDTH, rows_retrieval, ks*m,
-    #     streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
-    # )
+    # Scan is triggered on-device after it receives list ids and LUT chunks.
     
 
     # # runner.launch("pq_scan_main", nonblock = False)

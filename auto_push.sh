@@ -9,8 +9,15 @@ if [ ! -d .git ]; then
 fi
 
 # 添加所有更改（排除 data/data_full）
-echo "添加所有更改的文件（排除 data/data_full）..."
-git add -A . -- ':!data/data_full' ':!data/data_full/**'
+echo "添加所有更改的文件（排除 data_full）..."
+git restore --staged data_full 2>/dev/null || true
+git add -A . -- ':!data_full' ':!data_full/**'
+
+# 如果没有可提交的更改，直接退出
+if git diff --cached --quiet; then
+  echo "没有可提交的更改。"
+  exit 0
+fi
 
 # 提交更改
 current_date=$(date +"%Y-%m-%d %H:%M:%S")

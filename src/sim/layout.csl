@@ -157,6 +157,8 @@ layout {
                 @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
                     .px = px,
                     .py = py,
+                    .pe_width = WIDTH,
+                    .pe_height = HEIGHT,
                     .x_start = 0,
                     .y_start = rows_embed,
                     .sub_width= WIDTH,
@@ -164,6 +166,10 @@ layout {
                     .dim = embedding_dims,
                     .num_centroids_per_pe = num_centroids_per_pe,
                     .nprobe=nprobe,
+                    .rows_lut = rows_lut,
+                    .rows_retrieval = rows_retrieval,
+                    .m = m,
+                    .sub_dim = sub_dim,
                     .memcpy_params = memcpy_params,
                 });
 
@@ -175,9 +181,31 @@ layout {
                     .py = py,
                     .sub_dim = sub_dim,
                     .nprobe = nprobe,
-                    .chunk_len = chunk_len
+                    .chunk_len = chunk_len,
+                    .width = WIDTH,
+                    .rows_lut = rows_lut,
+                    .rows_retrieval = rows_retrieval,
+                    .lut_start_y = rows_embed + rows_selector,
+                    .pe_width = WIDTH,
+                    .pe_height = HEIGHT,
+                    .m = m
                 });
             }else if(py < rows_embed+ rows_selector + rows_lut + rows_retrieval){
+                // @set_tile_code(px,py,"retrieval/lut_build.csl", .{
+                //     .memcpy_params = memcpy_params,
+                //     .px = px,
+                //     .py = py,
+                //     .sub_dim = sub_dim,
+                //     .nprobe = nprobe,
+                //     .chunk_len = chunk_len,
+                //     .width = WIDTH,
+                //     .rows_lut = rows_lut,
+                //     .rows_retrieval = rows_retrieval,
+                //     .lut_start_y = rows_embed + rows_selector,
+                //     .pe_width = WIDTH,
+                //     .pe_height = HEIGHT,
+                //     .m = m
+                // });
                 
                 @set_tile_code(px, py, "retrieval/pq_scan.csl", .{
                     .topk=topk,
@@ -185,13 +213,18 @@ layout {
                     .prefetch_list = prefetch_list,
                     .chunk_list = chunk_list,
                     .m= m,
+                    .nprobe = nprobe,
                     .ks = ks,
+                    .chunk_len = chunk_len,
+                    .rows_lut = rows_lut,
                     .px= px,
                     .py = py,
                     .x_start = 0,    
                     .y_start = scan_start,
                     .width = WIDTH,
                     .height = rows_retrieval,
+                    .pe_width = WIDTH,
+                    .pe_height = HEIGHT,
 
                 });
             }else{    //initialize communication for waferllm
@@ -287,6 +320,7 @@ layout {
     @export_name("lut_time_compute", [*]f32, true);
     @export_name("lut_time_memcpy_buf", [*]f32, true);
     @export_name("lut_time_codebook_buf", [*]f32, true);
+    @export_name("lut_start", fn()void);
 
 
     // export for retrieval
@@ -300,6 +334,7 @@ layout {
     @export_name("scan_time_reduce", [*]f32, true);
     @export_name("scan_time_total", [*]f32, true);
     @export_name("scan_time_memcpy_buf", [*]f32, true);
+    @export_name("pq_start", fn()void);
 
     @export_name("update_list",fn(i16,i16)void);
 

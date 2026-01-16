@@ -7,11 +7,11 @@
   },
   "hardware_layout": {
     "width": 8, 
-    "height": 46,
+    "height": 48,
     "rows_embedding": 4,
     "rows_selection": 8,
     "rows_lut": 32,
-    "rows_retrieval": 2
+    "rows_retrieval": 4
   },     
   "embedding_config": {
     "embedding_dimension": 384,

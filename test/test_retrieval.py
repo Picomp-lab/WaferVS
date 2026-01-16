@@ -34,7 +34,7 @@ def encode_query(query: str, tokenizer, model, device=DEVICE) -> np.ndarray:
     ).to(device)
     out = model(**enc)
     emb = mean_pooling(out, enc["attention_mask"])
-    return emb.cpu().numpy().astype("float32")  # 输出shape: (1, d)
+    return emb.cpu().numpy().astype(np.float32)  # 输出shape: (1, d)
 
 # -------------- 新增：加载元数据（chunk_id→原文映射） --------------
 class MetaDataLoader:
@@ -99,6 +99,8 @@ class WikiRetriever:
         """
         # 1. 编码查询
         query_emb = encode_query(query, self.tokenizer, self.model)
+        # Ensure FAISS gets a contiguous float32 numpy array
+        query_emb = np.ascontiguousarray(query_emb, dtype=np.float32)
         assert query_emb.shape == (1, self.d), f"查询嵌入维度错误：{query_emb.shape}"
         
         # 2. 执行FAISS检索（返回距离和对应的chunk_id）

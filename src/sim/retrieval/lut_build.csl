@@ -4,17 +4,25 @@ param py: i16;
 param sub_dim: i16;
 param nprobe: i16;
 param chunk_len: i16;
+param width: i16;
+param rows_lut: i16;
+param rows_retrieval: i16;
+param lut_start_y: i16;
+param m: i16;
+param pe_width: i16;
+param pe_height: i16;
 
-//input
+// input
 var codebook_chunk_flat: [chunk_len * sub_dim]f32 = @zeros([chunk_len * sub_dim]f32);
 var ptr_codebook_chunk_flat: [*]f32 = &codebook_chunk_flat;
 
-var residual_sub: [nprobe * sub_dim]f32 = @zeros([nprobe * sub_dim]f32);
+// one probe at a time
+var residual_sub: [sub_dim]f32 = @zeros([sub_dim]f32);
 var ptr_residual_sub: [*]f32 = &residual_sub;
 
 
 // output
-var lut: [nprobe * chunk_len]f32 = @zeros([nprobe * chunk_len]f32);
+var lut: [chunk_len]f32 = @zeros([chunk_len]f32);
 var ptr_lut: [*]f32 = &lut;
 
 //timer buffer
@@ -28,6 +36,44 @@ var ptr_time_compute: [*]f32 = &time_compute_f32;
 const simprint = @import_module("<simprint>", .{ .enable = true });
 const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
 const timestamp = @import_module("<time>");
+const mp = @import_module("<message_passing>", .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
+
+const in_q: input_queue = @get_input_queue(2);
+const data_recv_task_id: data_task_id =
+    if (@is_arch("wse3")) @get_data_task_id(in_q)
+    else @get_data_task_id(@get_color(2));
+
+const residual_msg_len: i16 = 2 + sub_dim;
+var residual_msg = @zeros([residual_msg_len]f32);
+var ptr_residual_msg: [*]f32 = &residual_msg;
+var residual_msg_count: i16 = 0;
+
+var lut_send: [3 + chunk_len]f32 = @zeros([3 + chunk_len]f32);
+var ptr_lut_send: [*]f32 = &lut_send;
+
+fn compute_lut_for_probe() void {
+    simprint.fmt("lut start", .{});
+    timestamp.enable_tsc();
+    timestamp.get_timestamp(&tsc_start_buf);
+    for (@range(i16, chunk_len)) |k| {
+        var acc: f32 = 0.0;
+        const row_off: i16 = k * sub_dim;
+        for (@range(i16, sub_dim)) |t| {
+            const cb = codebook_chunk_flat[row_off + t];
+            const diff = residual_sub[t] - cb;
+            acc += diff * diff;
+        }
+        lut[k] = acc;
+    }
+
+    simprint.fmt(
+        "PE ({d}, {d}) finish its lut ",
+        .{@as(u16,px), @as(u16, py)}
+    );
+    timestamp.get_timestamp(&tsc_end_buf);
+    timestamp.disable_tsc();
+    f_compute_timestamps();
+}
 
 
 // -------- Time buffer for memcpy --------
@@ -168,67 +214,84 @@ fn f_compute_timestamps() void {
 //     sys_mod.unblock_cmd_stream();
 
 // }
-fn start(id: i16) void {
-    if( id == @as(i16, 1)){
-    // =====  计算 LUT 段 =====
-        simprint.fmt("lut start", .{});
-        var diff: [sub_dim]f32;
-        var diff_dsd = @get_dsd(mem1d_dsd, .{
-            .base_address = &diff,
-            .extent = sub_dim,
-            .stride = 1
-        });
-        var residual_dsd = @get_dsd(mem1d_dsd, .{
-            .base_address = ptr_residual_sub,
-            .extent = sub_dim,
-            .stride = 1
-        });
-        var codebook_dsd = @get_dsd(mem1d_dsd,.{
-            .base_address = ptr_codebook_chunk_flat,
-            .extent = sub_dim,
-            .stride = 1 
-        });
-
-        timestamp.enable_tsc();
-        timestamp.get_timestamp(&tsc_start_buf);
-        // simprint.fmt("PE ({d}, {d}) timestamp start: {d} {d} {d}", .{@as(u16,px), @as(u16, py), tsc_start_buf[0], tsc_start_buf[1], tsc_start_buf[2]});
-        for (@range(i16, nprobe)) |p|{
-            for (@range(i16, chunk_len)) |k| {
-                var acc: f32 = 0.0;
-                @fsubs(diff_dsd, codebook_dsd, residual_dsd); // 差值
-                @fmuls(diff_dsd, diff_dsd, diff_dsd);  // 平方
-
-                //求和
-                for (@range(i16, sub_dim)) |t| {
-                    acc += diff[t];
-                }
-                lut[p*chunk_len+k] = acc;
-            }
-        }
-
-        simprint.fmt(
-            "PE ({d}, {d}) finish its lut ",
-            .{@as(u16,px), @as(u16, py)}
-        );
-        timestamp.get_timestamp(&tsc_end_buf);
-        timestamp.disable_tsc();
-        // simprint.fmt("PE ({d}, {d}) timestamp end: {d} {d} {d}", .{@as(u16,px), @as(u16, py), tsc_end_buf[0], tsc_end_buf[1], tsc_end_buf[2]});
-        f_compute_timestamps();
+task lut_receive(in_data: f32) void {
+    simprint.fmt("[LUT] data recieved",.{});
+    residual_msg[residual_msg_count] = in_data;
+    residual_msg_count += 1;
+    if (residual_msg_count < residual_msg_len) {
+        return;
     }
-   
-    sys_mod.unblock_cmd_stream();
 
+    residual_msg_count = 0;
+    if (@as(i16, residual_msg[0]) != 3) {
+        return;
+    }
+    const probe_id: i16 = @as(i16, residual_msg[1]);
+    if (probe_id < 0 or probe_id >= nprobe) {
+        return;
+    }
+    if (probe_id == 0) {
+        simprint.fmt("LUT PE({d},{d}) received residual for probe 0", .{@as(u16, px), @as(u16, py)});
+    }
+    for (@range(i16, sub_dim)) |t| {
+        residual_sub[t] = residual_msg[2 + t];
+    }
+    compute_lut_for_probe();
+
+    // send LUT chunk to scan PEs (per probe)
+    const lut_idx: i16 = (py - lut_start_y) * width + px;
+    const scan_start_y: i16 = lut_start_y + rows_lut;
+    lut_send[0] = @as(f32, 4); // TAG_LUT
+    lut_send[1] = @as(f32, probe_id);
+    lut_send[2] = @as(f32, lut_idx);
+    for (@range(i16, chunk_len)) |k| {
+        lut_send[3 + k] = lut[k];
+    }
+    for (@range(i16, rows_retrieval)) |ry| {
+        for (@range(i16, width)) |cx| {
+            const dest_x: i16 = cx;
+            const dest_y: i16 = scan_start_y + ry;
+            if (dest_x < 0 or dest_x >= pe_width or dest_y < 0 or dest_y >= pe_height) {
+                simprint.fmt("[LUT][WARN] illegal scan dest ({d},{d})", .{@as(u16, dest_x), @as(u16, dest_y)});
+                continue;
+            }
+            mp.send_message(@as(u16, dest_x), @as(u16, dest_y),
+                            ptr_lut_send, @as(u16, 3 + chunk_len), .{});
+        }
+    }
+    sys_mod.unblock_cmd_stream();
+}
+
+fn start(id: i16) void {
+    // keep existing entry for compatibility
+    simprint.fmt("[LUT] start PE({d},{d})", .{@as(u16, px), @as(u16, py)});
+    if (id == @as(i16, 1)) {
+        mp.init();
+        
+    }
+    sys_mod.unblock_cmd_stream();
+}
+
+fn lut_start() void {
+    mp.init();
+    simprint.fmt("[LUT] start PE({d},{d})", .{@as(u16, px), @as(u16, py)});
+    sys_mod.unblock_cmd_stream();
 }
 comptime {
     sys_mod.unblock_cmd_stream();
     @export_symbol(ptr_codebook_chunk_flat, "codebook_chunk_flat");
     @export_symbol(ptr_lut, "lut");
     @export_symbol(ptr_residual_sub, "residual");
-    @export_symbol(start);
     @export_symbol(ptr_time_compute, "lut_time_compute");
     @export_symbol(ptr_tsc_memcpy,   "lut_time_memcpy_buf");
     @export_symbol(ptr_tsc_codebook, "lut_time_codebook_buf");
     @export_symbol(tik);
     @export_symbol(toc);
+    @export_symbol(start);
+    @export_symbol(lut_start);
 
+}
+
+comptime {
+    @bind_data_task(lut_receive, data_recv_task_id);
 }

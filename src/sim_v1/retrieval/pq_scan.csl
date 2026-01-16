@@ -1,0 +1,397 @@
+//pq_scan.csl
+param topk: i16;
+param memcpy_params: comptime_struct;
+param prefetch_list: i16; // the num of clusters prefetch
+param chunk_list: i16; // the number of chunks each PE holds of one cluster
+param m: i16;
+// param in_group_id: i16;
+// param group_id: i16;
+param ks: i16;
+param px: i16;
+param py: i16;
+param x_start: i16;                 // subgrid global x start (inclusive)
+param y_start: i16;  
+param width: i16;
+param height: i16;
+
+var PQcode: [prefetch_list * chunk_list * (m+1) ]i16 = @zeros([prefetch_list * chunk_list * (m+1) ]i16);
+var ptr_PQcode: [*]i16 = &PQcode;
+var lut_scan: [ks * m]f32 = @zeros([ks * m]f32) ;
+var ptr_lut_scan: [*]f32 = &lut_scan;
+var local_topk_pairs: [topk * 2]f32 = @zeros([topk * 2]f32);
+var ptr_local_topk_pairs: [*]f32 = &local_topk_pairs;
+var recv_buffer: [topk * 2]f32 = @zeros([topk * 2]f32);
+var ptr_recv_buffer: [*]f32 = &recv_buffer;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const mp       = @import_module("<message_passing>",
+                      .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
+const simprint = @import_module("<simprint>", .{ .enable = true });
+const math = @import_module("<math>");
+const timestamp = @import_module("<time>");
+const INF_F32: f32 = math.POSITIVE_INF(f32);
+
+
+
+// Timestamp buffers
+var tsc_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_compute_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_reduce_end_buf = @zeros([timestamp.tsc_size_words]u16);
+
+var time_compute_f32 = @zeros([3]f32);
+var ptr_time_compute: [*]f32 = &time_compute_f32;
+var time_reduce_f32 = @zeros([3]f32);
+var ptr_time_reduce: [*]f32 = &time_reduce_f32;
+var time_total_f32 = @zeros([3]f32);
+var ptr_time_total: [*]f32 = &time_total_f32;
+
+// -------- Time buffer for memcpy --------
+
+var tsc_memcpy_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_f32 = @zeros([3]f32);
+var ptr_tsc_memcpy: [*]f32 = &tsc_memcpy_f32;
+
+
+inline fn dist_idx(idx: i16)  i16 { return idx * 2; }
+inline fn id_idx(idx: i16) i16 { return idx * 2 + 1; }
+
+fn recv_blocking_into(buf: anytype) void {
+    mp.recv_message(buf, .{ .unblock = @get_local_task_id(8) });
+}
+
+
+fn tik(id: i16) void {
+    if (id == 2) {
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_memcpy_start_buf);
+    }
+}
+
+fn toc(id: i16) void {
+    if (id == 2) {
+        timestamp.get_timestamp(&tsc_memcpy_end_buf);
+        timestamp.disable_tsc();
+        f_memcpy_timestamps();
+    }
+}
+
+
+fn f_compute_timestamps() void {
+    // Implementation for computing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_compute_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_compute_end_buf[0];
+    time_compute_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_compute_end_buf[1];
+    hi_ = tsc_compute_end_buf[2];
+    time_compute_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+fn f_reduce_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_compute_end_buf[0];
+    hi_ = tsc_compute_end_buf[1];
+    time_reduce_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_compute_end_buf[2];
+    hi_ = tsc_reduce_end_buf[0];
+    time_reduce_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_reduce_end_buf[1];
+    hi_ = tsc_reduce_end_buf[2];
+    time_reduce_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+fn f_total_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_total_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_reduce_end_buf[0];
+    time_total_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_reduce_end_buf[1];
+    hi_ = tsc_reduce_end_buf[2];
+    time_total_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+
+fn f_memcpy_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_memcpy_start_buf[0];
+    hi_ = tsc_memcpy_start_buf[1];
+    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_memcpy_start_buf[2];
+    hi_ = tsc_memcpy_end_buf[0];
+    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_memcpy_end_buf[1];
+    hi_ = tsc_memcpy_end_buf[2];
+    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+
+
+fn topk_init() void {
+
+    var i: i16 = 0;
+    while (i < topk): (i += 1) {
+        local_topk_pairs[dist_idx(i)] = INF_F32;
+        local_topk_pairs[id_idx(i)]   = -1.0;
+    }
+}
+
+fn topk_insert_sorted(dist: f32, id_val: f32) void {
+    // 快速路径：若最后一位还是 INF，说明还有空位；找到第一个 INF 插入
+    var i: i16 = 0;
+    while (i < topk): (i += 1) {
+        if (local_topk_pairs[dist_idx(i)] == INF_F32) {
+            // 找到空位：从后往前挪，给定序插入
+            var j: i16 = i;
+            while (j > 0 and dist < local_topk_pairs[dist_idx(j - 1)]): (j -= 1) {
+                local_topk_pairs[dist_idx(j)] = local_topk_pairs[dist_idx(j - 1)];
+                local_topk_pairs[id_idx(j)]   = local_topk_pairs[id_idx(j - 1)];
+            }
+            local_topk_pairs[dist_idx(j)] = dist;
+            local_topk_pairs[id_idx(j)]   = id_val;
+            return;
+        }
+    }
+    // 已满：若不优于最后一项，丢弃
+    if (dist >= local_topk_pairs[dist_idx(topk - 1)]) return;
+
+    // 需要插入：从后往前挪，覆盖最后一项
+    var k: i16 = topk - 1;
+    while (k > 0 and dist < local_topk_pairs[dist_idx(k - 1)]): (k -= 1) {
+        local_topk_pairs[dist_idx(k)] = local_topk_pairs[dist_idx(k - 1)];
+        local_topk_pairs[id_idx(k)]   = local_topk_pairs[id_idx(k - 1)];
+    }
+    local_topk_pairs[dist_idx(k)] = dist;
+    local_topk_pairs[id_idx(k)]   = id_val;
+}
+
+
+fn scan_pq() void {
+   
+    const total_items: i16 = prefetch_list * chunk_list;
+
+    // 初始化本地 TopK
+    topk_init();
+
+    // 主循环：扫描所有 (prefetch_list * chunk_list) 条 PQ 记录
+    var item: i16 = 0;
+    while (item < total_items): (item += 1) {
+        const base: i16 =  item * (m + 1);
+        const id_f: f32 =  @as(f32, PQcode[base + 0]);
+
+        // 累距离
+        var acc: f32 = 0.0;
+
+        var j: i16 = 0;
+        while (j < m): (j += 1) {
+            var code: i16 = PQcode[base + 1 + j];
+
+            // LUT 索引：列优先（第 j 个子量化器）* ks + 码字
+            // 保护一下：若 code 越界则跳过或夹到合法范围
+            var c: i16 = code;
+            if (c < 0) { c = 0; }
+            if (c >= ks) { c = ks - 1; }
+
+            const lut_idx: i16 =  j * ks + c;
+            acc += lut_scan[lut_idx];
+        }
+
+        // 插入到本地 TopK（升序：距离小更好）
+        topk_insert_sorted(acc, id_f);
+    }
+    simprint.fmt(
+        "scan complete",.{}
+    );
+    sys_mod.unblock_cmd_stream();
+}
+
+// ================================================================
+// Two-way TopK merge (A <- merge_k(A,B))
+// ================================================================
+
+fn merge_topk_pairs_inplace(A: [*]f32, B: [*]f32, k: i16) void {
+    var tmp: [topk * 2]f32 = @zeros([topk * 2]f32);
+    var ia: i16 = 0;
+    var ib: i16 = 0;
+    var it: i16 = 0;
+
+    while (it < k and ia < k and ib < k) : (it += 1) {
+        const da = A[dist_idx(ia)];
+        const db = B[dist_idx(ib)];
+        if (da <= db) {
+            tmp[id_idx(it)]   = A[id_idx(ia)];
+            tmp[dist_idx(it)] = da;
+            ia += 1;
+        } else {
+            tmp[id_idx(it)]   = B[id_idx(ib)];
+            tmp[dist_idx(it)] = db;
+            ib += 1;
+        }
+    }
+    while (it < k and ia < k) : (it += 1) {
+        tmp[id_idx(it)]   = A[id_idx(ia)];
+        tmp[dist_idx(it)] = A[dist_idx(ia)];
+        ia += 1;
+    }
+    while (it < k and ib < k) : (it += 1) {
+        tmp[id_idx(it)]   = B[id_idx(ib)];
+        tmp[dist_idx(it)] = B[dist_idx(ib)];
+        ib += 1;
+    }
+    for (@range(i16, k)) |i| {
+        A[id_idx(i)]   = tmp[id_idx(i)];
+        A[dist_idx(i)] = tmp[dist_idx(i)];
+    }
+}
+
+
+// ================================================================
+// 1D Row-wise binary tree reduction
+// ================================================================
+fn reduce_along_cols() void {
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+    if (lx < 0 or lx >= width or ly < 0 or ly >= height) return;
+
+    const K: u16 = @as(u16, topk * 2);
+    var stride: i16 = 1;
+    while (stride < width) : (stride <<= 1) {
+        const block = stride << 1;
+        const in_block_pos = lx % block;
+
+        if (in_block_pos == stride) {
+            const dest_col = px - stride;
+            mp.send_message(@as(u16, dest_col), @as(u16, py),
+                            ptr_local_topk_pairs, K, .{});
+            return;
+        } else if (in_block_pos == 0) {
+            const partner_local_x = lx + stride;
+            if (partner_local_x < width) {
+                recv_blocking_into(ptr_recv_buffer);
+                merge_topk_pairs_inplace(ptr_local_topk_pairs, ptr_recv_buffer, topk);
+            }
+        } else {
+            return;
+        }
+    }
+}
+
+// ================================================================
+// 1D Column-wise binary tree reduction
+// ================================================================
+fn reduce_along_rows() void {
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+    if (lx != 0 or ly < 0 or ly >= height) return;
+
+    const K: u16 = @as(u16, topk * 2);
+    var stride: i16 = 1;
+    while (stride < height) : (stride <<= 1) {
+        const block = stride << 1;
+        const in_block_pos = ly % block;
+
+        if (in_block_pos == stride) {
+            const dest_row = py - stride;
+            mp.send_message(@as(u16, px), @as(u16, dest_row),
+                            ptr_local_topk_pairs, K, .{});
+            return;
+        } else if (in_block_pos == 0) {
+            const partner_local_y = ly + stride;
+            if (partner_local_y < height) {
+                recv_blocking_into(ptr_recv_buffer);
+                merge_topk_pairs_inplace(ptr_local_topk_pairs, ptr_recv_buffer, topk);
+            }
+        } else {
+            return;
+        }
+    }
+}
+fn start(id: i16) void {
+    if( id == @as(i16, 2)) {
+        const lx: i16 = px - x_start;
+        const ly: i16 = py - y_start;
+        simprint.fmt(
+            "subPE ({d},{d}) pq_scan_start",.{@as(u16, lx), @as(u16, ly)}
+        );
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_start_buf);
+        if (lx < 0 or lx >= width or ly < 0 or ly >= height) return;
+
+        mp.init();
+        simprint.fmt(
+            "start to scan as subPE ({d},{d})",
+            .{@as(u16, lx), @as(u16, ly)}
+        );
+        scan_pq();
+        simprint.fmt(
+            "start to as subPE ({d},{d})",
+            .{@as(u16, lx),@as(u16, ly)}
+        );
+        timestamp.get_timestamp(&tsc_compute_end_buf);
+        reduce_along_cols();
+        simprint.fmt(
+            "subPE ({d},{d}) finish",
+            .{@as(u16, lx), @as(u16, ly)}
+        );
+        if (lx == 0) {
+            reduce_along_rows();
+        }
+
+        if (lx == 0 and ly == 0) {
+            simprint.fmt("PQ-Scan global TopK ready at root ({d},{d})",
+                .{@as(u16, px), @as(u16, py)});
+        }
+        timestamp.get_timestamp(&tsc_reduce_end_buf);
+        timestamp.disable_tsc();
+        f_compute_timestamps();
+        f_reduce_timestamps();
+        f_total_timestamps();
+    }
+
+    sys_mod.unblock_cmd_stream();
+}
+
+
+comptime {
+    @export_symbol(start);
+    @export_symbol(ptr_PQcode, "PQcode");
+    @export_symbol(ptr_lut_scan, "lut_scan");
+    @export_symbol(ptr_local_topk_pairs,"retrieval_topk");
+    @export_symbol(ptr_time_compute, "scan_time_compute");
+    @export_symbol(ptr_time_reduce, "scan_time_reduce");
+    @export_symbol(ptr_time_total, "scan_time_total");
+    @export_symbol(ptr_tsc_memcpy,          "scan_time_memcpy_buf");
+    @export_symbol(tik);
+    @export_symbol(toc);
+
+}
