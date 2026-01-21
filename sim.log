@@ -1,6 +1,6 @@
 @0 GITREV=9382352f0d2a12a202865fc1981160b16bd0666f, GITCLEAN=1
 @0 Create from elfs
-@0 dimX=15, dimY=50
+@0 dimX=15, dimY=34
 @0 Reading ELF file out/generated/default.elf
 @0 Reading ELF file out/generated/coord.elf
 @0 Reading ELF file out/bin/out_182_0.elf
@@ -8,110 +8,67 @@
 @0 Reading ELF file out/bin/out_159_0.elf
 @0 Reading ELF file out/bin/out_202_0.elf
 @0 Reading ELF file out/bin/out_19_0.elf
-@0 Reading ELF file out/bin/out_343_0.elf
-@0 Reading ELF file out/bin/out_287_0.elf
 @0 Reading ELF file out/bin/out_169_0.elf
 @0 Reading ELF file out/bin/out_140_0.elf
-@0 Reading ELF file out/bin/out_288_0.elf
-@0 Reading ELF file out/bin/out_270_0.elf
 @0 Reading ELF file out/bin/out_186_0.elf
 @0 Reading ELF file out/bin/out_185_0.elf
 @0 Reading ELF file out/bin/out_17_0.elf
 @0 Reading ELF file out/bin/out_180_0.elf
-@0 Reading ELF file out/bin/out_247_0.elf
-@0 Reading ELF file out/bin/out_299_0.elf
-@0 Reading ELF file out/bin/out_298_0.elf
 @0 Reading ELF file out/bin/out_181_0.elf
 @0 Reading ELF file out/bin/out_87_0.elf
-@0 Reading ELF file out/bin/out_261_0.elf
 @0 Reading ELF file out/bin/out_94_0.elf
 @0 Reading ELF file out/bin/out_27_0.elf
 @0 Reading ELF file out/bin/out_143_0.elf
 @0 Reading ELF file out/bin/out_31_0.elf
-@0 Reading ELF file out/bin/out_325_0.elf
 @0 Reading ELF file out/bin/out_18_0.elf
-@0 Reading ELF file out/bin/out_278_0.elf
 @0 Reading ELF file out/bin/out_174_0.elf
 @0 Reading ELF file out/bin/out_197_0.elf
 @0 Reading ELF file out/bin/out_149_0.elf
-@0 Reading ELF file out/bin/out_289_0.elf
-@0 Reading ELF file out/bin/out_308_0.elf
 @0 Reading ELF file out/bin/out_194_0.elf
 @0 Reading ELF file out/bin/out_191_0.elf
-@0 Reading ELF file out/bin/out_267_0.elf
-@0 Reading ELF file out/bin/out_250_0.elf
-@0 Reading ELF file out/bin/out_264_0.elf
 @0 Reading ELF file out/bin/out_147_0.elf
 @0 Reading ELF file out/bin/out_179_0.elf
-@0 Reading ELF file out/bin/out_244_0.elf
 @0 Reading ELF file out/bin/out_85_0.elf
-@0 Reading ELF file out/bin/out_316_0.elf
 @0 Reading ELF file out/bin/out_5_0.elf
-@0 Reading ELF file out/bin/out_301_0.elf
-@0 Reading ELF file out/bin/out_291_0.elf
 @0 Reading ELF file out/bin/out_223_0.elf
-@0 Reading ELF file out/bin/out_263_0.elf
 @0 Reading ELF file out/bin/out_48_0.elf
-@0 Reading ELF file out/bin/out_262_0.elf
 @0 Reading ELF file out/bin/out_102_0.elf
 @0 Reading ELF file out/bin/out_130_0.elf
 @0 Reading ELF file out/bin/out_144_0.elf
 @0 Reading ELF file out/bin/out_177_0.elf
 @0 Reading ELF file out/bin/out_76_0.elf
 @0 Reading ELF file out/bin/out_175_0.elf
-@0 Reading ELF file out/bin/out_246_0.elf
-@0 Reading ELF file out/bin/out_232_0.elf
-@0 Reading ELF file out/bin/out_281_0.elf
 @0 Reading ELF file out/bin/out_6_0.elf
-@0 Reading ELF file out/bin/out_320_0.elf
-@0 Reading ELF file out/bin/out_266_0.elf
 @0 Reading ELF file out/bin/out_98_0.elf
-@0 Reading ELF file out/bin/out_272_0.elf
 @0 Reading ELF file out/bin/out_125_0.elf
 @0 Reading ELF file out/bin/out_132_0.elf
 @0 Reading ELF file out/bin/out_72_0.elf
-@0 Reading ELF file out/bin/out_284_0.elf
 @0 Reading ELF file out/bin/out_117_0.elf
-@0 Reading ELF file out/bin/out_326_0.elf
 @0 Reading ELF file out/bin/out_114_0.elf
 @0 Reading ELF file out/bin/out_37_0.elf
-@0 Reading ELF file out/bin/out_339_0.elf
-@0 Reading ELF file out/bin/out_300_0.elf
-@0 Reading ELF file out/bin/out_258_0.elf
 @0 Reading ELF file out/bin/out_54_0.elf
-@0 Reading ELF file out/bin/out_352_0.elf
 @0 Reading ELF file out/bin/out_137_0.elf
-@0 Reading ELF file out/bin/out_276_0.elf
 @0 Reading ELF file out/bin/out_155_0.elf
 @0 Reading ELF file out/bin/out_88_0.elf
-@0 Reading ELF file out/bin/out_254_0.elf
 @0 Reading ELF file out/bin/out_44_0.elf
 @0 Reading ELF file out/bin/out_145_0.elf
-@0 Reading ELF file out/bin/out_240_0.elf
 @0 Reading ELF file out/bin/out_26_0.elf
 @0 Reading ELF file out/bin/out_184_0.elf
-@0 Reading ELF file out/bin/out_333_0.elf
 @0 Reading ELF file out/bin/out_56_0.elf
 @0 Reading ELF file out/bin/out_171_0.elf
 @0 Reading ELF file out/bin/out_77_0.elf
-@0 Reading ELF file out/bin/out_331_0.elf
-@0 Reading ELF file out/bin/out_314_0.elf
 @0 Reading ELF file out/bin/out_199_0.elf
 @0 Reading ELF file out/bin/out_25_0.elf
 @0 Reading ELF file out/bin/out_49_0.elf
 @0 Reading ELF file out/bin/out_38_0.elf
 @0 Reading ELF file out/bin/out_135_0.elf
 @0 Reading ELF file out/bin/out_211_0.elf
-@0 Reading ELF file out/bin/out_286_0.elf
 @0 Reading ELF file out/bin/out_81_0.elf
-@0 Reading ELF file out/bin/out_330_0.elf
 @0 Reading ELF file out/bin/out_79_0.elf
 @0 Reading ELF file out/bin/out_113_0.elf
-@0 Reading ELF file out/bin/out_274_0.elf
 @0 Reading ELF file out/bin/out_16_0.elf
 @0 Reading ELF file out/bin/out_95_0.elf
 @0 Reading ELF file out/bin/out_178_0.elf
-@0 Reading ELF file out/bin/out_344_0.elf
 @0 Reading ELF file out/bin/out_108_0.elf
 @0 Reading ELF file out/bin/out_55_0.elf
 @0 Reading ELF file out/bin/out_59_0.elf
@@ -119,112 +76,65 @@
 @0 Reading ELF file out/bin/out_131_0.elf
 @0 Reading ELF file out/bin/out_99_0.elf
 @0 Reading ELF file out/bin/out_63_0.elf
-@0 Reading ELF file out/bin/out_297_0.elf
-@0 Reading ELF file out/bin/out_342_0.elf
 @0 Reading ELF file out/bin/out_219_0.elf
-@0 Reading ELF file out/bin/out_345_0.elf
 @0 Reading ELF file out/bin/out_7_0.elf
 @0 Reading ELF file out/bin/out_50_0.elf
 @0 Reading ELF file out/bin/out_189_0.elf
 @0 Reading ELF file out/bin/out_112_0.elf
 @0 Reading ELF file out/bin/out_146_0.elf
-@0 Reading ELF file out/bin/out_242_0.elf
 @0 Reading ELF file out/bin/out_39_0.elf
 @0 Reading ELF file out/bin/out_158_0.elf
-@0 Reading ELF file out/bin/out_346_0.elf
-@0 Reading ELF file out/bin/out_273_0.elf
 @0 Reading ELF file out/bin/out_222_0.elf
-@0 Reading ELF file out/bin/out_277_0.elf
-@0 Reading ELF file out/bin/out_251_0.elf
 @0 Reading ELF file out/bin/out_156_0.elf
-@0 Reading ELF file out/bin/out_348_0.elf
 @0 Reading ELF file out/bin/out_127_0.elf
-@0 Reading ELF file out/bin/out_334_0.elf
-@0 Reading ELF file out/bin/out_265_0.elf
 @0 Reading ELF file out/bin/out_109_0.elf
-@0 Reading ELF file out/bin/out_329_0.elf
 @0 Reading ELF file out/bin/out_84_0.elf
-@0 Reading ELF file out/bin/out_233_0.elf
 @0 Reading ELF file out/bin/out_193_0.elf
 @0 Reading ELF file out/bin/out_21_0.elf
 @0 Reading ELF file out/bin/out_64_0.elf
-@0 Reading ELF file out/bin/out_321_0.elf
-@0 Reading ELF file out/bin/out_279_0.elf
 @0 Reading ELF file out/bin/out_74_0.elf
-@0 Reading ELF file out/bin/out_280_0.elf
-@0 Reading ELF file out/bin/out_337_0.elf
-@0 Reading ELF file out/bin/out_327_0.elf
-@0 Reading ELF file out/bin/out_243_0.elf
-@0 Reading ELF file out/bin/out_235_0.elf
 @0 Reading ELF file out/bin/out_213_0.elf
-@0 Reading ELF file out/bin/out_245_0.elf
-@0 Reading ELF file out/bin/out_259_0.elf
 @0 Reading ELF file out/bin/out_212_0.elf
 @0 Reading ELF file out/bin/out_0_0.elf
 @0 Reading ELF file out/bin/out_196_0.elf
-@0 Reading ELF file out/bin/out_255_0.elf
 @0 Reading ELF file out/bin/out_221_0.elf
 @0 Reading ELF file out/bin/out_24_0.elf
 @0 Reading ELF file out/bin/out_65_0.elf
 @0 Reading ELF file out/bin/out_214_0.elf
 @0 Reading ELF file out/bin/out_209_0.elf
-@0 Reading ELF file out/bin/out_336_0.elf
 @0 Reading ELF file out/bin/out_110_0.elf
 @0 Reading ELF file out/bin/out_115_0.elf
 @0 Reading ELF file out/bin/out_129_0.elf
 @0 Reading ELF file out/bin/out_208_0.elf
 @0 Reading ELF file out/bin/out_187_0.elf
-@0 Reading ELF file out/bin/out_353_0.elf
 @0 Reading ELF file out/bin/out_107_0.elf
 @0 Reading ELF file out/bin/out_151_0.elf
-@0 Reading ELF file out/bin/out_350_0.elf
 @0 Reading ELF file out/bin/out_40_0.elf
 @0 Reading ELF file out/bin/out_58_0.elf
 @0 Reading ELF file out/bin/out_75_0.elf
-@0 Reading ELF file out/bin/out_228_0.elf
 @0 Reading ELF file out/bin/out_66_0.elf
 @0 Reading ELF file out/bin/out_133_0.elf
 @0 Reading ELF file out/bin/out_224_0.elf
-@0 Reading ELF file out/bin/out_341_0.elf
-@0 Reading ELF file out/bin/out_312_0.elf
-@0 Reading ELF file out/bin/out_253_0.elf
 @0 Reading ELF file out/bin/out_71_0.elf
 @0 Reading ELF file out/bin/out_167_0.elf
 @0 Reading ELF file out/bin/out_128_0.elf
-@0 Reading ELF file out/bin/out_237_0.elf
 @0 Reading ELF file out/bin/out_200_0.elf
-@0 Reading ELF file out/bin/out_313_0.elf
 @0 Reading ELF file out/bin/out_176_0.elf
 @0 Reading ELF file out/bin/out_136_0.elf
-@0 Reading ELF file out/bin/out_271_0.elf
-@0 Reading ELF file out/bin/out_306_0.elf
 @0 Reading ELF file out/bin/out_73_0.elf
-@0 Reading ELF file out/bin/out_248_0.elf
-@0 Reading ELF file out/bin/out_311_0.elf
-@0 Reading ELF file out/bin/out_315_0.elf
-@0 Reading ELF file out/bin/out_236_0.elf
-@0 Reading ELF file out/bin/out_317_0.elf
 @0 Reading ELF file out/bin/out_60_0.elf
-@0 Reading ELF file out/bin/out_268_0.elf
-@0 Reading ELF file out/bin/out_354_0.elf
 @0 Reading ELF file out/bin/out_139_0.elf
-@0 Reading ELF file out/bin/out_328_0.elf
 @0 Reading ELF file out/bin/out_11_0.elf
-@0 Reading ELF file out/bin/out_290_0.elf
 @0 Reading ELF file out/bin/out_215_0.elf
 @0 Reading ELF file out/bin/out_23_0.elf
-@0 Reading ELF file out/bin/out_234_0.elf
 @0 Reading ELF file out/bin/out_192_0.elf
 @0 Reading ELF file out/bin/out_90_0.elf
-@0 Reading ELF file out/bin/out_319_0.elf
 @0 Reading ELF file out/bin/out_43_0.elf
 @0 Reading ELF file out/bin/out_93_0.elf
 @0 Reading ELF file out/bin/out_120_0.elf
 @0 Reading ELF file out/bin/out_103_0.elf
 @0 Reading ELF file out/bin/out_152_0.elf
 @0 Reading ELF file out/bin/out_13_0.elf
-@0 Reading ELF file out/bin/out_324_0.elf
-@0 Reading ELF file out/bin/out_304_0.elf
 @0 Reading ELF file out/bin/out_134_0.elf
 @0 Reading ELF file out/bin/out_68_0.elf
 @0 Reading ELF file out/bin/out_168_0.elf
@@ -232,17 +142,11 @@
 @0 Reading ELF file out/bin/out_206_0.elf
 @0 Reading ELF file out/bin/out_190_0.elf
 @0 Reading ELF file out/bin/out_173_0.elf
-@0 Reading ELF file out/bin/out_305_0.elf
 @0 Reading ELF file out/bin/out_101_0.elf
-@0 Reading ELF file out/bin/out_309_0.elf
 @0 Reading ELF file out/bin/out_166_0.elf
 @0 Reading ELF file out/bin/out_28_0.elf
-@0 Reading ELF file out/bin/out_260_0.elf
 @0 Reading ELF file out/bin/out_47_0.elf
 @0 Reading ELF file out/bin/out_67_0.elf
-@0 Reading ELF file out/bin/out_231_0.elf
-@0 Reading ELF file out/bin/out_351_0.elf
-@0 Reading ELF file out/bin/out_347_0.elf
 @0 Reading ELF file out/bin/out_33_0.elf
 @0 Reading ELF file out/bin/out_12_0.elf
 @0 Reading ELF file out/bin/out_106_0.elf
@@ -253,30 +157,19 @@
 @0 Reading ELF file out/bin/out_83_0.elf
 @0 Reading ELF file out/bin/out_52_0.elf
 @0 Reading ELF file out/bin/out_86_0.elf
-@0 Reading ELF file out/bin/out_296_0.elf
 @0 Reading ELF file out/bin/out_97_0.elf
 @0 Reading ELF file out/bin/out_138_0.elf
 @0 Reading ELF file out/bin/out_119_0.elf
-@0 Reading ELF file out/bin/out_252_0.elf
 @0 Reading ELF file out/bin/out_226_0.elf
-@0 Reading ELF file out/bin/out_292_0.elf
 @0 Reading ELF file out/bin/out_30_0.elf
-@0 Reading ELF file out/bin/out_295_0.elf
-@0 Reading ELF file out/bin/out_293_0.elf
-@0 Reading ELF file out/bin/out_282_0.elf
 @0 Reading ELF file out/bin/out_126_0.elf
 @0 Reading ELF file out/bin/out_41_0.elf
-@0 Reading ELF file out/bin/out_322_0.elf
 @0 Reading ELF file out/bin/out_8_0.elf
 @0 Reading ELF file out/bin/out_210_0.elf
 @0 Reading ELF file out/bin/out_141_0.elf
-@0 Reading ELF file out/bin/out_285_0.elf
-@0 Reading ELF file out/bin/out_227_0.elf
 @0 Reading ELF file out/bin/out_34_0.elf
 @0 Reading ELF file out/bin/out_183_0.elf
 @0 Reading ELF file out/bin/out_148_0.elf
-@0 Reading ELF file out/bin/out_335_0.elf
-@0 Reading ELF file out/bin/out_332_0.elf
 @0 Reading ELF file out/bin/out_207_0.elf
 @0 Reading ELF file out/bin/out_205_0.elf
 @0 Reading ELF file out/bin/out_61_0.elf
@@ -290,72 +183,51 @@
 @0 Reading ELF file out/bin/out_62_0.elf
 @0 Reading ELF file out/bin/out_105_0.elf
 @0 Reading ELF file out/bin/out_154_0.elf
-@0 Reading ELF file out/bin/out_323_0.elf
-@0 Reading ELF file out/bin/out_338_0.elf
 @0 Reading ELF file out/bin/out_164_0.elf
-@0 Reading ELF file out/bin/out_256_0.elf
-@0 Reading ELF file out/bin/out_283_0.elf
 @0 Reading ELF file out/bin/out_2_0.elf
-@0 Reading ELF file out/bin/out_238_0.elf
 @0 Reading ELF file out/bin/out_69_0.elf
 @0 Reading ELF file out/bin/out_91_0.elf
-@0 Reading ELF file out/bin/out_230_0.elf
 @0 Reading ELF file out/bin/out_162_0.elf
 @0 Reading ELF file out/bin/out_4_0.elf
 @0 Reading ELF file out/bin/out_160_0.elf
 @0 Reading ELF file out/bin/out_153_0.elf
 @0 Reading ELF file out/bin/out_188_0.elf
-@0 Reading ELF file out/bin/out_340_0.elf
 @0 Reading ELF file out/bin/out_216_0.elf
 @0 Reading ELF file out/bin/out_203_0.elf
-@0 Reading ELF file out/bin/out_257_0.elf
 @0 Reading ELF file out/bin/out_42_0.elf
 @0 Reading ELF file out/bin/out_29_0.elf
 @0 Reading ELF file out/bin/out_150_0.elf
 @0 Reading ELF file out/bin/out_104_0.elf
 @0 Reading ELF file out/bin/out_89_0.elf
 @0 Reading ELF file out/bin/out_195_0.elf
-@0 Reading ELF file out/bin/out_239_0.elf
 @0 Reading ELF file out/bin/out_225_0.elf
-@0 Reading ELF file out/bin/out_229_0.elf
 @0 Reading ELF file out/bin/out_163_0.elf
 @0 Reading ELF file out/bin/out_45_0.elf
-@0 Reading ELF file out/bin/out_303_0.elf
 @0 Reading ELF file out/bin/out_53_0.elf
 @0 Reading ELF file out/bin/out_70_0.elf
 @0 Reading ELF file out/bin/out_10_0.elf
 @0 Reading ELF file out/bin/out_116_0.elf
-@0 Reading ELF file out/bin/out_269_0.elf
 @0 Reading ELF file out/bin/out_124_0.elf
 @0 Reading ELF file out/bin/out_36_0.elf
-@0 Reading ELF file out/bin/out_349_0.elf
 @0 Reading ELF file out/bin/out_170_0.elf
 @0 Reading ELF file out/bin/out_142_0.elf
 @0 Reading ELF file out/bin/out_218_0.elf
 @0 Reading ELF file out/bin/out_15_0.elf
-@0 Reading ELF file out/bin/out_307_0.elf
 @0 Reading ELF file out/bin/out_35_0.elf
 @0 Reading ELF file out/bin/out_118_0.elf
 @0 Reading ELF file out/bin/out_9_0.elf
 @0 Reading ELF file out/bin/out_111_0.elf
 @0 Reading ELF file out/bin/out_204_0.elf
-@0 Reading ELF file out/bin/out_318_0.elf
-@0 Reading ELF file out/bin/out_249_0.elf
-@0 Reading ELF file out/bin/out_275_0.elf
 @0 Reading ELF file out/bin/out_217_0.elf
-@0 Reading ELF file out/bin/out_302_0.elf
 @0 Reading ELF file out/bin/out_220_0.elf
 @0 Reading ELF file out/bin/out_100_0.elf
 @0 Reading ELF file out/bin/out_51_0.elf
 @0 Reading ELF file out/bin/out_1_0.elf
-@0 Reading ELF file out/bin/out_294_0.elf
 @0 Reading ELF file out/bin/out_80_0.elf
 @0 Reading ELF file out/bin/out_123_0.elf
 @0 Reading ELF file out/bin/out_121_0.elf
-@0 Reading ELF file out/bin/out_241_0.elf
 @0 Reading ELF file out/bin/out_32_0.elf
 @0 Reading ELF file out/bin/out_14_0.elf
-@0 Reading ELF file out/bin/out_310_0.elf
 @0 Reading ELF file out/bin/out_201_0.elf
 @0 Reading ELF file out/bin/out_3_0.elf
 @0 Reading ELF file out/east/bin/out_3_0.elf
@@ -378,29 +250,29 @@
 @0 Reading ELF file out/east/bin/out_6_0.elf
 @0 Reading ELF file out/east/bin/out_17_0.elf
 @0 Reading ELF file out/east/bin/out_14_0.elf
-@0 Reading ELF file out/west/bin/out_17_0.elf
-@0 Reading ELF file out/west/bin/out_11_0.elf
-@0 Reading ELF file out/west/bin/out_13_0.elf
-@0 Reading ELF file out/west/bin/out_9_0.elf
-@0 Reading ELF file out/west/bin/out_1_0.elf
 @0 Reading ELF file out/west/bin/out_3_0.elf
-@0 Reading ELF file out/west/bin/out_19_0.elf
 @0 Reading ELF file out/west/bin/out_15_0.elf
-@0 Reading ELF file out/west/bin/out_7_0.elf
-@0 Reading ELF file out/west/bin/out_2_0.elf
-@0 Reading ELF file out/west/bin/out_5_0.elf
-@0 Reading ELF file out/west/bin/out_8_0.elf
-@0 Reading ELF file out/west/bin/out_6_0.elf
-@0 Reading ELF file out/west/bin/out_16_0.elf
-@0 Reading ELF file out/west/bin/out_12_0.elf
-@0 Reading ELF file out/west/bin/out_4_0.elf
+@0 Reading ELF file out/west/bin/out_19_0.elf
 @0 Reading ELF file out/west/bin/out_10_0.elf
+@0 Reading ELF file out/west/bin/out_16_0.elf
+@0 Reading ELF file out/west/bin/out_8_0.elf
+@0 Reading ELF file out/west/bin/out_7_0.elf
+@0 Reading ELF file out/west/bin/out_9_0.elf
+@0 Reading ELF file out/west/bin/out_2_0.elf
+@0 Reading ELF file out/west/bin/out_13_0.elf
+@0 Reading ELF file out/west/bin/out_1_0.elf
+@0 Reading ELF file out/west/bin/out_12_0.elf
 @0 Reading ELF file out/west/bin/out_0_0.elf
+@0 Reading ELF file out/west/bin/out_4_0.elf
+@0 Reading ELF file out/west/bin/out_11_0.elf
+@0 Reading ELF file out/west/bin/out_5_0.elf
+@0 Reading ELF file out/west/bin/out_6_0.elf
+@0 Reading ELF file out/west/bin/out_17_0.elf
 @0 Reading ELF file out/west/bin/out_14_0.elf
 @0 Reading ELF file out/west/bin/out_18_0.elf
 @0 Reading ELF file out/generated/MEMCPY_XY_ROUTES.elf
-@0 Invocation key is: sim8226F60C13C615B27B4516C898280CA1
-@0 Plan key is: planD78ACA5C8BFCAF31030804C0BF485962
+@0 Invocation key is: sim2576DB3810C5A6F1949F1B73A7A196FD
+@0 Plan key is: planB9B9E74D97A81D156527BD09E7A0162B
 @0 SimTraceCtf, flags:  wavelets=0 landing=1 inst=1 switch_positions=0 stalls=1
 @0 P0.0 (nul) tile trace flag: inst_trace,landing,stalls
 @0 P1.0 (nul) tile trace flag: inst_trace,landing,stalls
@@ -536,8 +408,8 @@
 @0 P11.8 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P12.8 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P13.8 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.8 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.9 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.8 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P0.9 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P1.9 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P2.9 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P3.9 (hwtile) tile trace flag: inst_trace,landing,stalls
@@ -596,8 +468,8 @@
 @0 P11.12 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P12.12 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P13.12 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.12 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P0.13 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P14.12 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.13 (nul) tile trace flag: inst_trace,landing,stalls
 @0 P1.13 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P2.13 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P3.13 (hwtile) tile trace flag: inst_trace,landing,stalls
@@ -656,8 +528,8 @@
 @0 P11.16 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P12.16 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P13.16 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.16 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.17 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.16 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P0.17 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P1.17 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P2.17 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P3.17 (hwtile) tile trace flag: inst_trace,landing,stalls
@@ -881,8 +753,8 @@
 @0 P11.31 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P12.31 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P13.31 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.31 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.32 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.31 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P0.32 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P1.32 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P2.32 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P3.32 (hwtile) tile trace flag: inst_trace,landing,stalls
@@ -896,262 +768,22 @@
 @0 P11.32 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P12.32 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P13.32 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.32 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.32 (hwtile) tile trace flag: inst_trace,landing,stalls
 @0 P0.33 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.33 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.33 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P1.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P2.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P3.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P4.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P5.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P6.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P7.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P8.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P9.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P10.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P11.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P12.33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P13.33 (nul) tile trace flag: inst_trace,landing,stalls
 @0 P14.33 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.34 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.34 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.34 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.35 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.35 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.35 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.36 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.36 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P0.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P1.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.37 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.37 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.38 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.38 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.38 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.39 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.39 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.39 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.40 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.40 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.40 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.41 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.41 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.41 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.42 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.42 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.42 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.43 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.43 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.43 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.44 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.44 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.44 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.45 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.45 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.45 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.46 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.46 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.46 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P0.47 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.47 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P0.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P1.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P2.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P3.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P4.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P5.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P6.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P7.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P8.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P9.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P10.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P11.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P12.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P13.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P14.48 (hwtile) tile trace flag: inst_trace,landing,stalls
-@0 P0.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P1.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P2.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P3.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P4.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P5.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P6.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P7.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P8.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P9.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P10.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P11.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P12.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P13.49 (nul) tile trace flag: inst_trace,landing,stalls
-@0 P14.49 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW0 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW1 (iotile) tile trace flag: inst_trace,landing,stalls
 @0 LW2 (nul) tile trace flag: inst_trace,landing,stalls
@@ -1161,15 +793,15 @@
 @0 LW6 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW7 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW8 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW9 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW9 (iotile) tile trace flag: inst_trace,landing,stalls
 @0 LW10 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW11 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW12 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW13 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LW13 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW14 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW15 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW16 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW17 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW17 (iotile) tile trace flag: inst_trace,landing,stalls
 @0 LW18 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW19 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW20 (nul) tile trace flag: inst_trace,landing,stalls
@@ -1184,24 +816,8 @@
 @0 LW29 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW30 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LW31 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW32 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW32 (iotile) tile trace flag: inst_trace,landing,stalls
 @0 LW33 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW34 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW35 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW36 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW37 (iotile) tile trace flag: inst_trace,landing,stalls
-@0 LW38 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW39 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW40 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW41 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW42 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW43 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW44 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW45 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW46 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW47 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LW48 (iotile) tile trace flag: inst_trace,landing,stalls
-@0 LW49 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE0 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE1 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE2 (nul) tile trace flag: inst_trace,landing,stalls
@@ -1210,15 +826,15 @@
 @0 LE5 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE6 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE7 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE8 (iotile) tile trace flag: inst_trace,landing,stalls
 @0 LE9 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE10 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE11 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE12 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LE12 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE13 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE14 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE15 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE16 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE16 (iotile) tile trace flag: inst_trace,landing,stalls
 @0 LE17 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE18 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE19 (nul) tile trace flag: inst_trace,landing,stalls
@@ -1233,25 +849,9 @@
 @0 LE28 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE29 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LE30 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE31 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE32 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE31 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LE32 (iotile) tile trace flag: inst_trace,landing,stalls
 @0 LE33 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE34 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE35 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE36 (iotile) tile trace flag: inst_trace,landing,stalls
-@0 LE37 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE38 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE39 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE40 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE41 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE42 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE43 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE44 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE45 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE46 (nul) tile trace flag: inst_trace,landing,stalls
-@0 LE47 (iotile) tile trace flag: inst_trace,landing,stalls
-@0 LE48 (iotile) tile trace flag: inst_trace,landing,stalls
-@0 LE49 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LN0 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LN1 (nul) tile trace flag: inst_trace,landing,stalls
 @0 LN2 (nul) tile trace flag: inst_trace,landing,stalls
@@ -1284,916 +884,14 @@
 @0 LS14 (nul) tile trace flag: inst_trace,landing,stalls
 @0 Architecture is: SDR
 @0 Simtile is: hwtile
-@0 Sim stats: config-time=0.71, nodes=1, threads=64
-@0 Sim stats: tiles=880, simulated_tiles=644, hwtile=634, iotile=10, nultile=236
-@59361 [LUT] start PE(0,43)
-@59363 [LUT] start PE(0,42)
-@59364 [LUT] start PE(1,43)
-@59365 [LUT] start PE(0,41)
-@59366 [LUT] start PE(1,42)
-@59366 [LUT] start PE(2,43)
-@59367 [LUT] start PE(0,40)
-@59368 [LUT] start PE(1,41)
-@59368 [LUT] start PE(2,42)
-@59368 [LUT] start PE(3,43)
-@59369 [LUT] start PE(0,39)
-@59370 [LUT] start PE(1,40)
-@59370 [LUT] start PE(2,41)
-@59370 [LUT] start PE(3,42)
-@59370 [LUT] start PE(4,43)
-@59371 [LUT] start PE(0,38)
-@59372 [LUT] start PE(1,39)
-@59372 [LUT] start PE(2,40)
-@59372 [LUT] start PE(3,41)
-@59372 [LUT] start PE(4,42)
-@59372 [LUT] start PE(5,43)
-@59373 [LUT] start PE(0,37)
-@59374 [LUT] start PE(1,38)
-@59374 [LUT] start PE(2,39)
-@59374 [LUT] start PE(3,40)
-@59374 [LUT] start PE(4,41)
-@59374 [LUT] start PE(5,42)
-@59374 [LUT] start PE(6,43)
-@59375 [LUT] start PE(0,36)
-@59376 [LUT] start PE(2,38)
-@59376 [LUT] start PE(1,37)
-@59376 [LUT] start PE(3,39)
-@59376 [LUT] start PE(4,40)
-@59376 [LUT] start PE(5,41)
-@59376 [LUT] start PE(6,42)
-@59376 [LUT] start PE(7,43)
-@59377 [LUT] start PE(0,35)
-@59378 [LUT] start PE(1,36)
-@59378 [LUT] start PE(3,38)
-@59378 [LUT] start PE(2,37)
-@59378 [LUT] start PE(4,39)
-@59378 [LUT] start PE(5,40)
-@59378 [LUT] start PE(7,42)
-@59378 [LUT] start PE(6,41)
-@59379 [LUT] start PE(0,34)
-@59380 [LUT] start PE(1,35)
-@59380 [LUT] start PE(2,36)
-@59380 [LUT] start PE(3,37)
-@59380 [LUT] start PE(5,39)
-@59380 [LUT] start PE(4,38)
-@59380 [LUT] start PE(6,40)
-@59380 [LUT] start PE(7,41)
-@59381 [LUT] start PE(0,33)
-@59382 [LUT] start PE(1,34)
-@59382 [LUT] start PE(2,35)
-@59382 [LUT] start PE(3,36)
-@59382 [LUT] start PE(5,38)
-@59382 [LUT] start PE(4,37)
-@59382 [LUT] start PE(7,40)
-@59382 [LUT] start PE(6,39)
-@59383 [LUT] start PE(0,32)
-@59384 [LUT] start PE(1,33)
-@59384 [LUT] start PE(2,34)
-@59384 [LUT] start PE(3,35)
-@59384 [LUT] start PE(4,36)
-@59384 [LUT] start PE(5,37)
-@59384 [LUT] start PE(7,39)
-@59384 [LUT] start PE(6,38)
-@59385 [LUT] start PE(0,31)
-@59386 [LUT] start PE(1,32)
-@59386 [LUT] start PE(2,33)
-@59386 [LUT] start PE(3,34)
-@59386 [LUT] start PE(4,35)
-@59386 [LUT] start PE(5,36)
-@59386 [LUT] start PE(6,37)
-@59386 [LUT] start PE(7,38)
-@59387 [LUT] start PE(0,30)
-@59388 [LUT] start PE(1,31)
-@59388 [LUT] start PE(3,33)
-@59388 [LUT] start PE(2,32)
-@59388 [LUT] start PE(4,34)
-@59388 [LUT] start PE(5,35)
-@59388 [LUT] start PE(6,36)
-@59388 [LUT] start PE(7,37)
-@59389 [LUT] start PE(0,29)
-@59390 [LUT] start PE(1,30)
-@59390 [LUT] start PE(3,32)
-@59390 [LUT] start PE(2,31)
-@59390 [LUT] start PE(4,33)
-@59390 [LUT] start PE(5,34)
-@59390 [LUT] start PE(6,35)
-@59390 [LUT] start PE(7,36)
-@59391 [LUT] start PE(0,28)
-@59392 [LUT] start PE(1,29)
-@59392 [LUT] start PE(2,30)
-@59392 [LUT] start PE(3,31)
-@59392 [LUT] start PE(4,32)
-@59392 [LUT] start PE(5,33)
-@59392 [LUT] start PE(6,34)
-@59392 [LUT] start PE(7,35)
-@59393 [LUT] start PE(0,27)
-@59394 [LUT] start PE(1,28)
-@59394 [LUT] start PE(2,29)
-@59394 [LUT] start PE(3,30)
-@59394 [LUT] start PE(4,31)
-@59394 [LUT] start PE(5,32)
-@59394 [LUT] start PE(6,33)
-@59394 [LUT] start PE(7,34)
-@59395 [LUT] start PE(0,26)
-@59396 [LUT] start PE(1,27)
-@59396 [LUT] start PE(2,28)
-@59396 [LUT] start PE(3,29)
-@59396 [LUT] start PE(5,31)
-@59396 [LUT] start PE(4,30)
-@59396 [LUT] start PE(6,32)
-@59396 [LUT] start PE(7,33)
-@59397 [LUT] start PE(0,25)
-@59398 [LUT] start PE(1,26)
-@59398 [LUT] start PE(2,27)
-@59398 [LUT] start PE(3,28)
-@59398 [LUT] start PE(4,29)
-@59398 [LUT] start PE(5,30)
-@59398 [LUT] start PE(6,31)
-@59398 [LUT] start PE(7,32)
-@59399 [LUT] start PE(0,24)
-@59400 [LUT] start PE(1,25)
-@59400 [LUT] start PE(2,26)
-@59400 [LUT] start PE(3,27)
-@59400 [LUT] start PE(4,28)
-@59400 [LUT] start PE(5,29)
-@59400 [LUT] start PE(6,30)
-@59400 [LUT] start PE(7,31)
-@59401 [LUT] start PE(0,23)
-@59402 [LUT] start PE(1,24)
-@59402 [LUT] start PE(3,26)
-@59402 [LUT] start PE(2,25)
-@59402 [LUT] start PE(5,28)
-@59402 [LUT] start PE(4,27)
-@59402 [LUT] start PE(6,29)
-@59402 [LUT] start PE(7,30)
-@59403 [LUT] start PE(0,22)
-@59404 [LUT] start PE(1,23)
-@59404 [LUT] start PE(2,24)
-@59404 [LUT] start PE(3,25)
-@59404 [LUT] start PE(5,27)
-@59404 [LUT] start PE(4,26)
-@59404 [LUT] start PE(6,28)
-@59404 [LUT] start PE(7,29)
-@59405 [LUT] start PE(0,21)
-@59406 [LUT] start PE(1,22)
-@59406 [LUT] start PE(3,24)
-@59406 [LUT] start PE(2,23)
-@59406 [LUT] start PE(4,25)
-@59406 [LUT] start PE(6,27)
-@59406 [LUT] start PE(5,26)
-@59406 [LUT] start PE(7,28)
-@59407 [LUT] start PE(0,20)
-@59408 [LUT] start PE(1,21)
-@59408 [LUT] start PE(2,22)
-@59408 [LUT] start PE(3,23)
-@59408 [LUT] start PE(4,24)
-@59408 [LUT] start PE(5,25)
-@59408 [LUT] start PE(6,26)
-@59408 [LUT] start PE(7,27)
-@59409 [LUT] start PE(0,19)
-@59410 [LUT] start PE(1,20)
-@59410 [LUT] start PE(2,21)
-@59410 [LUT] start PE(3,22)
-@59410 [LUT] start PE(4,23)
-@59410 [LUT] start PE(5,24)
-@59410 [LUT] start PE(7,26)
-@59410 [LUT] start PE(6,25)
-@59411 [LUT] start PE(0,18)
-@59412 [LUT] start PE(2,20)
-@59412 [LUT] start PE(1,19)
-@59412 [LUT] start PE(4,22)
-@59412 [LUT] start PE(3,21)
-@59412 [LUT] start PE(5,23)
-@59412 [LUT] start PE(6,24)
-@59412 [LUT] start PE(7,25)
-@59413 [LUT] start PE(0,17)
-@59414 [LUT] start PE(1,18)
-@59414 [LUT] start PE(3,20)
-@59414 [LUT] start PE(2,19)
-@59414 [LUT] start PE(5,22)
-@59414 [LUT] start PE(4,21)
-@59414 [LUT] start PE(6,23)
-@59414 [LUT] start PE(7,24)
-@59415 [LUT] start PE(0,16)
-@59416 [LUT] start PE(1,17)
-@59416 [LUT] start PE(2,18)
-@59416 [LUT] start PE(3,19)
-@59416 [LUT] start PE(4,20)
-@59416 [LUT] start PE(5,21)
-@59416 [LUT] start PE(6,22)
-@59416 [LUT] start PE(7,23)
-@59417 [LUT] start PE(0,15)
-@59418 [LUT] start PE(0,14)
-@59418 [LUT] start PE(1,16)
-@59418 [LUT] start PE(2,17)
-@59418 [LUT] start PE(3,18)
-@59418 [LUT] start PE(4,19)
-@59418 [LUT] start PE(5,20)
-@59418 [LUT] start PE(7,22)
-@59418 [LUT] start PE(6,21)
-@59420 [LUT] start PE(1,15)
-@59420 [LUT] start PE(3,17)
-@59420 [LUT] start PE(2,16)
-@59420 [LUT] start PE(4,18)
-@59420 [LUT] start PE(5,19)
-@59420 [LUT] start PE(6,20)
-@59420 [LUT] start PE(7,21)
-@59421 [LUT] start PE(0,13)
-@59421 [LUT] start PE(1,14)
-@59422 [LUT] start PE(2,15)
-@59422 [LUT] start PE(3,16)
-@59422 [LUT] start PE(4,17)
-@59422 [LUT] start PE(6,19)
-@59422 [LUT] start PE(5,18)
-@59422 [LUT] start PE(7,20)
-@59423 [LUT] start PE(0,12)
-@59423 [LUT] start PE(2,14)
-@59424 [LUT] start PE(1,13)
-@59424 [LUT] start PE(3,15)
-@59424 [LUT] start PE(4,16)
-@59424 [LUT] start PE(5,17)
-@59424 [LUT] start PE(6,18)
-@59424 [LUT] start PE(7,19)
-@59425 [LUT] start PE(3,14)
-@59426 [LUT] start PE(1,12)
-@59426 [LUT] start PE(2,13)
-@59426 [LUT] start PE(4,15)
-@59426 [LUT] start PE(5,16)
-@59426 [LUT] start PE(6,17)
-@59426 [LUT] start PE(7,18)
-@59427 [LUT] start PE(4,14)
-@59428 [LUT] start PE(2,12)
-@59428 [LUT] start PE(3,13)
-@59428 [LUT] start PE(5,15)
-@59428 [LUT] start PE(6,16)
-@59428 [LUT] start PE(7,17)
-@59429 [LUT] start PE(5,14)
-@59430 [LUT] start PE(3,12)
-@59430 [LUT] start PE(4,13)
-@59430 [LUT] start PE(6,15)
-@59430 [LUT] start PE(7,16)
-@59431 [LUT] start PE(6,14)
-@59432 [LUT] start PE(4,12)
-@59432 [LUT] start PE(5,13)
-@59432 [LUT] start PE(7,15)
-@59433 [LUT] start PE(7,14)
-@59434 [LUT] start PE(5,12)
-@59434 [LUT] start PE(6,13)
-@59436 [LUT] start PE(6,12)
-@59436 [LUT] start PE(7,13)
-@59438 [LUT] start PE(7,12)
-@82435 [IVF] start PE(0,4)
-@82437 [IVF] start PE(1,4)
-@82438 [IVF] start PE(0,5)
-@82439 [IVF] start PE(2,4)
-@82440 [IVF] start PE(1,5)
-@82441 [IVF] start PE(3,4)
-@82441 [IVF] start PE(0,6)
-@82442 [IVF] start PE(2,5)
-@82442 [IVF] start PE(4,4)
-@82443 [IVF] start PE(1,6)
-@82444 [IVF] start PE(3,5)
-@82444 [IVF] start PE(0,7)
-@82445 [IVF] start PE(5,4)
-@82445 [IVF] start PE(2,6)
-@82446 [IVF] start PE(4,5)
-@82446 [IVF] start PE(1,7)
-@82447 [IVF] start PE(5,5)
-@82447 [IVF] start PE(6,4)
-@82447 [IVF] start PE(3,6)
-@82447 [IVF] start PE(0,8)
-@82448 [IVF] start PE(2,7)
-@82449 [IVF] start PE(7,4)
-@82449 [IVF] start PE(4,6)
-@82449 [IVF] start PE(1,8)
-@82450 [IVF] start PE(6,5)
-@82450 [IVF] start PE(3,7)
-@82450 [IVF] start PE(0,9)
-@82451 [IVF] start PE(5,6)
-@82451 [IVF] start PE(2,8)
-@82452 [IVF] start PE(7,5)
-@82452 [IVF] start PE(4,7)
-@82452 [IVF] start PE(6,6)
-@82452 [IVF] start PE(1,9)
-@82453 [IVF] start PE(3,8)
-@82453 [IVF] start PE(0,10)
-@82454 [IVF] start PE(5,7)
-@82454 [IVF] start PE(2,9)
-@82455 [IVF] start PE(7,6)
-@82455 [IVF] start PE(4,8)
-@82455 [IVF] start PE(1,10)
-@82456 [IVF] start PE(6,7)
-@82456 [IVF] start PE(3,9)
-@82456 [IVF] start PE(0,11)
-@82457 [IVF] start PE(7,7)
-@82457 [IVF] start PE(5,8)
-@82457 [IVF] start PE(2,10)
-@82458 [IVF] start PE(4,9)
-@82458 [IVF] start PE(1,11)
-@82459 [IVF] start PE(6,8)
-@82459 [IVF] start PE(3,10)
-@82460 [IVF] start PE(5,9)
-@82460 [IVF] start PE(2,11)
-@82461 [IVF] start PE(7,8)
-@82461 [IVF] start PE(4,10)
-@82462 [IVF] start PE(6,9)
-@82462 [IVF] start PE(3,11)
-@82463 [IVF] start PE(5,10)
-@82464 [IVF] start PE(7,9)
-@82464 [IVF] start PE(4,11)
-@82465 [IVF] start PE(6,10)
-@82466 [IVF] start PE(5,11)
-@82467 [IVF] start PE(7,10)
-@82468 [IVF] start PE(6,11)
-@82470 [IVF] start PE(7,11)
-@82562 ivf_select start: global=(0,4) local=(0,0) sub=(8x8 at 0,4)
-@82562 
-@82565 ivf_select start: global=(1,4) local=(1,0) sub=(8x8 at 0,4)
-@82565 
-@82567 ivf_select start: global=(2,4) local=(2,0) sub=(8x8 at 0,4)
-@82567 
-@82568 ivf_select start: global=(0,5) local=(0,1) sub=(8x8 at 0,4)
-@82568 
-@82569 ivf_select start: global=(1,5) local=(1,1) sub=(8x8 at 0,4)
-@82569 
-@82569 ivf_select start: global=(3,4) local=(3,0) sub=(8x8 at 0,4)
-@82569 
-@82570 ivf_select start: global=(4,4) local=(4,0) sub=(8x8 at 0,4)
-@82570 
-@82570 ivf_select start: global=(0,6) local=(0,2) sub=(8x8 at 0,4)
-@82570 
-@82573 ivf_select start: global=(2,5) local=(2,1) sub=(8x8 at 0,4)
-@82573 
-@82573 ivf_select start: global=(5,4) local=(5,0) sub=(8x8 at 0,4)
-@82573 
-@82573 ivf_select start: global=(1,6) local=(1,2) sub=(8x8 at 0,4)
-@82573 
-@82573 ivf_select start: global=(0,8) local=(0,4) sub=(8x8 at 0,4)
-@82573 
-@82573 ivf_select start: global=(0,7) local=(0,3) sub=(8x8 at 0,4)
-@82573 
-@82574 ivf_select start: global=(3,5) local=(3,1) sub=(8x8 at 0,4)
-@82574 
-@82574 ivf_select start: global=(2,6) local=(2,2) sub=(8x8 at 0,4)
-@82574 
-@82575 ivf_select start: global=(6,4) local=(6,0) sub=(8x8 at 0,4)
-@82575 
-@82576 ivf_select start: global=(4,5) local=(4,1) sub=(8x8 at 0,4)
-@82576 
-@82576 ivf_select start: global=(7,4) local=(7,0) sub=(8x8 at 0,4)
-@82576 
-@82576 ivf_select start: global=(1,7) local=(1,3) sub=(8x8 at 0,4)
-@82576 
-@82576 ivf_select start: global=(1,8) local=(1,4) sub=(8x8 at 0,4)
-@82576 
-@82578 ivf_select start: global=(5,5) local=(5,1) sub=(8x8 at 0,4)
-@82578 
-@82578 ivf_select start: global=(2,7) local=(2,3) sub=(8x8 at 0,4)
-@82578 
-@82578 ivf_select start: global=(3,7) local=(3,3) sub=(8x8 at 0,4)
-@82578 
-@82578 ivf_select start: global=(3,6) local=(3,2) sub=(8x8 at 0,4)
-@82578 
-@82578 ivf_select start: global=(4,6) local=(4,2) sub=(8x8 at 0,4)
-@82578 
-@82578 ivf_select start: global=(2,8) local=(2,4) sub=(8x8 at 0,4)
-@82578 
-@82579 ivf_select start: global=(0,9) local=(0,5) sub=(8x8 at 0,4)
-@82579 
-@82580 ivf_select start: global=(3,8) local=(3,4) sub=(8x8 at 0,4)
-@82580 
-@82581 ivf_select start: global=(7,5) local=(7,1) sub=(8x8 at 0,4)
-@82581 
-@82581 ivf_select start: global=(4,7) local=(4,3) sub=(8x8 at 0,4)
-@82581 
-@82581 ivf_select start: global=(4,8) local=(4,4) sub=(8x8 at 0,4)
-@82581 
-@82582 ivf_select start: global=(6,5) local=(6,1) sub=(8x8 at 0,4)
-@82582 
-@82582 ivf_select start: global=(5,6) local=(5,2) sub=(8x8 at 0,4)
-@82582 
-@82582 ivf_select start: global=(0,10) local=(0,6) sub=(8x8 at 0,4)
-@82582 
-@82582 ivf_select start: global=(1,9) local=(1,5) sub=(8x8 at 0,4)
-@82582 
-@82584 ivf_select start: global=(6,6) local=(6,2) sub=(8x8 at 0,4)
-@82584 
-@82584 ivf_select start: global=(7,6) local=(7,2) sub=(8x8 at 0,4)
-@82584 
-@82584 ivf_select start: global=(2,9) local=(2,5) sub=(8x8 at 0,4)
-@82584 
-@82584 ivf_select start: global=(0,11) local=(0,7) sub=(8x8 at 0,4)
-@82584 
-@82585 ivf_select start: global=(5,7) local=(5,3) sub=(8x8 at 0,4)
-@82585 
-@82585 ivf_select start: global=(5,8) local=(5,4) sub=(8x8 at 0,4)
-@82585 
-@82585 ivf_select start: global=(1,10) local=(1,6) sub=(8x8 at 0,4)
-@82585 
-@82586 ivf_select start: global=(3,9) local=(3,5) sub=(8x8 at 0,4)
-@82586 
-@82587 ivf_select start: global=(6,7) local=(6,3) sub=(8x8 at 0,4)
-@82587 
-@82587 ivf_select start: global=(7,7) local=(7,3) sub=(8x8 at 0,4)
-@82587 
-@82587 ivf_select start: global=(6,8) local=(6,4) sub=(8x8 at 0,4)
-@82587 
-@82587 ivf_select start: global=(7,8) local=(7,4) sub=(8x8 at 0,4)
-@82587 
-@82587 ivf_select start: global=(2,10) local=(2,6) sub=(8x8 at 0,4)
-@82587 
-@82587 ivf_select start: global=(4,9) local=(4,5) sub=(8x8 at 0,4)
-@82587 
-@82587 ivf_select start: global=(1,11) local=(1,7) sub=(8x8 at 0,4)
-@82587 
-@82589 ivf_select start: global=(3,10) local=(3,6) sub=(8x8 at 0,4)
-@82589 
-@82589 ivf_select start: global=(2,11) local=(2,7) sub=(8x8 at 0,4)
-@82589 
-@82590 ivf_select start: global=(4,10) local=(4,6) sub=(8x8 at 0,4)
-@82590 
-@82590 ivf_select start: global=(5,9) local=(5,5) sub=(8x8 at 0,4)
-@82590 
-@82591 ivf_select start: global=(3,11) local=(3,7) sub=(8x8 at 0,4)
-@82591 
-@82592 ivf_select start: global=(4,11) local=(4,7) sub=(8x8 at 0,4)
-@82592 
-@82593 ivf_select start: global=(7,9) local=(7,5) sub=(8x8 at 0,4)
-@82593 
-@82593 ivf_select start: global=(6,9) local=(6,5) sub=(8x8 at 0,4)
-@82593 
-@82594 ivf_select start: global=(5,10) local=(5,6) sub=(8x8 at 0,4)
-@82594 
-@82595 ivf_select start: global=(6,10) local=(6,6) sub=(8x8 at 0,4)
-@82595 
-@82596 ivf_select start: global=(5,11) local=(5,7) sub=(8x8 at 0,4)
-@82596 
-@82597 ivf_select start: global=(7,10) local=(7,6) sub=(8x8 at 0,4)
-@82597 
-@82598 ivf_select start: global=(6,11) local=(6,7) sub=(8x8 at 0,4)
-@82598 
-@82598 ivf_select start: global=(7,11) local=(7,7) sub=(8x8 at 0,4)
-@82598 
-@82651 PE(0, 4) need to process 2 data
-@82654 PE(1, 4) need to process 2 data
-@82656 PE(2, 4) need to process 2 data
-@82657 PE(0, 5) need to process 2 data
-@82658 PE(1, 5) need to process 2 data
-@82658 PE(0, 6) need to process 2 data
-@82659 PE(3, 4) need to process 2 data
-@82659 PE(4, 4) need to process 2 data
-@82661 PE(0, 8) need to process 2 data
-@82661 PE(0, 7) need to process 2 data
-@82662 PE(2, 5) need to process 2 data
-@82662 PE(1, 6) need to process 2 data
-@82662 PE(2, 6) need to process 2 data
-@82663 PE(5, 4) need to process 2 data
-@82663 PE(6, 4) need to process 2 data
-@82664 PE(3, 5) need to process 2 data
-@82666 PE(4, 5) need to process 2 data
-@82666 PE(1, 7) need to process 2 data
-@82666 PE(2, 7) need to process 2 data
-@82666 PE(1, 8) need to process 2 data
-@82667 PE(5, 5) need to process 2 data
-@82667 PE(7, 4) need to process 2 data
-@82667 PE(2, 8) need to process 2 data
-@82668 PE(3, 6) need to process 2 data
-@82668 PE(4, 6) need to process 2 data
-@82668 PE(3, 7) need to process 2 data
-@82668 PE(0, 9) need to process 1 data
-@82669 PE(4, 7) need to process 2 data
-@82670 PE(6, 5) need to process 2 data
-@82670 PE(3, 8) need to process 2 data
-@82670 PE(0, 10) need to process 1 data
-@82671 PE(4, 8) need to process 1 data
-@82671 PE(1, 9) need to process 1 data
-@82672 PE(5, 6) need to process 2 data
-@82672 PE(6, 6) need to process 2 data
-@82672 PE(2, 9) need to process 1 data
-@82673 PE(7, 5) need to process 2 data
-@82673 PE(0, 11) need to process 1 data
-@82674 PE(1, 10) need to process 1 data
-@82675 PE(7, 6) need to process 2 data
-@82675 PE(5, 8) need to process 1 data
-@82675 PE(6, 8) need to process 1 data
-@82675 PE(5, 7) need to process 2 data
-@82675 PE(6, 7) need to process 2 data
-@82675 PE(2, 10) need to process 1 data
-@82676 PE(3, 9) need to process 1 data
-@82676 PE(1, 11) need to process 1 data
-@82677 PE(7, 7) need to process 2 data
-@82677 PE(4, 9) need to process 1 data
-@82677 PE(2, 11) need to process 1 data
-@82678 PE(7, 8) need to process 1 data
-@82679 PE(3, 10) need to process 1 data
-@82680 PE(4, 10) need to process 1 data
-@82680 PE(5, 9) need to process 1 data
-@82681 PE(3, 11) need to process 1 data
-@82682 PE(6, 9) need to process 1 data
-@82683 PE(4, 11) need to process 1 data
-@82684 PE(7, 9) need to process 1 data
-@82684 PE(5, 10) need to process 1 data
-@82684 PE(6, 10) need to process 1 data
-@82686 PE(5, 11) need to process 1 data
-@82687 PE(6, 11) need to process 1 data
-@82688 PE(7, 10) need to process 1 data
-@82689 PE(7, 11) need to process 1 data
-@97759 PE(3, 4) compute finished 
-@97763 PE(5, 4) compute finished 
-@97767 PE(5, 5) compute finished 
-@97768 PE(3, 7) compute finished 
-@97776 PE(3, 9) compute finished 
-@97779 PE(3, 10) compute finished 
-@97781 PE(3, 11) compute finished 
-@97789 PE(7, 11) compute finished 
-@97970 PE(7, 11) compute finished
-@97985 PE(3, 9) compute finished
-@97988 PE(3, 10) compute finished
-@97990 PE(3, 11) compute finished
-@98024 PE (7,11) start to reduce along column
-@98039 PE (3,9) start to reduce along column
-@98042 PE (3,10) start to reduce along column
-@98044 PE (3,11) start to reduce along column
-@98131 PE(5, 4) compute finished
-@98131 PE(5, 5) compute finished
-@98135 PE(0, 4) compute finished 
-@98136 PE(1, 4) compute finished 
-@98139 PE(3, 4) compute finished
-@98140 PE(2, 4) compute finished 
-@98140 PE(1, 5) compute finished 
-@98142 PE(0, 5) compute finished 
-@98142 PE(4, 4) compute finished 
-@98142 PE(0, 6) compute finished 
-@98144 PE(1, 6) compute finished 
-@98145 PE(0, 8) compute finished 
-@98145 PE(0, 7) compute finished 
-@98146 PE(2, 5) compute finished 
-@98146 PE(2, 6) compute finished 
-@98147 PE(3, 5) compute finished 
-@98147 PE(6, 4) compute finished 
-@98148 PE(1, 7) compute finished 
-@98148 PE(3, 7) compute finished
-@98149 PE(1, 8) compute finished 
-@98150 PE(7, 4) compute finished 
-@98150 PE(4, 5) compute finished 
-@98151 PE(2, 7) compute finished 
-@98151 PE(3, 6) compute finished 
-@98151 PE(2, 8) compute finished 
-@98153 PE(4, 7) compute finished 
-@98153 PE(4, 6) compute finished 
-@98153 PE(3, 8) compute finished 
-@98153 PE(0, 9) compute finished 
-@98153 PE(1, 9) compute finished 
-@98154 PE(6, 5) compute finished 
-@98154 PE(6, 6) compute finished 
-@98154 PE(0, 10) compute finished 
-@98155 PE(5, 6) compute finished 
-@98155 PE(4, 8) compute finished 
-@98156 PE(7, 5) compute finished 
-@98156 PE(1, 10) compute finished 
-@98156 PE(2, 9) compute finished 
-@98158 PE(5, 7) compute finished 
-@98158 PE(7, 6) compute finished 
-@98158 PE(5, 8) compute finished 
-@98158 PE(0, 11) compute finished 
-@98158 PE(1, 11) compute finished 
-@98159 PE(7, 7) compute finished 
-@98159 PE(6, 8) compute finished 
-@98159 PE(2, 10) compute finished 
-@98160 PE(6, 7) compute finished 
-@98161 PE(7, 8) compute finished 
-@98161 PE(4, 9) compute finished 
-@98161 PE(2, 11) compute finished 
-@98163 PE(5, 9) compute finished 
-@98164 PE(4, 10) compute finished 
-@98166 PE(6, 9) compute finished 
-@98167 PE(7, 9) compute finished 
-@98167 PE(5, 10) compute finished 
-@98167 PE(4, 11) compute finished 
-@98168 PE(6, 10) compute finished 
-@98169 PE(5, 11) compute finished 
-@98171 PE(7, 10) compute finished 
-@98171 PE(6, 11) compute finished 
-@98185 PE (5,4) start to reduce along column
-@98185 PE (5,5) start to reduce along column
-@98193 PE (3,4) start to reduce along column
-@98202 PE (3,7) start to reduce along column
-@98285 PE(7, 11)  Results send to (6,11) reduce along column at stride 1 : 63 386.499 -1 inf -1 inf -1 inf 
-@98300 PE(3, 9)  Results send to (2,9) reduce along column at stride 1 : 43 387.213 -1 inf -1 inf -1 inf 
-@98303 PE(3, 10)  Results send to (2,10) reduce along column at stride 1 : 51 388.591 -1 inf -1 inf -1 inf 
-@98305 PE(3, 11)  Results send to (2,11) reduce along column at stride 1 : 59 387.649 -1 inf -1 inf -1 inf 
-@98336 PE(0, 10) compute finished
-@98338 PE(0, 9) compute finished
-@98340 PE(4, 8) compute finished
-@98340 PE(2, 9) compute finished
-@98342 PE(7, 8) compute finished
-@98343 PE(6, 8) compute finished
-@98343 PE(2, 10) compute finished
-@98343 PE(0, 11) compute finished
-@98345 PE(2, 11) compute finished
-@98346 PE(4, 9) compute finished
-@98346 PE(5, 9) compute finished
-@98348 PE(5, 10) compute finished
-@98349 PE(4, 10) compute finished
-@98350 PE(6, 9) compute finished
-@98350 PE(5, 11) compute finished
-@98352 PE(6, 10) compute finished
-@98352 PE(7, 10) compute finished
-@98352 PE(4, 11) compute finished
-@98355 PE(6, 11) compute finished
-@98360 PE(1, 9) compute finished
-@98362 PE(7, 9) compute finished
-@98363 PE(1, 10) compute finished
-@98365 PE(1, 11) compute finished
-@98368 PE(5, 8) compute finished
-@98378 PE (7,11) exit
-@98392 PE (0,9) start to reduce along column
-@98392 PE (0,10) start to reduce along column
-@98393 PE (3,9) exit
-@98394 PE (4,8) start to reduce along column
-@98394 PE (2,9) start to reduce along column
-@98396 PE (7,8) start to reduce along column
-@98396 PE (3,10) exit
-@98397 PE (6,8) start to reduce along column
-@98397 PE (2,10) start to reduce along column
-@98397 PE (0,11) start to reduce along column
-@98398 PE (3,11) exit
-@98399 PE (2,11) start to reduce along column
-@98400 PE (4,9) start to reduce along column
-@98401 PE (5,9) start to reduce along column
-@98402 PE (5,10) start to reduce along column
-@98403 PE (4,10) start to reduce along column
-@98404 PE (6,9) start to reduce along column
-@98404 PE (5,11) start to reduce along column
-@98406 PE (6,10) start to reduce along column
-@98406 PE (4,11) start to reduce along column
-@98407 PE (7,10) start to reduce along column
-@98409 PE (6,11) start to reduce along column
-@98414 PE (1,9) start to reduce along column
-@98416 PE (7,9) start to reduce along column
-@98417 PE (1,10) start to reduce along column
-@98419 PE (1,11) start to reduce along column
-@98422 PE (5,8) start to reduce along column
-@98442 PE(5, 4)  Results send to (4,4) reduce along column at stride 1 : 5 386.765 69 386.784 -1 inf -1 inf 
-@98444 PE(5, 5)  Results send to (4,5) reduce along column at stride 1 : 13 386.562 77 386.688 -1 inf -1 inf 
-@98453 PE(3, 4)  Results send to (2,4) reduce along column at stride 1 : 67 387.28 3 387.62 -1 inf -1 inf 
-@98458 PE(0, 4) compute finished
-@98462 PE(3, 7)  Results send to (2,7) reduce along column at stride 1 : 91 387.409 27 387.722 -1 inf -1 inf 
-@98464 PE(4, 4) compute finished
-@98465 PE(2, 4) compute finished
-@98465 PE(0, 6) compute finished
-@98465 PE(0, 8) compute finished
-@98467 PE(2, 5) compute finished
-@98468 PE(0, 5) compute finished
-@98469 PE(6, 4) compute finished
-@98469 PE(1, 8) compute finished
-@98471 PE(2, 6) compute finished
-@98472 PE(2, 7) compute finished
-@98472 PE(6, 6) compute finished
-@98473 PE(3, 6) compute finished
-@98474 PE(4, 5) compute finished
-@98474 PE(7, 5) compute finished
-@98474 PE(5, 6) compute finished
-@98474 PE(0, 7) compute finished
-@98475 PE(6, 5) compute finished
-@98476 PE(2, 8) compute finished
-@98478 PE(4, 6) compute finished
-@98481 PE(4, 7) compute finished
-@98481 PE(6, 7) compute finished
-@98501 PE(7, 4) compute finished
-@98502 PE(1, 4) compute finished
-@98502 PE(7, 6) compute finished
-@98506 PE(1, 5) compute finished
-@98512 PE(3, 5) compute finished
-@98514 PE (0,4) start to reduce along column
-@98518 PE (4,4) start to reduce along column
-@98519 PE (2,4) start to reduce along column
-@98521 PE (2,5) start to reduce along column
-@98521 PE (0,6) start to reduce along column
-@98521 PE (0,8) start to reduce along column
-@98521 PE(3, 8) compute finished
-@98522 PE (0,5) start to reduce along column
-@98522 PE(1, 6) compute finished
-@98523 PE (6,4) start to reduce along column
-@98523 PE (1,8) start to reduce along column
-@98525 PE(1, 7) compute finished
-@98525 PE (2,6) start to reduce along column
-@98526 PE (2,7) start to reduce along column
-@98526 PE (6,6) start to reduce along column
-@98527 PE (3,6) start to reduce along column
-@98528 PE (4,5) start to reduce along column
-@98528 PE (7,5) start to reduce along column
-@98528 PE (5,6) start to reduce along column
-@98528 PE (0,7) start to reduce along column
-@98529 PE (6,5) start to reduce along column
-@98530 PE (2,8) start to reduce along column
-@98532 PE (4,6) start to reduce along column
-@98535 PE (5,4) exit
-@98535 PE (4,7) start to reduce along column
-@98535 PE (6,7) start to reduce along column
-@98536 PE (5,5) exit
-@98538 PE(7, 7) compute finished
-@98540 PE(5, 7) compute finished
-@98546 PE (3,4) exit
-@98555 PE (7,4) start to reduce along column
-@98555 PE (3,7) exit
-@98556 PE (1,4) start to reduce along column
-@98556 PE (7,6) start to reduce along column
-@98560 PE (1,5) start to reduce along column
-@98567 PE (3,5) start to reduce along column
-@98576 PE (1,6) start to reduce along column
-@98576 PE (3,8) start to reduce along column
-@98579 PE (1,7) start to reduce along column
-@98592 PE (7,7) start to reduce along column
-@98594 PE (5,7) start to reduce along column
-@98656 PE(7, 8)  Results send to (6,8) reduce along column at stride 1 : 39 386.925 -1 inf -1 inf -1 inf 
-@98661 PE(5, 9)  Results send to (4,9) reduce along column at stride 1 : 45 385.728 -1 inf -1 inf -1 inf 
-@98663 PE(5, 10)  Results send to (4,10) reduce along column at stride 1 : 53 387.719 -1 inf -1 inf -1 inf 
-@98665 PE(5, 11)  Results send to (4,11) reduce along column at stride 1 : 61 387.869 -1 inf -1 inf -1 inf 
-@98668 PE(7, 10)  Results send to (6,10) reduce along column at stride 1 : 55 388.993 -1 inf -1 inf -1 inf 
-@98673 PE(1, 9)  Results send to (0,9) reduce along column at stride 1 : 41 387.563 -1 inf -1 inf -1 inf 
-@98676 PE(1, 10)  Results send to (0,10) reduce along column at stride 1 : 49 386.779 -1 inf -1 inf -1 inf 
-@98677 PE(7, 9)  Results send to (6,9) reduce along column at stride 1 : 47 388.392 -1 inf -1 inf -1 inf 
-@98678 PE(1, 11)  Results send to (0,11) reduce along column at stride 1 : 57 386.989 -1 inf -1 inf -1 inf 
-@98680 PE(5, 8)  Results send to (4,8) reduce along column at stride 1 : 37 388.367 -1 inf -1 inf -1 inf 
-@98749 PE (7,8) exit
-@98754 PE (5,9) exit
-@98756 PE (5,10) exit
-@98758 PE (5,11) exit
-@98761 PE (7,10) exit
-@98766 PE (1,9) exit
-@98769 PE (1,10) exit
-@98770 PE (7,9) exit
-@98771 PE (1,11) exit
-@98773 PE (5,8) exit
-@98781 PE(1, 8)  Results send to (0,8) reduce along column at stride 1 : 97 385.938 33 388.038 -1 inf -1 inf 
-@98787 PE(3, 6)  Results send to (2,6) reduce along column at stride 1 : 83 387.415 19 391.583 -1 inf -1 inf 
-@98788 PE(5, 6)  Results send to (4,6) reduce along column at stride 1 : 21 387.945 85 388.264 -1 inf -1 inf 
-@98789 PE(7, 5)  Results send to (6,5) reduce along column at stride 1 : 15 386.477 79 388.251 -1 inf -1 inf 
-@98813 PE(7, 6)  Results send to (6,6) reduce along column at stride 1 : 23 386.393 87 388.082 -1 inf -1 inf 
-@98814 PE(1, 4)  Results send to (0,4) reduce along column at stride 1 : 1 387.864 65 387.901 -1 inf -1 inf 
-@98815 PE(7, 4)  Results send to (6,4) reduce along column at stride 1 : 71 386.639 7 387.43 -1 inf -1 inf 
-@98818 PE(1, 5)  Results send to (0,5) reduce along column at stride 1 : 9 388.118 73 388.576 -1 inf -1 inf 
-@98827 PE(3, 5)  Results send to (2,5) reduce along column at stride 1 : 11 386.911 75 389.309 -1 inf -1 inf 
-@98834 PE(1, 6)  Results send to (0,6) reduce along column at stride 1 : 81 386.351 17 387.08 -1 inf -1 inf 
-@98834 PE(3, 8)  Results send to (2,8) reduce along column at stride 1 : 35 387.818 99 388.281 -1 inf -1 inf 
-@98837 PE(1, 7)  Results send to (0,7) reduce along column at stride 1 : 89 386.467 25 386.723 -1 inf -1 inf 
-@98851 PE(7, 7)  Results send to (6,7) reduce along column at stride 1 : 95 389.193 31 389.519 -1 inf -1 inf 
-@98854 PE(5, 7)  Results send to (4,7) reduce along column at stride 1 : 93 388.281 29 401.094 -1 inf -1 inf 
-@98874 PE (1,8) exit
-@98880 PE (3,6) exit
-@98881 PE (5,6) exit
-@98882 PE (7,5) exit
-@98906 PE (7,6) exit
-@98907 PE (1,4) exit
-@98908 PE (7,4) exit
-@98911 PE (1,5) exit
-@98920 PE (3,5) exit
-@98927 PE (1,6) exit
-@98927 PE (3,8) exit
-@98930 PE (1,7) exit
-@98943 PE (7,7) exit
-@98947 PE (5,7) exit
-@99616 PE(2, 9)  Results send to (0,9) reduce along column at stride 2 : 43 387.213 42 388.435 -1 inf -1 inf 
-@99619 PE(2, 10)  Results send to (0,10) reduce along column at stride 2 : 50 388.376 51 388.591 -1 inf -1 inf 
-@99621 PE(2, 11)  Results send to (0,11) reduce along column at stride 2 : 58 386.737 59 387.649 -1 inf -1 inf 
-@99630 PE(6, 11)  Results send to (4,11) reduce along column at stride 2 : 63 386.499 62 389.33 -1 inf -1 inf 
-@99651 PE(6, 8)  Results send to (4,8) reduce along column at stride 2 : 39 386.925 38 388.696 -1 inf -1 inf 
-@99664 PE(6, 10)  Results send to (4,10) reduce along column at stride 2 : 54 386.858 55 388.993 -1 inf -1 inf 
-@99672 PE(6, 9)  Results send to (4,9) reduce along column at stride 2 : 46 387.059 47 388.392 -1 inf -1 inf 
-@99709 PE (2,9) exit
-@99712 PE (2,10) exit
-@99714 PE (2,11) exit
-@99723 PE (6,11) exit
-@99739 PE(2, 4)  Results send to (0,4) reduce along column at stride 2 : 67 387.28 3 387.62 66 388.497 2 389.224 
-@99744 PE (6,8) exit
-@99746 PE(2, 7)  Results send to (0,7) reduce along column at stride 2 : 91 387.409 26 387.5 90 387.543 27 387.722 
-@99757 PE (6,10) exit
-@99765 PE (6,9) exit
-@99781 PE(2, 6)  Results send to (0,6) reduce along column at stride 2 : 83 387.415 82 387.747 18 388.095 19 391.583 
-@99782 PE(6, 5)  Results send to (4,5) reduce along column at stride 2 : 15 386.477 14 386.916 78 387.343 79 388.251 
-@99807 PE(6, 4)  Results send to (4,4) reduce along column at stride 2 : 6 386.328 71 386.639 70 387.018 7 387.43 
-@99807 PE(6, 6)  Results send to (4,6) reduce along column at stride 2 : 23 386.393 22 386.917 87 388.082 86 388.163 
-@99821 PE(2, 5)  Results send to (0,5) reduce along column at stride 2 : 10 386.431 11 386.911 75 389.309 74 401.759 
-@99831 PE(2, 8)  Results send to (0,8) reduce along column at stride 2 : 98 387.507 35 387.818 99 388.281 34 389.037 
-@99832 PE (2,4) exit
-@99839 PE (2,7) exit
-@99846 PE(6, 7)  Results send to (4,7) reduce along column at stride 2 : 30 387.286 94 387.929 95 389.193 31 389.519 
-@99874 PE (2,6) exit
-@99875 PE (6,5) exit
-@99899 PE (6,6) exit
-@99900 PE (6,4) exit
-@99914 PE (2,5) exit
-@99924 PE (2,8) exit
-@99939 PE (6,7) exit
-@100733 PE(4, 9)  Results send to (0,9) reduce along column at stride 4 : 45 385.728 44 386.185 46 387.059 47 388.392 
-@100735 PE(4, 10)  Results send to (0,10) reduce along column at stride 4 : 54 386.858 52 387.49 53 387.719 55 388.993 
-@100737 PE(4, 11)  Results send to (0,11) reduce along column at stride 4 : 63 386.499 60 387.046 61 387.869 62 389.33 
-@100753 PE(4, 8)  Results send to (0,8) reduce along column at stride 4 : 39 386.925 37 388.367 38 388.696 36 389.707 
-@100826 PE (4,9) exit
-@100828 PE (4,10) exit
-@100830 PE (4,11) exit
-@100846 PE (4,8) exit
-@100847 PE(4, 5)  Results send to (0,5) reduce along column at stride 4 : 15 386.477 13 386.562 77 386.688 14 386.916 
-@100853 PE(4, 4)  Results send to (0,4) reduce along column at stride 4 : 4 386.318 6 386.328 71 386.639 5 386.765 
-@100862 PE(4, 6)  Results send to (0,6) reduce along column at stride 4 : 23 386.393 22 386.917 20 387.772 21 387.945 
-@100926 PE(4, 7)  Results send to (0,7) reduce along column at stride 4 : 92 386.944 30 387.286 94 387.929 28 388.028 
-@100940 PE (4,5) exit
-@100945 PE (4,4) exit
-@100955 PE (4,6) exit
-@101019 PE (4,7) exit
-@101518 PE (0,9) start to reduce along row
-@101521 PE (0,11) start to reduce along row
-@101525 PE (0,10) start to reduce along row
-@101608 PE (0,8) start to reduce along row
-@101632 PE (0,5) start to reduce along row
-@101642 PE (0,4) start to reduce along row
-@101655 PE (0,6) start to reduce along row
-@101687 PE (0,9) exit
-@101690 PE (0,11) exit
-@101710 PE (0,7) start to reduce along row
-@101800 PE (0,5) exit
-@101878 PE (0,7) exit
-@102707 PE (0,10) exit
-@102894 PE (0,6) exit
-@103749 PE (0,8) exit
-@104759 GLOBAL TOPK ready at root (0,4)
-@104814 [IVF] layout sub_width=8 sub_height=8 rows_lut=32 rows_retrieval=4
-@104884 [IVF] y_start=4 lut_start_y=12 scan_start_y=44 pe_width=8 pe_height=48
-@105102 [IVF]legal scan dest (0,44)
-@105196 [IVF]legal scan dest (1,44)
-@105290 [IVF]legal scan dest (2,44)
-@105384 [IVF]legal scan dest (3,44)
-@105478 [IVF]legal scan dest (4,44)
-@105572 [IVF]legal scan dest (5,44)
-@105666 [IVF]legal scan dest (6,44)
-@105760 [IVF]legal scan dest (7,44)
-@105868 [IVF]legal scan dest (0,45)
-@105960 [IVF]legal scan dest (1,45)
-@106052 [IVF]legal scan dest (2,45)
-@106144 [IVF]legal scan dest (3,45)
-@106236 [IVF]legal scan dest (4,45)
-@106328 [IVF]legal scan dest (5,45)
-@106420 [IVF]legal scan dest (6,45)
-@106512 [IVF]legal scan dest (7,45)
-@106616 [IVF]legal scan dest (0,46)
-@106708 [IVF]legal scan dest (1,46)
-@106800 [IVF]legal scan dest (2,46)
-@106892 [IVF]legal scan dest (3,46)
-@106984 [IVF]legal scan dest (4,46)
-@107076 [IVF]legal scan dest (5,46)
-@107168 [IVF]legal scan dest (6,46)
-@107260 [IVF]legal scan dest (7,46)
-@107361 [IVF]legal scan dest (0,47)
-@107453 [IVF]legal scan dest (1,47)
-@107545 [IVF]legal scan dest (2,47)
-@107637 [IVF]legal scan dest (3,47)
-@107729 [IVF]legal scan dest (4,47)
-@107821 [IVF]legal scan dest (5,47)
-@107913 [IVF]legal scan dest (6,47)
-@108005 [IVF]legal scan dest (7,47)
-@108075 [IVF] start to  broadcast list ids (TAG=1) to selector PEs to request centroid vectors
-@108117 [IVF][TAG1]legal scan dest (0,4)
-@108264 [IVF][TAG1]legal scan dest (1,4)
-@108408 [IVF][TAG1]legal scan dest (2,4)
-@108550 [IVF][TAG1]legal scan dest (3,4)0@339133 [PQ] start PE(0,44)
-@339136 [PQ] start PE(0,45)
-@339136 [PQ] start PE(1,44)
-@339138 [PQ] start PE(2,44)
-@339139 [PQ] start PE(1,45)
-@339139 [PQ] start PE(0,46)
-@339140 [PQ] start PE(3,44)
-@339141 [PQ] start PE(2,45)
-@339142 [PQ] start PE(4,44)
-@339142 [PQ] start PE(1,46)
-@339142 [PQ] start PE(0,47)
-@339143 [PQ] start PE(3,45)
-@339144 [PQ] start PE(5,44)
-@339144 [PQ] start PE(2,46)
-@339145 [PQ] start PE(4,45)
-@339145 [PQ] start PE(1,47)
-@339146 [PQ] start PE(6,44)
-@339146 [PQ] start PE(3,46)
-@339147 [PQ] start PE(5,45)
-@339147 [PQ] start PE(2,47)
-@339148 [PQ] start PE(7,44)
-@339148 [PQ] start PE(4,46)
-@339149 [PQ] start PE(6,45)
-@339149 [PQ] start PE(3,47)
-@339150 [PQ] start PE(5,46)
-@339151 [PQ] start PE(7,45)
-@339151 [PQ] start PE(4,47)
-@339152 [PQ] start PE(6,46)
-@339153 [PQ] start PE(5,47)
-@339154 [PQ] start PE(7,46)
-@339155 [PQ] start PE(6,47)
-@339157 [PQ] start PE(7,47)
-@339422 Request to asynchronously stop simulation
-@339424 Stopping due to user request
-@339424 227 cycles since an instruction was executed, 348 cycles since a wavelet landed
-@339424 Simulation used 418.83 seconds, init-time=0.78, total-time=419.60, cycles=339424, cyc/sec=810.42, tile-cyc/sec=521909.84, tile-cyc/sec-thread=8154.84
-@339424 CTF Stats: num_stalls_       =            0
-@339424 CTF Stats: num_wavelets      =      9258492
-@339424 CTF Stats: num_inst_dispatch =      2903650
-@339424 CTF Stats: num_inst_pipe     =     11112730
-@339424 CTF Stats: num_switch_pos    =            0
+@0 Sim stats: config-time=0.51, nodes=1, threads=64
+@0 Sim stats: tiles=608, simulated_tiles=436, hwtile=426, iotile=10, nultile=172
+@32680 Request to asynchronously stop simulation
+@32682 Stopping due to user request
+@32682 5425 cycles since an instruction was executed, 0 cycles since a wavelet landed
+@32682 Simulation used 54.67 seconds, init-time=0.55, total-time=55.23, cycles=32682, cyc/sec=597.77, tile-cyc/sec=260625.60, tile-cyc/sec-thread=4072.27
+@32682 CTF Stats: num_stalls_       =            0
+@32682 CTF Stats: num_wavelets      =      1108459
+@32682 CTF Stats: num_inst_dispatch =       527843
+@32682 CTF Stats: num_inst_pipe     =      1862813
+@32682 CTF Stats: num_switch_pos    =            0

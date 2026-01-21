@@ -308,6 +308,11 @@ fn reduce_along_cols() void {
     const lx: i16 = px - x_start;
     const ly: i16 = py - y_start;
     if (lx < 0 or lx >= width or ly < 0 or ly >= height) return;
+    if (width <= 0 or width > pe_width or height <= 0 or height > pe_height) {
+        simprint.fmt("[PQ][ERR] invalid subgrid dims width={d} height={d} pe=({d},{d})",
+            .{@as(u16, width), @as(u16, height), @as(u16, pe_width), @as(u16, pe_height)});
+        return;
+    }
 
     const K: u16 = @as(u16, topk * 2);
     var stride: i16 = 1;
@@ -320,6 +325,11 @@ fn reduce_along_cols() void {
             if (dest_col < x_start or dest_col >= x_start + width or py < y_start or py >= y_start + height) {
                 simprint.fmt("[PQ][WARN] illegal reduce dest ({d},{d})",
                     .{@as(u16, dest_col), @as(u16, py)});
+                return;
+            }
+            if (dest_col < 0 or dest_col >= pe_width or py < 0 or py >= pe_height) {
+                simprint.fmt("[PQ][ERR] reduce dest out of fabric ({d},{d}) pe=({d},{d})",
+                    .{@as(u16, dest_col), @as(u16, py), @as(u16, pe_width), @as(u16, pe_height)});
                 return;
             }
             mp.send_message(@as(u16, dest_col), @as(u16, py),
@@ -344,6 +354,11 @@ fn reduce_along_rows() void {
     const lx: i16 = px - x_start;
     const ly: i16 = py - y_start;
     if (lx != 0 or ly < 0 or ly >= height) return;
+    if (width <= 0 or width > pe_width or height <= 0 or height > pe_height) {
+        simprint.fmt("[PQ][ERR] invalid subgrid dims width={d} height={d} pe=({d},{d})",
+            .{@as(u16, width), @as(u16, height), @as(u16, pe_width), @as(u16, pe_height)});
+        return;
+    }
 
     const K: u16 = @as(u16, topk * 2);
     var stride: i16 = 1;
@@ -356,6 +371,11 @@ fn reduce_along_rows() void {
             if (px < x_start or px >= x_start + width or dest_row < y_start or dest_row >= y_start + height) {
                 simprint.fmt("[PQ][WARN] illegal reduce dest ({d},{d})",
                     .{@as(u16, px), @as(u16, dest_row)});
+                return;
+            }
+            if (px < 0 or px >= pe_width or dest_row < 0 or dest_row >= pe_height) {
+                simprint.fmt("[PQ][ERR] reduce dest out of fabric ({d},{d}) pe=({d},{d})",
+                    .{@as(u16, px), @as(u16, dest_row), @as(u16, pe_width), @as(u16, pe_height)});
                 return;
             }
             mp.send_message(@as(u16, px), @as(u16, dest_row),
@@ -380,6 +400,11 @@ fn start(id: i16) void {
     // }
     simprint.fmt("[PQ] start PE({d},{d})", .{@as(u16, px), @as(u16, py)});
     mp.init();
+    if (px == x_start and py == y_start) {
+        simprint.fmt("[PQ] params x_start={d} y_start={d} width={d} height={d} pe=({d},{d})",
+            .{@as(u16, x_start), @as(u16, y_start), @as(u16, width), @as(u16, height),
+              @as(u16, pe_width), @as(u16, pe_height)});
+    }
 
     sys_mod.unblock_cmd_stream();
 }

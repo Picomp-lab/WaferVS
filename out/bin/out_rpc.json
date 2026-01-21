@@ -1,0 +1,256 @@
+{
+  "rpc_symbols": [
+    {
+      "id": 59,
+      "kind": "Func",
+      "name": "embedding_query",
+      "sym_name": "embedding_query",
+      "type": "void"
+    },
+    {
+      "id": 29,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "query_vector",
+      "sym_name": "query_vector",
+      "type": "[*]f16"
+    },
+    {
+      "id": 28,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "sym_query",
+      "sym_name": "sym_query",
+      "type": "[*]f16"
+    },
+    {
+      "id": 27,
+      "inputs": [
+        {
+          "name": "id",
+          "type": "i16"
+        }
+      ],
+      "kind": "Func",
+      "name": "start",
+      "sym_name": "start",
+      "type": "void"
+    },
+    {
+      "id": 34,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "selector_time_reduce_buf",
+      "sym_name": "ptr_time_reduce",
+      "type": "[*]f32"
+    },
+    {
+      "id": 36,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "selector_time_memcpy_buf",
+      "sym_name": "ptr_tsc_memcpy",
+      "type": "[*]f32"
+    },
+    {
+      "id": 23,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "local_topk_pairs",
+      "sym_name": "ptr_send_buffer",
+      "type": "[*]f32"
+    },
+    {
+      "id": 33,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "selector_time_compute_buf",
+      "sym_name": "ptr_time_compute",
+      "type": "[*]f32"
+    },
+    {
+      "id": 35,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "selector_time_centroids_buf",
+      "sym_name": "ptr_tsc_centroids",
+      "type": "[*]f32"
+    },
+    {
+      "id": 37,
+      "inputs": [
+        {
+          "name": "id",
+          "type": "i16"
+        }
+      ],
+      "kind": "Func",
+      "name": "tik",
+      "sym_name": "tik",
+      "type": "void"
+    },
+    {
+      "id": 20,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "num_centroids",
+      "sym_name": "ptr_num_centroids",
+      "type": "[*]u32"
+    },
+    {
+      "id": 22,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "centroids",
+      "sym_name": "ptr_centroids",
+      "type": "[*]f32"
+    },
+    {
+      "id": 38,
+      "inputs": [
+        {
+          "name": "id",
+          "type": "i16"
+        }
+      ],
+      "kind": "Func",
+      "name": "toc",
+      "sym_name": "toc",
+      "type": "void"
+    },
+    {
+      "id": 21,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "queries",
+      "sym_name": "ptr_queries",
+      "type": "[*]f32"
+    },
+    {
+      "id": 32,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "selector_time_total_buf",
+      "sym_name": "ptr_time_total",
+      "type": "[*]f32"
+    },
+    {
+      "id": 46,
+      "kind": "Func",
+      "name": "lut_start",
+      "sym_name": "lut_start",
+      "type": "void"
+    },
+    {
+      "id": 39,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "codebook_chunk_flat",
+      "sym_name": "ptr_codebook_chunk_flat",
+      "type": "[*]f32"
+    },
+    {
+      "id": 40,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "lut",
+      "sym_name": "ptr_lut",
+      "type": "[*]f32"
+    },
+    {
+      "id": 45,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "lut_time_codebook_buf",
+      "sym_name": "ptr_tsc_codebook",
+      "type": "[*]f32"
+    },
+    {
+      "id": 42,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "residual",
+      "sym_name": "ptr_residual_sub",
+      "type": "[*]f32"
+    },
+    {
+      "id": 44,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "lut_time_memcpy_buf",
+      "sym_name": "ptr_tsc_memcpy",
+      "type": "[*]f32"
+    },
+    {
+      "id": 43,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "lut_time_compute",
+      "sym_name": "ptr_time_compute",
+      "type": "[*]f32"
+    },
+    {
+      "id": 57,
+      "kind": "Func",
+      "name": "pq_start",
+      "sym_name": "pq_start",
+      "type": "void"
+    },
+    {
+      "id": 56,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "scan_time_memcpy_buf",
+      "sym_name": "ptr_tsc_memcpy",
+      "type": "[*]f32"
+    },
+    {
+      "id": 55,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "scan_time_total",
+      "sym_name": "ptr_time_total",
+      "type": "[*]f32"
+    },
+    {
+      "id": 48,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "lut_scan",
+      "sym_name": "ptr_lut_scan",
+      "type": "[*]f32"
+    },
+    {
+      "id": 54,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "scan_time_reduce",
+      "sym_name": "ptr_time_reduce",
+      "type": "[*]f32"
+    },
+    {
+      "id": 49,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "retrieval_topk",
+      "sym_name": "ptr_local_topk_pairs",
+      "type": "[*]f32"
+    },
+    {
+      "id": 47,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "PQcode",
+      "sym_name": "ptr_PQcode",
+      "type": "[*]i16"
+    },
+    {
+      "id": 53,
+      "immutable": 0,
+      "kind": "Var",
+      "name": "scan_time_compute",
+      "sym_name": "ptr_time_compute",
+      "type": "[*]f32"
+    }
+  ]
+}

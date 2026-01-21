@@ -265,10 +265,7 @@ task lut_receive(in_data: f32) void {
 fn start(id: i16) void {
     // keep existing entry for compatibility
     simprint.fmt("[LUT] start PE({d},{d})", .{@as(u16, px), @as(u16, py)});
-    if (id == @as(i16, 1)) {
-        mp.init();
-        
-    }
+    mp.init();
     sys_mod.unblock_cmd_stream();
 }
 

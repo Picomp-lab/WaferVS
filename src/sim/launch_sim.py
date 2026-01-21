@@ -604,7 +604,7 @@ def main():
     query_embedding_list_u32 = input_array_to_u32(query_embedding_list.ravel(),1, 1)
     # runner.launch("tik", np.int16(0), nonblock=True)
     runner.memcpy_h2d(
-        symbol_queries, query_embedding_list_u32, 0, selector_start_y, width_computer, rows_selector, embedding_dims,
+        symbol_queries, query_embedding_list_u32, 0, selector_start_y, width_computer, rows_selector, embedding_dims,     
         streaming=False, data_type=rag_dtype, order=memcpy_order, nonblock=False
     )
     print("[Selector] send query data success")
@@ -630,7 +630,7 @@ def main():
     # except Exception as e:
     #     print(f"[WARN] lut_start/pq_start launch failed: {e}")
 
-    runner.launch("start", np.int16(0), nonblock=False)
+    runner.launch("start", np.int16(0), nonblock=False) 
 
     # runner.launch("pq_start", nonblock=False)
 
