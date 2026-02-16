@@ -70,6 +70,10 @@ the PE layout bands will update accordingly at compile time via `layout.csl`.
 
 - pip install -r requirements.txt
 
+### ALCF Cerebras Quick Links
+1. Login method for ALCF Cerebras node: [Getting Started](https://docs.alcf.anl.gov/ai-testbed/cerebras/getting-started/)
+2. Run CSL code: [CSL Guide](https://docs.alcf.anl.gov/ai-testbed/cerebras/csl/)
+
 
 
 ## Quick Start
