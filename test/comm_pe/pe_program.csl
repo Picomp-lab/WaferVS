@@ -1,0 +1,89 @@
+// Minimal cross-PE send/recv example (WSE3 fabric)
+param role: u16; // 0 = sender, 1 = receiver, 2 = idle
+param comm_color: color;
+param memcpy_params: comptime_struct;
+param payload_len: i16;
+param rounds: i16;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const simprint = @import_module("<simprint>", .{ .enable = true });
+
+const in_q: input_queue = @get_input_queue(2);
+const out_q: output_queue = @get_output_queue(2);
+
+const size: i16 = payload_len;
+var send_data: [size]f32 = @zeros([size]f32);
+export var recv_buf: [size * rounds]f32 = @zeros([size * rounds]f32);
+var ptr_recv_buf: [*]f32 = &recv_buf;
+
+const send_mem = @get_dsd(mem1d_dsd, .{ .base_address = &send_data, .extent = size });
+const recv_mem = @get_dsd(mem1d_dsd, .{ .base_address = &recv_buf, .extent = size });
+
+const fab_out = @get_dsd(fabout_dsd, .{ .extent = size, .fabric_color = comm_color, .output_queue = out_q });
+const fab_in  = @get_dsd(fabin_dsd,  .{ .extent = size, .fabric_color = comm_color, .input_queue = in_q });
+
+const send_task_id: local_task_id = @get_local_task_id(8);
+const recv_task_id: local_task_id = @get_local_task_id(9);
+const main_task_id: local_task_id = @get_local_task_id(10);
+
+const mode = enum(u16) { send = 0, recv = 1, idle = 2 };
+
+task send_task() void {
+    simprint.fmt("[comm_pe] sender start", .{});
+    for (@range(i16, rounds)) |r| {
+        for (@range(i16, size)) |i| {
+            send_data[i] = @as(f32, r * size + i + 1);
+        }
+        @fmovs(fab_out, send_mem);
+    }
+    simprint.fmt("[comm_pe] sender done", .{});
+    sys_mod.unblock_cmd_stream();
+}
+
+task recv_task() void {
+    simprint.fmt("[comm_pe] receiver waiting", .{});
+    for (@range(i16, rounds)) |r| {
+        const base = r * size;
+        const recv_mem_r = @get_dsd(mem1d_dsd, .{
+            .base_address = &recv_buf[base],
+            .extent = size,
+        });
+        @fmovs(recv_mem_r, fab_in);
+        if (r == 0) {
+            if (size >= 4) {
+                simprint.fmt("[comm_pe] receiver got: {f} {f} {f} {f}",
+                    .{recv_buf[0], recv_buf[1], recv_buf[2], recv_buf[3]});
+            } else if (size > 0) {
+                simprint.fmt("[comm_pe] receiver got: {f}", .{recv_buf[0]});
+            }
+        }
+    }
+    sys_mod.unblock_cmd_stream();
+}
+
+task main() void {
+    switch (@as(mode, role)) {
+        mode.send => @activate(send_task_id),
+        mode.recv => @activate(recv_task_id),
+        mode.idle => {},
+    }
+    sys_mod.unblock_cmd_stream();
+}
+
+fn start() void {
+    @activate(main_task_id);
+    sys_mod.unblock_cmd_stream();
+}
+
+comptime {
+    @bind_local_task(send_task, send_task_id);
+    @bind_local_task(recv_task, recv_task_id);
+    @bind_local_task(main, main_task_id);
+    @export_symbol(start);
+    @export_symbol(ptr_recv_buf, "recv_buf");
+
+    @initialize_queue(in_q, .{ .color = comm_color });
+    if (@is_arch("wse3")) {
+        @initialize_queue(out_q, .{ .color = comm_color });
+    }
+}

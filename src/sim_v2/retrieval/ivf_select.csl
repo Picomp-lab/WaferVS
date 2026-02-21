@@ -1,0 +1,895 @@
+// ivf_select.csl
+// ============================================================================
+// IVF-Select with 2D Tree Reduction over a Subgrid (px,py are GLOBAL coords).
+// - Supports subgrid offset: only PEs in [x_start..x_start+sub_width-1] ×
+//   [y_start..y_start+sub_height-1] run the logic.
+// - Horizontal (row-wise) binary-tree reduce, then Vertical (col-wise) reduce.
+// - Receiving uses a thin blocking wrapper `recv_blocking_into`.
+//   Replace its internals with your project's actual RX API if needed.
+// ============================================================================
+
+param memcpy_params: comptime_struct;
+
+// -------- Wafer / Subgrid geometry --------
+param pe_width: i16;                // full wafer width (unused by logic)
+param pe_height: i16;               // full wafer height (unused by logic)
+
+// Colors (may be used by your message layer behind send/recv)
+param C_send : color;
+param C_recv : color;
+param C_transmit: color;
+
+// -------- GLOBAL coordinates of this PE --------
+param px: i16;                      // GLOBAL column index
+param py: i16;                      // GLOBAL row index
+
+// -------- Subgrid placement (GLOBAL) --------
+param x_start: i16;                 // subgrid global x start (inclusive)
+param y_start: i16;                 // subgrid global y start (inclusive)
+param sub_width: i16;               // subgrid width
+param sub_height: i16;              // subgrid height
+
+// -------- Algorithm parameters --------
+param num_centroids_per_pe: i16;    // per-PE centroids
+param dim: i16;                     // embedding dimension (e.g., 384)
+param nprobe: i16;                  // Top-K (pairs) per PE/query
+param rows_lut: i16;
+param rows_retrieval: i16;
+param m: i16;                       // number of subvectors
+param sub_dim: i16;                 // dim / m
+
+const exit_task_id: local_task_id = @get_local_task_id(9);
+
+// -------- Imports --------
+const sys_mod  = @import_module("<memcpy/memcpy>", memcpy_params);
+const math_lib = @import_module("<math>");
+const simprint = @import_module("<simprint>", .{ .enable = true });
+const mp = @import_module("<message_passing>",
+                      .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
+const mp_iq: input_queue = @get_input_queue(2);
+const mp_task_id: data_task_id =
+    if (@is_arch("wse3")) @get_data_task_id(mp_iq)
+    else @get_data_task_id(@get_color(2));
+const timestamp = @import_module("<time>");
+// -------- Small helpers / constants --------
+const f16_zero: f32 = 0.0;
+
+// -------- Time buffers --------
+var tsc_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_compute_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_reduce_end_buf = @zeros([timestamp.tsc_size_words]u16);
+
+var time_compute_f32 = @zeros([3]f32);
+var ptr_time_compute: [*]f32 = &time_compute_f32;
+var time_reduce_f32 = @zeros([3]f32);
+var ptr_time_reduce: [*]f32 = &time_reduce_f32;
+var time_total_f32 = @zeros([3]f32);
+var ptr_time_total: [*]f32 = &time_total_f32;
+
+
+
+// -------- Host-populated globals --------
+var num_centroids: [1]u32;
+var ptr_num_centroids: [*]u32 = &num_centroids;
+
+// Centroids are laid out as [(id | dim floats)...] with (dim+1) stride
+var centroids_mem: [(dim + 1) * num_centroids_per_pe]f32;
+var ptr_centroids: [*]f32 = &centroids_mem;
+
+var query_mem: [dim]f32 = @zeros([dim]f32);
+var ptr_queries: [*]f32 = &query_mem;
+
+// -------- Work buffers --------
+// local topk: ids and dists only (vectors are requested after reduction)
+var local_topk_ids   = @zeros([nprobe]f32);
+var local_topk_dists = @zeros([nprobe]f32);
+var recv_topk_ids    = @zeros([nprobe]f32);
+var recv_topk_dists  = @zeros([nprobe]f32);
+
+var ptr_local_topk_ids: [*]f32 = &local_topk_ids;
+var ptr_local_topk_dists: [*]f32 = &local_topk_dists;
+var ptr_recv_topk_ids: [*]f32 = &recv_topk_ids;
+var ptr_recv_topk_dists: [*]f32 = &recv_topk_dists;
+
+// packed buffers for send/recv: [id, dist]
+const packed_len: i16 = nprobe * 2;
+var send_buffer = @zeros([packed_len]f32);
+var recv_buffer = @zeros([packed_len]f32);
+var ptr_send_buffer: [*]f32 = &send_buffer;
+var ptr_recv_buffer: [*]f32 = &recv_buffer;
+
+// request/response buffers for centroid vectors
+var list_ids = @zeros([nprobe]f32);
+var ptr_list_ids: [*]f32 = &list_ids;
+var list_msg = @zeros([1 + nprobe]f32);
+var ptr_list_msg: [*]f32 = &list_msg;
+const resp_len: i16 = 2 + dim;
+var resp_buf = @zeros([resp_len]f32);
+var ptr_resp_buf: [*]f32 = &resp_buf;
+
+// residual message buffer: [probe_id, residual_sub_dim...]
+const residual_msg_len: i16 = 2 + sub_dim;
+var residual_msg = @zeros([residual_msg_len]f32);
+var ptr_residual_msg: [*]f32 = &residual_msg;
+
+var msg_type: i16 = -1;
+var msg_count: i16 = 0;
+var resp_msgs_received: i16 = 0;
+
+
+// -------- DSD fabric --------
+
+// (Optional) tiny buffer example
+var transmit_buffer = @zeros([1]f32);
+const transmit_buf_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &transmit_buffer, .extent = 1 });
+
+// -------- Debug counters --------
+var data_send_step: u16 = 0;
+var dist_step: u16 = 0;
+
+
+fn convert_u16_to_u32(input: [*]u16, output: [*]u32) void {
+    output[0] = (@as(u32, input[1]) << 16) | @as(u32, input[0]);
+    // 第二个u32：高16位 = time_u16[2]，低16位填0
+    output[1] = (@as(u32, input[2]) & 0xFFFF);
+}
+// ============================================================================
+// Index helpers for pair layout [id0, dist0, id1, dist1, ...]
+// ============================================================================
+fn get_id_index(idx: i16)  i16 { return idx * 2; }
+fn get_dist_index(idx: i16) i16 { return idx * 2 + 1; }
+
+// ============================================================================
+// Top-K primitives
+// ============================================================================
+fn topk_init() void {
+    const INF_F32: f32 = @bitcast(f32, @as(u32, 0x7F800000));
+    for (@range(i16, nprobe)) |i| {
+        local_topk_ids[i] = @as(f32, -1);
+        local_topk_dists[i] = INF_F32;
+        // vecs left as zero
+    }
+}
+
+//  compute the distancein in column manage
+// fn compute_local_topk_for_all_queries() void {
+//     topk_init();
+//     simprint.fmt(
+//         "PE({d}, {d}) need to process {d} data",
+//         .{@as(u16,px), @as(u16, py), @as(u16, ptr_num_centroids[0])}
+//     );
+//     var q_dsd = @get_dsd(mem1d_dsd, .{
+//         .base_address = &query_mem,
+//         .extent = dim,
+//     });
+
+//     var diff: [num_centroids_per_pe]f32;
+//     var diff_dsd = @get_dsd(mem1d_dsd, .{
+//             .base_address = &diff,
+//             .extent = num_centroids_per_pe,
+//         });
+   
+//     var diff2: [dim]f32;
+//     var diff2_dsd = @get_dsd(mem1d_dsd, .{
+//         .base_address = &diff2,
+//         .extent = dim,
+//     });
+//     //colunm 运算
+//     var c_dsd = @get_dsd(mem1d_dsd, .{
+//         .base_address = &centroids_mem[1],
+//         .extent = num_centroids_per_pe,
+//         .stride = dim+1,
+//     });
+
+//     for (@range(i16, dim)) |c| {
+//         @fsubs(diff_dsd, c_dsd, query_mem[c]);
+//         // simprint.fmt("start to muls at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
+//         @fmuls(diff_dsd, diff_dsd, diff_dsd);
+//         @fadds(diff2_dsd, diff2_dsd, diff_dsd);
+//         c_dsd = @increment_dsd_offset(c_dsd, 1, f32);
+//     }
+//     for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+//         topk_try_insert(c, diff2[c]);
+//     }
+//     simprint.fmt(
+//         "PE({d}, {d}) complete the result {f} {f} {f} {f} {f} {f} {f} {f} ",
+//         .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+//           local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7]}
+//     );
+// }
+
+//  compute the distancein in rows manage
+fn compute_local_topk_for_all_queries() void {
+    topk_init();
+    simprint.fmt(
+        "PE({d}, {d}) need to process {d} data",
+        .{@as(u16,px), @as(u16, py), @as(u16, ptr_num_centroids[0])}
+    );
+    var q_dsd = @get_dsd(mem1d_dsd, .{
+        .base_address = &query_mem,
+        .extent = dim,
+    });
+
+    var diff: [dim]f32;
+    var diff_dsd = @get_dsd(mem1d_dsd, .{
+            .base_address = &diff,
+            .extent = dim,
+        });
+   
+    var diff2: [dim]f32;
+    var diff2_dsd = @get_dsd(mem1d_dsd, .{
+        .base_address = &diff2,
+        .extent = dim,
+    });
+    //行运算
+    var c_dsd = @get_dsd(mem1d_dsd, .{
+        .base_address = &centroids_mem[1],
+        .extent = dim,
+        .stride = 1,
+    });
+
+    var acc: [num_centroids_per_pe]f32 = @zeros([num_centroids_per_pe]f32);
+    // for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+    //     // var acc: f32 = 0.0;
+    //     // simprint.fmt("start to sub at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
+    //     @fsubs(diff_dsd, q_dsd, c_dsd);
+    //     // simprint.fmt("start to muls at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
+    //     @fmuls(diff2_dsd, diff_dsd, diff_dsd);
+    //     for (@range(i16, dim)) |i| {
+    //         acc[c] += diff2[i];
+    //     }
+    //     // topk_try_insert(c, acc);
+    //     c_dsd = @increment_dsd_offset(c_dsd, dim+1, f32);
+    // }
+    for (@range(i16, num_centroids_per_pe)) |c| {
+        // var acc: f32 = 0.0;
+        // simprint.fmt("start to sub at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
+        @fsubs(diff_dsd, q_dsd, c_dsd);
+        // simprint.fmt("start to muls at PE({d},{d})",.{@as(u16,px),@as(u16,py)});
+        @fmuls(diff2_dsd, diff_dsd, diff_dsd);
+        for (@range(i16, dim)) |i| {
+            acc[c] += diff2[i];
+        }
+        // topk_try_insert(c, acc);
+        c_dsd = @increment_dsd_offset(c_dsd, dim+1, f32);
+    }
+    simprint.fmt(
+        "PE({d}, {d}) compute finished ",
+        .{@as(u16,px), @as(u16, py)}
+    );
+    for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+        topk_try_insert(c, acc[c]);
+    }
+    simprint.fmt("PE({d}, {d}) compute finished", .{@as(u16,px), @as(u16, py)});
+}
+
+/////  normal operation with * -
+fn l2_sq_dist(c_idx: i16) f32 {
+    // centroid layout: [id, c0, c1, ..., c{dim-1}]
+    const c_base = c_idx * (dim + 1) + 1; // skip id
+    var acc: f32 = 0.0;
+    for (@range(i16, dim)) |d| {
+        var qv: f32 = ptr_queries[d];
+        var cv: f32 = ptr_centroids[c_base + d];
+        var diff: f32 = qv - cv;
+        acc += diff * diff;
+    }
+    return acc;
+}
+
+
+// -------- Time buffer for memcpy --------
+
+var tsc_memcpy_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_f32 = @zeros([3]f32);
+var ptr_tsc_memcpy: [*]f32 = &tsc_memcpy_f32;
+
+var tsc_centroids_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_centroids_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_centroids_f32 = @zeros([3]f32);
+var ptr_tsc_centroids: [*]f32 = &tsc_centroids_f32;
+fn tik(id: i16) void {
+    if (id == 0) {
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_memcpy_start_buf);
+    }else if(id == -1){
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_centroids_start_buf);
+    }
+    sys_mod.unblock_cmd_stream();
+}
+
+fn toc(id: i16) void {
+    if (id == 0) {
+        timestamp.get_timestamp(&tsc_memcpy_end_buf);
+        timestamp.disable_tsc();
+        f_memcpy_timestamps();
+    }else if(id == -1){
+        timestamp.get_timestamp(&tsc_centroids_end_buf);
+        timestamp.disable_tsc();
+        f_centroids_timestamps();
+    }
+    sys_mod.unblock_cmd_stream();
+}
+
+
+fn f_memcpy_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_memcpy_start_buf[0];
+    hi_ = tsc_memcpy_start_buf[1];
+    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_memcpy_start_buf[2];
+    hi_ = tsc_memcpy_end_buf[0];
+    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_memcpy_end_buf[1];
+    hi_ = tsc_memcpy_end_buf[2];
+    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+fn f_centroids_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_centroids_start_buf[0];
+    hi_ = tsc_centroids_start_buf[1];
+    tsc_centroids_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_centroids_start_buf[2];
+    hi_ = tsc_centroids_end_buf[0];
+    tsc_centroids_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_centroids_end_buf[1];
+    hi_ = tsc_centroids_end_buf[2];
+    tsc_centroids_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+fn topk_try_insert(c_idx: i16, candidate_dist: f32) void {
+    const candidate_id: f32 = @as(f32, (ptr_centroids[c_idx * (dim + 1)]));
+    const worst = local_topk_dists[nprobe - 1];
+    if (candidate_dist >= worst) return;
+
+    var pos: i16 = -1;
+    for (@range(i16, nprobe)) |i| {
+        const d = local_topk_dists[i];
+        if (candidate_dist < d) { pos = i; break; }
+    }
+    if (pos == -1) return;
+
+    var i = @as(i16, nprobe - 1);
+    while (i > pos) : (i -= 1) {
+        local_topk_ids[i] = local_topk_ids[i - 1];
+        local_topk_dists[i] = local_topk_dists[i - 1];
+    }
+
+    local_topk_ids[pos] = candidate_id;
+    local_topk_dists[pos] = candidate_dist;
+}
+
+// fn compute_local_topk_for_all_queries() void {
+//     topk_init();
+//     simprint.fmt(
+//         "PE({d}, {d}) need to process {d} data",
+//         .{@as(u16,px), @as(u16, py), @as(u16, ptr_num_centroids[0])}
+//     );
+//     for (@range(i16, @as(i16, ptr_num_centroids[0]))) |c| {
+//         const dist = l2_sq_dist(c);
+//         topk_try_insert(c, dist);
+//     }
+//     simprint.fmt(
+//         "PE({d}, {d}) complete the result {f} {f} {f} {f} {f} {f} {f} {f} ",
+//         .{@as(u16,px), @as(u16, py), local_topk_pairs[0], local_topk_pairs[1],local_topk_pairs[2], local_topk_pairs[3],
+//           local_topk_pairs[4], local_topk_pairs[5],local_topk_pairs[6], local_topk_pairs[7]}
+//     );
+// }
+
+// ============================================================================
+// Two-way Top-K merge: A <- merge_k(A, B)
+// ============================================================================
+fn pack_topk(buf: [*]f32, ids: [*]f32, dists: [*]f32) void {
+    var k: i16 = 0;
+    while (k < nprobe): (k += 1) {
+        const base = k * 2;
+        buf[base] = ids[k];
+        buf[base + 1] = dists[k];
+    }
+}
+
+fn unpack_topk(buf: [*]f32, ids: [*]f32, dists: [*]f32) void {
+    var k: i16 = 0;
+    while (k < nprobe): (k += 1) {
+        const base = k * 2;
+        ids[k] = buf[base];
+        dists[k] = buf[base + 1];
+    }
+}
+
+fn merge_topk_inplace(A_ids: [*]f32, A_dists: [*]f32,
+                      B_ids: [*]f32, B_dists: [*]f32, k: i16) void {
+    var tmp_ids: [nprobe]f32 = @zeros([nprobe]f32);
+    var tmp_dists: [nprobe]f32 = @zeros([nprobe]f32);
+
+    var ia: i16 = 0;
+    var ib: i16 = 0;
+    var it: i16 = 0;
+
+    while (it < k and ia < k and ib < k) : (it += 1) {
+        const da = A_dists[ia];
+        const db = B_dists[ib];
+        if (da <= db) {
+            tmp_ids[it] = A_ids[ia];
+            tmp_dists[it] = da;
+            ia += 1;
+        } else {
+            tmp_ids[it] = B_ids[ib];
+            tmp_dists[it] = db;
+            ib += 1;
+        }
+    }
+    while (it < k and ia < k) : (it += 1) {
+        tmp_ids[it] = A_ids[ia];
+        tmp_dists[it] = A_dists[ia];
+        ia += 1;
+    }
+    while (it < k and ib < k) : (it += 1) {
+        tmp_ids[it] = B_ids[ib];
+        tmp_dists[it] = B_dists[ib];
+        ib += 1;
+    }
+    for (@range(i16, k)) |i| {
+        A_ids[i] = tmp_ids[i];
+        A_dists[i] = tmp_dists[i];
+    }
+}
+
+// ============================================================================
+// RX thin wrapper (blocking):
+// ============================================================================
+fn recv_blocking_into(buf: anytype) void {
+    // If your API differs (e.g., returns length or has a different param order),
+    mp.recv_message(buf,.{.unblock = @get_local_task_id(8) });
+
+}
+
+// ============================================================================
+// 1D Binary-tree reduce on ROW (horizontal): right -> left
+// Uses LOCAL indices (lx) for stride logic; SEND uses GLOBAL coords (px,py).
+// Only runs if this PE is inside the subgrid.
+// ============================================================================
+fn reduce_along_cols() void {
+    simprint.fmt(
+        "PE ({d},{d}) start to reduce along column",
+        .{@as(u16,px), @as(u16,py)}
+    );
+    const K: u16 = @as(u16, nprobe * 2);
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+
+    if (lx < 0 or lx >= sub_width or ly < 0 or ly >= sub_height) return;
+
+    var stride: i16 = 1;
+    while (stride < sub_width) : (stride <<= 1) {
+        const block = stride << 1;
+        const in_block_pos = lx % block;
+
+        if (in_block_pos == stride) {
+            // Sender -> left partner (GLOBAL coords)
+            const partner_local_x = lx - stride;
+            if (partner_local_x >= 0) {
+                const dest_col = px - stride;
+                pack_topk(ptr_send_buffer, ptr_local_topk_ids, ptr_local_topk_dists);
+                mp.send_message(@as(u16, dest_col), @as(u16, py),
+                             ptr_send_buffer, @as(u16, packed_len), .{});
+                simprint.fmt(
+                    "PE({d}, {d})  Results send to ({d},{d}) reduce along column at stride {d} : {f} {f} {f} {f} {f} {f} {f} {f} ",
+                    .{@as(u16,px), @as(u16, py),@as(u16, dest_col), @as(u16, py),@as(u16,stride),
+                      local_topk_ids[0], local_topk_dists[0], local_topk_ids[1], local_topk_dists[1],
+                      local_topk_ids[2], local_topk_dists[2], local_topk_ids[3], local_topk_dists[3]}
+                );
+                data_send_step += 1;
+            }
+            // Senders stop participating further.
+            return;
+        } else if (in_block_pos == 0) {
+            // Receiver <- right partner (if exists inside subgrid)
+            const partner_local_x = lx + stride;
+            if (partner_local_x < sub_width) {
+                recv_blocking_into(ptr_recv_buffer);
+                unpack_topk(ptr_recv_buffer, ptr_recv_topk_ids, ptr_recv_topk_dists);
+                merge_topk_inplace(ptr_local_topk_ids, ptr_local_topk_dists,
+                                   ptr_recv_topk_ids, ptr_recv_topk_dists, nprobe);
+
+            }
+            // Continue to next stride if receiver
+        } else {
+            // Neither sender nor receiver (e.g., "orphan" due to width not power of 2)
+            return;
+        }
+    }
+}
+
+// ============================================================================
+// 1D Binary-tree reduce on COLUMN (vertical): down -> up
+// Only LOCAL column leaders (lx==0 after horizontal reduce) should call this.
+// ============================================================================
+fn reduce_along_rows() void {
+    simprint.fmt(
+        "PE ({d},{d}) start to reduce along row",
+        .{@as(u16,px), @as(u16,py)}
+    );
+    const K: u16 = @as(u16, nprobe * 2);
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+
+    if (lx < 0 or lx >= sub_width or ly < 0 or ly >= sub_height) return;
+
+    var stride: i16 = 1;
+    while (stride < sub_height) : (stride <<= 1) {
+        const block = stride << 1;
+        const in_block_pos = ly % block;
+
+        if (in_block_pos == stride) {
+            // Sender -> upper partner (GLOBAL coords)
+            const partner_local_y = ly - stride;
+            if (partner_local_y >= 0) {
+                const dest_row = py - stride;
+                pack_topk(ptr_send_buffer, ptr_local_topk_ids, ptr_local_topk_dists);
+                mp.send_message(@as(u16, px), @as(u16, dest_row),
+                             ptr_send_buffer, @as(u16, packed_len), .{});
+                data_send_step += 1;
+            }
+            return;
+        } else if (in_block_pos == 0) {
+            // Receiver <- lower partner (if exists inside subgrid)
+            const partner_local_y = ly + stride;
+            if (partner_local_y < sub_height) {
+                recv_blocking_into(ptr_recv_buffer);
+                unpack_topk(ptr_recv_buffer, ptr_recv_topk_ids, ptr_recv_topk_dists);
+                merge_topk_inplace(ptr_local_topk_ids, ptr_local_topk_dists,
+                                   ptr_recv_topk_ids, ptr_recv_topk_dists, nprobe);
+            }
+        } else {
+            return;
+        }
+    }
+}
+
+fn f_compute_timestamps() void {
+    // Implementation for computing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_compute_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_compute_end_buf[0];
+    time_compute_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_compute_end_buf[1];
+    hi_ = tsc_compute_end_buf[2];
+    time_compute_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+fn f_reduce_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_compute_end_buf[0];
+    hi_ = tsc_compute_end_buf[1];
+    time_reduce_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_compute_end_buf[2];
+    hi_ = tsc_reduce_end_buf[0];
+    time_reduce_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_reduce_end_buf[1];
+    hi_ = tsc_reduce_end_buf[2];
+    time_reduce_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+fn f_total_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_total_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_reduce_end_buf[0];
+    time_total_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_reduce_end_buf[1];
+    hi_ = tsc_reduce_end_buf[2];
+    time_total_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+// ============================================================================
+// Tasks / Top-level kernel
+// ============================================================================
+task exit_task() void {
+
+    timestamp.disable_tsc();
+    f_compute_timestamps();
+    f_reduce_timestamps();
+    f_total_timestamps();
+
+    simprint.fmt("PE ({d},{d}) exit",
+        .{@as(u16, px), @as(u16, py)});
+    
+    sys_mod.unblock_cmd_stream();
+}
+
+fn start(id: i16) void {
+    simprint.fmt("[IVF] start PE({d},{d})", .{@as(u16, px), @as(u16, py)});
+    if( id == @as(i16, 0 )){
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_start_buf);
+        // timer.start(0); // total time
+        // timer.start(1); // compute time 
+        const lx: i16 = px - x_start;
+        const ly: i16 = py - y_start;
+
+        // If this PE is not inside the subgrid, do nothing.
+        if (lx < 0 or lx >= sub_width or ly < 0 or ly >= sub_height) {
+            return;
+        }
+
+        simprint.fmt("ivf_select start: global=({d},{d}) local=({d},{d}) sub=({d}x{d} at {d},{d})\n",
+            .{@as(u16, px), @as(u16, py),
+            @as(u16, lx), @as(u16, ly),
+            @as(u16, sub_width), @as(u16, sub_height),
+            @as(u16, x_start), @as(u16, y_start)});
+
+        mp.init();
+
+        // 1) Local Top-K
+        compute_local_topk_for_all_queries();
+        // timer.stop(1);
+        // timer.elapsed(1, compute_temp);
+
+        timestamp.get_timestamp(&tsc_compute_end_buf);
+        // 2) Horizontal (row-wise) tree reduce
+        // timer.start(2);
+        pack_topk(ptr_send_buffer, ptr_local_topk_ids, ptr_local_topk_dists);
+        reduce_along_cols();
+
+        // 3) Vertical (col-wise) tree reduce: only local column leaders (lx==0)
+        if (lx == 0) {
+            reduce_along_rows();
+        }
+        // timer.stop(2);
+        // timer.stop(0);
+        // timer.elapsed(2, reduce_temp);
+        // timer.elapsed(0, total_temp);
+
+        // 4) Global root for this subgrid is (lx,ly) == (0,0) i.e., (px,py) == (x_start,y_start)
+        if (lx == 0 and ly == 0) {
+            simprint.fmt(
+                "GLOBAL TOPK ready at root ({d},{d})",
+                .{@as(u16, px), @as(u16, py)});
+            simprint.fmt("[IVF] layout sub_width={d} sub_height={d} rows_lut={d} rows_retrieval={d}",
+                .{@as(u16, sub_width), @as(u16, sub_height), @as(u16, rows_lut), @as(u16, rows_retrieval)});
+            // Send list ids to scan PEs and request centroid vectors from selector PEs
+            const lut_start_y = y_start + sub_height;
+            const scan_start_y = lut_start_y + rows_lut;
+            simprint.fmt("[IVF] y_start={d} lut_start_y={d} scan_start_y={d} pe_width={d} pe_height={d}",
+                .{@as(u16, y_start), @as(u16, lut_start_y), @as(u16, scan_start_y), @as(u16, pe_width), @as(u16, pe_height)});
+
+            // send list ids (TAG=1) to scan PEs
+            list_msg[0] = @as(f32, 1);
+            for (@range(i16, nprobe)) |i| {
+                list_msg[1 + i] = local_topk_ids[i];
+            }
+            for (@range(i16, rows_retrieval)) |ry| {
+                for (@range(i16, sub_width)) |cx| {
+                    const dest_x: i16 = x_start + cx;
+                    const dest_y: i16 = scan_start_y + ry;
+                    if (dest_x < 0 or dest_x >= pe_width or dest_y < 0 or dest_y >= pe_height) {
+                        simprint.fmt("[IVF][WARN] illegal scan dest ({d},{d})", .{@as(u16, dest_x), @as(u16, dest_y)});
+                        continue;
+                    }
+                    simprint.fmt("[IVF]legal scan dest ({d},{d})", .{@as(u16, dest_x), @as(u16, dest_y)});
+                    mp.send_message(@as(u16, dest_x), @as(u16, dest_y),
+                                    ptr_list_msg, @as(u16, 1 + nprobe), .{});
+                }
+            }
+            simprint.fmt("[IVF] start to  broadcast list ids (TAG=1) to selector PEs to request centroid vectors",.{});
+
+            // broadcast list ids (TAG=1) to selector PEs to request centroid vectors
+            for (@range(i16, sub_height)) |ry| {
+                for (@range(i16, sub_width)) |cx| {
+                    const dest_x: i16 = x_start + cx;
+                    const dest_y: i16 = y_start + ry;
+                    if (dest_x < 0 or dest_x >= pe_width or dest_y < 0 or dest_y >= pe_height) {
+                        simprint.fmt("[IVF][WARN] illegal selector dest ({d},{d})", .{@as(u16, dest_x), @as(u16, dest_y)});
+                        continue;
+                    }
+                    simprint.fmt("[IVF][TAG1]legal scan dest ({d},{d})", .{@as(u16, dest_x), @as(u16, dest_y)});
+                    mp.send_message(@as(u16, dest_x), @as(u16, dest_y),
+                                    ptr_list_msg, @as(u16, 1 + nprobe), .{});
+                }
+            }
+            simprint.fmt("[IVF] finish the message send",.{});
+        }
+        timestamp.get_timestamp(&tsc_reduce_end_buf);
+        @activate(exit_task_id);
+
+    }
+    sys_mod.unblock_cmd_stream();
+}
+
+fn find_probe_id(id_val: f32) i16 {
+    for (@range(i16, nprobe)) |p| {
+        if (local_topk_ids[p] == id_val) {
+            return p;
+        }
+    }
+    return -1;
+}
+
+fn send_centroid_response(id_val: i16, local_idx: i16) void {
+    resp_buf[0] = @as(f32, 2); // TAG_RESP
+    resp_buf[1] = @as(f32, id_val);
+    const base = local_idx * (dim + 1) + 1;
+    for (@range(i16, dim)) |t| {
+        resp_buf[2 + t] = ptr_centroids[base + t];
+    }
+    if (x_start < 0 or x_start >= pe_width or y_start < 0 or y_start >= pe_height) {
+        simprint.fmt("[IVF][WARN] illegal root dest ({d},{d})", .{@as(u16, x_start), @as(u16, y_start)});
+        return;
+    }
+    mp.send_message(@as(u16, x_start), @as(u16, y_start),
+                         ptr_resp_buf, @as(u16, resp_len), .{});
+}
+
+fn send_residuals_for_probe(probe_idx: i16) void {
+    const lut_start_y = y_start + sub_height;
+    const num_pe_lut: i16 = sub_width * rows_lut;
+    const num_pe_group: i16 = num_pe_lut / m;
+    for (@range(i16, m)) |sv| {
+        residual_msg[0] = @as(f32, 3); // TAG_RESIDUAL
+        residual_msg[1] = @as(f32, probe_idx);
+        for (@range(i16, sub_dim)) |t| {
+            const qv = ptr_queries[sv * sub_dim + t];
+            const cv = resp_buf[2 + sv * sub_dim + t];
+            residual_msg[2 + t] = qv - cv;
+        }
+        for (@range(i16, rows_lut)) |ry| {
+            for (@range(i16, sub_width)) |cx| {
+                const lut_idx = ry * sub_width + cx;
+                const sv_id = lut_idx / num_pe_group;
+                if (sv_id == sv) {
+                    const dest_x: i16 = x_start + cx;
+                    const dest_y: i16 = lut_start_y + ry;
+                    if (dest_x < 0 or dest_x >= pe_width or dest_y < 0 or dest_y >= pe_height) {
+                        simprint.fmt("[IVF][WARN] illegal LUT dest ({d},{d})", .{@as(u16, dest_x), @as(u16, dest_y)});
+                        continue;
+                    }
+                    mp.send_message(@as(u16, dest_x), @as(u16, dest_y),
+                                         ptr_residual_msg, @as(u16, residual_msg_len), .{});
+                }
+            }
+        }
+    }
+}
+
+task recv_list_or_resp(in_data: f32) void {
+    simprint.fmt("[IVF] recieve data",.{});
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+    if (lx < 0 or lx >= sub_width or ly < 0 or ly >= sub_height) return;
+
+    const is_root: bool = (lx == 0 and ly == 0);
+    const num_selector_pe: i16 = sub_width * sub_height;
+    const local_pe_index: i16 = ly * sub_width + lx;
+
+    if (msg_type < 0) {
+        msg_type = @as(i16, in_data);
+        msg_count = 0;
+        return;
+    }
+
+    if (msg_type == 1) {
+        // list ids
+        list_ids[msg_count] = in_data;
+        msg_count += 1;
+        if (msg_count < nprobe) return;
+
+        msg_type = -1;
+        msg_count = 0;
+
+        // send centroid vectors for ids owned by this PE
+        for (@range(i16, nprobe)) |p| {
+            const id_val: i16 = @as(i16, list_ids[p]);
+            if (id_val < 0) continue;
+            if (@as(i16, id_val % num_selector_pe) != local_pe_index) continue;
+            const local_idx: i16 = @as(i16, id_val / num_selector_pe);
+            if (local_idx < 0 or local_idx >= @as(i16, ptr_num_centroids[0])) continue;
+            send_centroid_response(id_val, local_idx);
+        }
+        return;
+    }
+
+    if (msg_type == 2) {
+        if (!is_root) {
+            msg_type = -1;
+            msg_count = 0;
+            return;
+        }
+        // TAG_RESP payload excludes the tag word: [id, vec...]
+        resp_buf[1 + msg_count] = in_data;
+        msg_count += 1;
+        if (msg_count < (resp_len - 1)) return;
+
+        msg_type = -1;
+        msg_count = 0;
+        resp_buf[0] = @as(f32, 2);
+        const probe_idx: i16 = find_probe_id(resp_buf[1]);
+        if (probe_idx >= 0) {
+            send_residuals_for_probe(probe_idx);
+        }
+        resp_msgs_received += 1;
+        if (resp_msgs_received >= nprobe) {
+            resp_msgs_received = 0;
+        }
+        return;
+    }
+
+    // unknown tag, reset
+    msg_type = -1;
+    msg_count = 0;
+}
+
+// ============================================================================
+// Exported symbols
+// ============================================================================
+comptime {
+    // timer.timerCount = 2;
+    sys_mod.unblock_cmd_stream();
+    @export_symbol(ptr_num_centroids,      "num_centroids");
+    @export_symbol(ptr_centroids,          "centroids");
+    @export_symbol(ptr_queries,            "queries");
+    @export_symbol(ptr_send_buffer,        "local_topk_pairs");
+    @export_symbol(ptr_time_total,          "selector_time_total_buf");
+    @export_symbol(ptr_time_compute,        "selector_time_compute_buf");
+    @export_symbol(ptr_time_reduce,         "selector_time_reduce_buf");
+    @export_symbol(ptr_tsc_memcpy,          "selector_time_memcpy_buf");
+    @export_symbol(ptr_tsc_centroids,       "selector_time_centroids_buf");
+}
+
+// ============================================================================
+// Bind tasks
+// ============================================================================
+comptime {
+    @bind_local_task(exit_task, exit_task_id);
+}
+
+comptime {
+    @bind_data_task(recv_list_or_resp, mp_task_id);
+}
+
+// ============================================================================
+// Export entry
+// ============================================================================
+comptime {
+    @export_symbol(start);
+    @export_symbol(tik);
+    @export_symbol(toc);
+}

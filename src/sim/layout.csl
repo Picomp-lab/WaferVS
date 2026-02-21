@@ -15,6 +15,9 @@
 // - "Tail" denotes the PE with the larger coordinate value (x,y) then the center PE.
 
 // Color/ task ID map
+// Notes:
+// - Avoid memcpy-reserved colors (from SDK examples): 0,1,2 and 21,22,23.
+// - "color already set" usually means a clash with memcpy H2D/D2H colors.
 //
 //  ID var  ID var         ID var                ID var
 //   0       9             18                    27 reserved (memcpy)
@@ -76,6 +79,10 @@ const C_2nd_RD_1: color = @get_color(5);
 
 const C_BD: color = @get_color(9);
 
+// Selector (ivf_select) local roots within subgrid (full-width).
+const selector_root_1st_phase: i16 = 0;
+const selector_root_2nd_phase: i16 = 0;
+
 
 // color for retrieval
 // const C_query_from_host_to_embed: color = @get_color(10);
@@ -97,6 +104,12 @@ const C_trnasmit_row: color = @get_color(14); //color for selector transmit row
 const C_selector_column_send: color = @get_color(11); //color for selector last column
 const C_selector_column_recv: color = @get_color(12); //color for selector last column recv
 
+// Retrieval fabric-comm colors (WSE3, no mp.send)
+const C_row_west: color = @get_color(18);
+const C_col_north: color = @get_color(19);
+const C_bcast_row: color = @get_color(20);
+const C_bcast_col: color = @get_color(17);
+
 const memcpy = @import_module( "<memcpy/get_params>", .{
     .width = WIDTH,
     .height = HEIGHT,
@@ -108,6 +121,18 @@ const comm = @import_module("waferllm/comm_lib/comm_layout.csl", .{
     .P = P, .pe_num_p_group = pe_num_p_group,
     .root_1st_phase = root_1st_phase,
     .root_2nd_phase = root_2nd_phase,
+    .broadcast_color = C_BD,
+    .reduce_1st_color = [2]color{C_1st_RD_0, C_1st_RD_1},
+    .reduce_2nd_color = [2]color{C_2nd_RD_0, C_2nd_RD_1},
+});
+
+// Subgrid-aware comm layout for selector (full-width, subgrid in Y).
+const comm_subgrid = @import_module("waferllm/comm_lib/comm_layout_subgrid.csl", .{
+    .P_x = WIDTH,
+    .P_y = rows_selector,
+    .pe_num_p_group = pe_num_p_group,
+    .root_1st_phase = selector_root_1st_phase,
+    .root_2nd_phase = selector_root_2nd_phase,
     .broadcast_color = C_BD,
     .reduce_1st_color = [2]color{C_1st_RD_0, C_1st_RD_1},
     .reduce_2nd_color = [2]color{C_2nd_RD_0, C_2nd_RD_1},
@@ -134,6 +159,9 @@ layout {
     // const width_computer = WIDTH - column_reduce;
     const width_computer = WIDTH;
     const scan_start = rows_embed+ rows_selector + rows_lut ;
+    const retrieval_start = rows_embed;
+    const selector_end = rows_embed + rows_selector - 1;
+    const retrieval_end = rows_embed + rows_selector + rows_lut + rows_retrieval - 1;
 
     
 
@@ -154,6 +182,20 @@ layout {
             }else if (py < rows_embed + rows_selector){
                 // columns for compute
  
+                const selector_quotient_x: i16 = @as(i16, math.floor_f16(@as(f16, px) / @as(f16, pe_num_p_group)));
+                const selector_remainder_x: i16 = px - selector_quotient_x * pe_num_p_group;
+                const selector_local_py: i16 = py - rows_embed;
+                const selector_quotient_y: i16 = @as(i16, math.floor_f16(@as(f16, selector_local_py) / @as(f16, pe_num_p_group)));
+                const selector_remainder_y: i16 = selector_local_py - selector_quotient_y * pe_num_p_group;
+                const selector_comm_params = comm_subgrid.get_params(
+                    px,
+                    selector_quotient_x,
+                    selector_remainder_x,
+                    selector_local_py,
+                    selector_quotient_y,
+                    selector_remainder_y
+                );
+
                 @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
                     .px = px,
                     .py = py,
@@ -171,6 +213,12 @@ layout {
                     .m = m,
                     .sub_dim = sub_dim,
                     .memcpy_params = memcpy_params,
+                    .comm_params = selector_comm_params,
+                    .pe_num_p_group = pe_num_p_group,
+                    .root_1st_phase = selector_root_1st_phase,
+                    .root_2nd_phase = selector_root_2nd_phase,
+                    .bcast_row_color = C_bcast_row,
+                    .bcast_col_color = C_bcast_col,
                 });
 
 
@@ -188,7 +236,11 @@ layout {
                     .lut_start_y = rows_embed + rows_selector,
                     .pe_width = WIDTH,
                     .pe_height = HEIGHT,
-                    .m = m
+                    .m = m,
+                    .row_west_color = C_row_west,
+                    .col_north_color = C_col_north,
+                    .bcast_row_color = C_bcast_row,
+                    .bcast_col_color = C_bcast_col,
                 });
             }else if(py < rows_embed+ rows_selector + rows_lut + rows_retrieval){
                 // @set_tile_code(px,py,"retrieval/lut_build.csl", .{
@@ -213,6 +265,7 @@ layout {
                     .prefetch_list = prefetch_list,
                     .chunk_list = chunk_list,
                     .m= m,
+                    .sub_dim = sub_dim,
                     .nprobe = nprobe,
                     .ks = ks,
                     .chunk_len = chunk_len,
@@ -225,7 +278,10 @@ layout {
                     .height = rows_retrieval,
                     .pe_width = WIDTH,
                     .pe_height = HEIGHT,
-
+                    .row_west_color = C_row_west,
+                    .col_north_color = C_col_north,
+                    .bcast_row_color = C_bcast_row,
+                    .bcast_col_color = C_bcast_col,
                 });
             }else{    //initialize communication for waferllm
                 const quotient_x: i16 = @as(i16, math.floor_f16(@as(f16, px) / @as(f16, pe_num_p_group))); // belong to which group in x 
@@ -252,6 +308,45 @@ layout {
                     .root_1st_phase = root_1st_phase,
                     .root_2nd_phase = root_2nd_phase,
                 });
+            }
+
+            if (py >= retrieval_start and py <= retrieval_end) {
+                // Row west (reduce/gather): inject from right edge (rx=RAMP), forward from EAST
+                if (px == WIDTH - 1) {
+                    @set_color_config(px, py, C_row_west, .{ .routes = .{ .rx = .{ RAMP }, .tx = .{ WEST } } });
+                } else if (px == 0) {
+                    @set_color_config(px, py, C_row_west, .{ .routes = .{ .rx = .{ EAST }, .tx = .{ RAMP } } });
+                } else {
+                    @set_color_config(px, py, C_row_west, .{ .routes = .{ .rx = .{ EAST }, .tx = .{ WEST, RAMP } } });
+                }
+
+                // Col north (reduce/gather): inject from bottom edge(s), forward from SOUTH
+                if (py == selector_end or py == retrieval_end) {
+                    @set_color_config(px, py, C_col_north, .{ .routes = .{ .rx = .{ RAMP }, .tx = .{ NORTH } } });
+                } else if (py == retrieval_start) {
+                    @set_color_config(px, py, C_col_north, .{ .routes = .{ .rx = .{ SOUTH }, .tx = .{ RAMP } } });
+                } else {
+                    @set_color_config(px, py, C_col_north, .{ .routes = .{ .rx = .{ SOUTH }, .tx = .{ NORTH, RAMP } } });
+                }
+
+
+                // Broadcast row: inject at left (rx=RAMP), forward from WEST, deliver to local via RAMP
+                if (px == 0) {
+                    @set_color_config(px, py, C_bcast_row, .{ .routes = .{ .rx = .{ RAMP }, .tx = .{ EAST, RAMP } } });
+                } else if (px == WIDTH - 1) {
+                    @set_color_config(px, py, C_bcast_row, .{ .routes = .{ .rx = .{ WEST }, .tx = .{ RAMP } } });
+                } else {
+                    @set_color_config(px, py, C_bcast_row, .{ .routes = .{ .rx = .{ WEST }, .tx = .{ EAST, RAMP } } });
+                }
+
+                // Broadcast col: inject at top (rx=RAMP), forward from NORTH, deliver to local via RAMP
+                if (py == retrieval_start) {
+                    @set_color_config(px, py, C_bcast_col, .{ .routes = .{ .rx = .{ RAMP }, .tx = .{ SOUTH, RAMP } } });
+                } else if (py == retrieval_end) {
+                    @set_color_config(px, py, C_bcast_col, .{ .routes = .{ .rx = .{ NORTH }, .tx = .{ RAMP } } });
+                } else {
+                    @set_color_config(px, py, C_bcast_col, .{ .routes = .{ .rx = .{ NORTH }, .tx = .{ SOUTH, RAMP } } });
+                }
             }
         }
     }

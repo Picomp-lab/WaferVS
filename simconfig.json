@@ -45,7 +45,7 @@
   "threading": {
     "batchSize": 16,
     "clusterThreads": false,
-    "numThreads": 64,
+    "numThreads": 5,
     "pinBias": 0,
     "pinThreads": false
   },

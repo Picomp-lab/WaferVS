@@ -1,0 +1,54 @@
+// Bidirectional neighbor exchange with two colors.
+// Even PEs: receive on comm_a, send on comm_b.
+// Odd  PEs: receive on comm_b, send on comm_a.
+
+param width: u16;
+param num_elems: u16;
+
+const comm_a: color = @get_color(8);
+const comm_b: color = @get_color(9);
+
+const memcpy = @import_module("<memcpy/get_params>", .{
+  .width = width,
+  .height = 1,
+});
+
+layout {
+  @set_rectangle(width, 1);
+
+  for (@range(u16, 0, width, 1)) |pe_x| {
+    @set_tile_code(pe_x, 0, "bidir_pe.csl", .{
+      .memcpy_params = memcpy.get_params(pe_x),
+      .comm_a = comm_a,
+      .comm_b = comm_b,
+      .num_elems = num_elems,
+      .width = width,
+    });
+
+    const is_even: bool = (pe_x % 2) == 0;
+
+    if (is_even) {
+      // comm_a: receive from EAST (if any), no forward
+      if (pe_x + 1 < width) {
+        @set_color_config(pe_x, 0, comm_a, .{ .routes = .{ .rx = .{ EAST }, .tx = .{ RAMP }}});
+      } else {
+        @set_color_config(pe_x, 0, comm_a, .{ .routes = .{ .rx = .{ RAMP }, .tx = .{ RAMP }}});
+      }
+      // comm_b: send to EAST (if any)
+      if (pe_x + 1 < width) {
+        @set_color_config(pe_x, 0, comm_b, .{ .routes = .{ .rx = .{ RAMP }, .tx = .{ EAST }}});
+      } else {
+        @set_color_config(pe_x, 0, comm_b, .{ .routes = .{ .rx = .{ RAMP }, .tx = .{ RAMP }}});
+      }
+    } else {
+      // comm_a: send to WEST
+      @set_color_config(pe_x, 0, comm_a, .{ .routes = .{ .rx = .{ RAMP }, .tx = .{ WEST }}});
+      // comm_b: receive from WEST
+      @set_color_config(pe_x, 0, comm_b, .{ .routes = .{ .rx = .{ WEST }, .tx = .{ RAMP }}});
+    }
+  }
+
+  @export_name("send_buf", [*]u32, true);
+  @export_name("recv_buf", [*]u32, true);
+  @export_name("main_fn", fn()void);
+}

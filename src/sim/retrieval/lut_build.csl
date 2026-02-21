@@ -11,6 +11,10 @@ param lut_start_y: i16;
 param m: i16;
 param pe_width: i16;
 param pe_height: i16;
+param row_west_color: color;
+param col_north_color: color;
+param bcast_row_color: color;
+param bcast_col_color: color;
 
 // input
 var codebook_chunk_flat: [chunk_len * sub_dim]f32 = @zeros([chunk_len * sub_dim]f32);
@@ -36,20 +40,59 @@ var ptr_time_compute: [*]f32 = &time_compute_f32;
 const simprint = @import_module("<simprint>", .{ .enable = true });
 const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
 const timestamp = @import_module("<time>");
-const mp = @import_module("<message_passing>", .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
+const row_west_iq: input_queue = @get_input_queue(2);
+const row_west_oq: output_queue = @get_output_queue(2);
+const bcast_row_iq: input_queue = @get_input_queue(4);
+const bcast_row_oq: output_queue = @get_output_queue(4);
+const bcast_col_iq: input_queue = @get_input_queue(5);
+const bcast_col_oq: output_queue = @get_output_queue(5);
 
-const in_q: input_queue = @get_input_queue(2);
-const data_recv_task_id: data_task_id =
-    if (@is_arch("wse3")) @get_data_task_id(in_q)
-    else @get_data_task_id(@get_color(2));
+const bcast_row_task_id: data_task_id =
+    if (@is_arch("wse3")) @get_data_task_id(bcast_row_iq)
+    else @get_data_task_id(bcast_row_color);
+const bcast_col_task_id: data_task_id =
+    if (@is_arch("wse3")) @get_data_task_id(bcast_col_iq)
+    else @get_data_task_id(bcast_col_color);
+const row_west_task_id: data_task_id =
+    if (@is_arch("wse3")) @get_data_task_id(row_west_iq)
+    else @get_data_task_id(row_west_color);
 
-const residual_msg_len: i16 = 2 + sub_dim;
+const residual_msg_len: i16 = 3 + sub_dim;
 var residual_msg = @zeros([residual_msg_len]f32);
 var ptr_residual_msg: [*]f32 = &residual_msg;
-var residual_msg_count: i16 = 0;
+var msg_type: i16 = -1;
+var msg_count: i16 = 0;
 
 var lut_send: [3 + chunk_len]f32 = @zeros([3 + chunk_len]f32);
 var ptr_lut_send: [*]f32 = &lut_send;
+var lut_fwd_buf: [3 + chunk_len]f32 = @zeros([3 + chunk_len]f32);
+var lut_fwd_count: i16 = 0;
+var bcast_row_buf: [3 + chunk_len]f32 = @zeros([3 + chunk_len]f32);
+var bcast_row_count: i16 = 0;
+
+const lut_send_mem_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &lut_send, .extent = 3 + chunk_len });
+const lut_fwd_mem_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &lut_fwd_buf, .extent = 3 + chunk_len });
+const bcast_row_mem_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &bcast_row_buf, .extent = 3 + chunk_len });
+const row_west_send_lut = @get_dsd(fabout_dsd, .{
+    .extent = 3 + chunk_len,
+    .fabric_color = row_west_color,
+    .output_queue = row_west_oq,
+});
+const row_west_recv_lut = @get_dsd(fabin_dsd, .{
+    .extent = 3 + chunk_len,
+    .fabric_color = row_west_color,
+    .input_queue = row_west_iq,
+});
+const bcast_row_send_lut = @get_dsd(fabout_dsd, .{
+    .extent = 3 + chunk_len,
+    .fabric_color = bcast_row_color,
+    .output_queue = bcast_row_oq,
+});
+const bcast_col_send_lut = @get_dsd(fabout_dsd, .{
+    .extent = 3 + chunk_len,
+    .fabric_color = bcast_col_color,
+    .output_queue = bcast_col_oq,
+});
 
 fn compute_lut_for_probe() void {
     simprint.fmt("lut start", .{});
@@ -215,67 +258,114 @@ fn f_compute_timestamps() void {
 
 // }
 task lut_receive(in_data: f32) void {
-    simprint.fmt("[LUT] data recieved",.{});
-    residual_msg[residual_msg_count] = in_data;
-    residual_msg_count += 1;
-    if (residual_msg_count < residual_msg_len) {
+    if (msg_type < 0) {
+        msg_type = @as(i16, in_data);
+        msg_count = 0;
+        residual_msg[0] = in_data;
         return;
     }
 
-    residual_msg_count = 0;
-    if (@as(i16, residual_msg[0]) != 3) {
+    residual_msg[1 + msg_count] = in_data;
+    msg_count += 1;
+
+    if (msg_type == 1) {
+        if (msg_count < 2) return;
+        msg_type = -1;
+        msg_count = 0;
         return;
     }
+
+    if (msg_type == 4) {
+        if (msg_count < (2 + chunk_len)) return;
+        msg_type = -1;
+        msg_count = 0;
+        return;
+    }
+
+    if (msg_type != 3) {
+        msg_type = -1;
+        msg_count = 0;
+        return;
+    }
+
+    if (msg_count < (2 + sub_dim)) return;
+    msg_type = -1;
+    msg_count = 0;
+
     const probe_id: i16 = @as(i16, residual_msg[1]);
+    const sv_id: i16 = @as(i16, residual_msg[2]);
     if (probe_id < 0 or probe_id >= nprobe) {
         return;
     }
     if (probe_id == 0) {
         simprint.fmt("LUT PE({d},{d}) received residual for probe 0", .{@as(u16, px), @as(u16, py)});
     }
+    const lut_idx: i16 = (py - lut_start_y) * width + px;
+    const num_pe_lut: i16 = width * rows_lut;
+    const num_pe_group: i16 = num_pe_lut / m;
+    const my_sv: i16 = lut_idx / num_pe_group;
+    if (my_sv != sv_id) {
+        return;
+    }
     for (@range(i16, sub_dim)) |t| {
-        residual_sub[t] = residual_msg[2 + t];
+        residual_sub[t] = residual_msg[3 + t];
     }
     compute_lut_for_probe();
 
-    // send LUT chunk to scan PEs (per probe)
-    const lut_idx: i16 = (py - lut_start_y) * width + px;
-    const scan_start_y: i16 = lut_start_y + rows_lut;
+    // send LUT chunk to scan PEs (per probe) via row-west gather + broadcast
     lut_send[0] = @as(f32, 4); // TAG_LUT
     lut_send[1] = @as(f32, probe_id);
     lut_send[2] = @as(f32, lut_idx);
     for (@range(i16, chunk_len)) |k| {
         lut_send[3 + k] = lut[k];
     }
-    for (@range(i16, rows_retrieval)) |ry| {
-        for (@range(i16, width)) |cx| {
-            const dest_x: i16 = cx;
-            const dest_y: i16 = scan_start_y + ry;
-            if (dest_x < 0 or dest_x >= pe_width or dest_y < 0 or dest_y >= pe_height) {
-                simprint.fmt("[LUT][WARN] illegal scan dest ({d},{d})", .{@as(u16, dest_x), @as(u16, dest_y)});
-                continue;
-            }
-            mp.send_message(@as(u16, dest_x), @as(u16, dest_y),
-                            ptr_lut_send, @as(u16, 3 + chunk_len), .{});
-        }
+    if (px == 0) {
+        @fmovs(bcast_row_send_lut, lut_send_mem_dsd);
+    } else {
+        @fmovs(row_west_send_lut, lut_send_mem_dsd);
     }
     sys_mod.unblock_cmd_stream();
+}
+
+task recv_row_west_lut(in_data: f32) void {
+    if (px != 0) return;
+    if (py < lut_start_y or py >= lut_start_y + rows_lut) return;
+    lut_fwd_buf[lut_fwd_count] = in_data;
+    lut_fwd_count += 1;
+    if (lut_fwd_count < (3 + chunk_len)) return;
+    lut_fwd_count = 0;
+    @fmovs(bcast_row_send_lut, lut_fwd_mem_dsd);
+}
+
+task recv_bcast_row(in_data: f32) void {
+    if (py < lut_start_y or py >= lut_start_y + rows_lut) return;
+    bcast_row_buf[bcast_row_count] = in_data;
+    bcast_row_count += 1;
+    if (bcast_row_count < (3 + chunk_len)) return;
+    bcast_row_count = 0;
+    @fmovs(bcast_col_send_lut, bcast_row_mem_dsd);
 }
 
 fn start(id: i16) void {
     // keep existing entry for compatibility
     simprint.fmt("[LUT] start PE({d},{d})", .{@as(u16, px), @as(u16, py)});
-    mp.init();
     sys_mod.unblock_cmd_stream();
 }
 
 fn lut_start() void {
-    mp.init();
     simprint.fmt("[LUT] start PE({d},{d})", .{@as(u16, px), @as(u16, py)});
     sys_mod.unblock_cmd_stream();
 }
 comptime {
     sys_mod.unblock_cmd_stream();
+    if (@is_arch("wse3")) {
+        @initialize_queue(row_west_iq, .{ .color = row_west_color });
+        @initialize_queue(row_west_oq, .{ .color = row_west_color });
+        @initialize_queue(bcast_row_iq, .{ .color = bcast_row_color });
+        @initialize_queue(bcast_row_oq, .{ .color = bcast_row_color });
+        @initialize_queue(bcast_col_iq, .{ .color = bcast_col_color });
+        @initialize_queue(bcast_col_oq, .{ .color = bcast_col_color });
+    }
     @export_symbol(ptr_codebook_chunk_flat, "codebook_chunk_flat");
     @export_symbol(ptr_lut, "lut");
     @export_symbol(ptr_residual_sub, "residual");
@@ -290,5 +380,7 @@ comptime {
 }
 
 comptime {
-    @bind_data_task(lut_receive, data_recv_task_id);
+    @bind_data_task(lut_receive, bcast_col_task_id);
+    @bind_data_task(recv_bcast_row, bcast_row_task_id);
+    @bind_data_task(recv_row_west_lut, row_west_task_id);
 }

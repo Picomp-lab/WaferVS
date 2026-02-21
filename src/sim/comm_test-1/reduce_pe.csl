@@ -1,0 +1,167 @@
+param memcpy_params: comptime_struct;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const layout_mod = @import_module("<layout>");
+const prt = @import_module("<simprint>");
+
+param num_elems: u16;
+param width: u16;
+param comm: color;
+
+const comm_iq: input_queue = @get_input_queue(2);
+const comm_oq: output_queue = @get_output_queue(2);
+
+const recv_task_id: data_task_id =
+  if      (@is_arch("wse2")) @get_data_task_id(comm)
+  else if (@is_arch("wse3")) @get_data_task_id(comm_iq);
+
+var buf = @zeros([num_elems]u32);
+var tmp = @zeros([num_elems]u32);
+var ptr_buf: [*]u32 = &buf;
+
+var local_x: u16 = 0;
+var stride_state: u16 = 1;
+var recv_count: u16 = 0;
+var waiting: bool = false;
+var active: bool = true;
+
+const RX_E_TX_R = .{ .rx = .{ EAST }, .tx = .{ RAMP } };
+const RX_E_TX_W = .{ .rx = .{ EAST }, .tx = .{ WEST } };
+const RX_R_TX_W = .{ .rx = .{ RAMP }, .tx = .{ WEST } };
+
+const buf_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &buf, .extent = num_elems });
+const send_dsd = @get_dsd(fabout_dsd, .{
+  .extent = num_elems,
+  .fabric_color = comm,
+  .output_queue = comm_oq,
+});
+
+fn simprint_pe_prefix() void {
+  prt.print_string("PE(");
+  prt.print_u16_decimal(layout_mod.get_x_coord());
+  prt.print_string(",");
+  prt.print_u16_decimal(layout_mod.get_y_coord());
+  prt.print_string("): ");
+}
+
+fn print_root_result() void {
+  prt.print_string("root result: ");
+  for (@range(u16, num_elems)) |i| {
+    prt.print_u32_decimal(buf[i]);
+    if (i + 1 < num_elems) prt.print_string(",");
+  }
+  prt.print_string("\n");
+}
+
+fn send_buf() void {
+  @set_local_color_config(comm, .{ .routes = RX_R_TX_W });
+  simprint_pe_prefix();
+  prt.print_string("send stride=");
+  prt.print_u16_decimal(stride_state);
+  prt.print_string("\n");
+  @fmovs(send_dsd, buf_dsd);
+}
+
+fn advance_reduce() void {
+  while (stride_state < width) {
+    const double_stride: u16 = stride_state * 2;
+    const mod: u16 = local_x % double_stride;
+
+    if (mod == 0) {
+      const partner: u16 = local_x + stride_state;
+      if (partner < width) {
+        @set_local_color_config(comm, .{ .routes = RX_E_TX_R });
+        waiting = true;
+        simprint_pe_prefix();
+        prt.print_string("wait recv stride=");
+        prt.print_u16_decimal(stride_state);
+        prt.print_string("\n");
+        return;
+      }
+      @set_local_color_config(comm, .{ .routes = RX_E_TX_W });
+      stride_state = double_stride;
+      continue;
+    }
+
+    if (mod == stride_state) {
+      send_buf();
+      // sys_mod.unblock_cmd_stream();
+      active = false;
+      return;
+    }
+
+    // Should not reach here for active PEs.
+    // sys_mod.unblock_cmd_stream();
+    active = false;
+    return;
+  }
+
+  if (local_x == 0) {
+    simprint_pe_prefix();
+    prt.print_string("root final\n");
+    print_root_result();
+  }
+
+  // sys_mod.unblock_cmd_stream();
+  active = false;
+}
+
+fn main_fn() void {
+  local_x = layout_mod.get_x_coord();
+
+  // Initialize each PE buffer with [1..num_elems].
+  for (@range(u16, num_elems)) |i| {
+    buf[i] = @as(u32, i + 1);
+  }
+  simprint_pe_prefix();
+  prt.print_string("init done\n");
+
+  stride_state = 1;
+  recv_count = 0;
+  waiting = false;
+  active = true;
+  advance_reduce();
+}
+
+task recv_task(in_data: u32) void {
+  if (!active or !waiting) return;
+
+  if (recv_count == 0) {
+    simprint_pe_prefix();
+    prt.print_string("recv begin stride=");
+    prt.print_u16_decimal(stride_state);
+    prt.print_string("\n");
+  }
+  simprint_pe_prefix();
+  prt.print_string("recv word ");
+  prt.print_u16_decimal(recv_count);
+  prt.print_string(" = ");
+  prt.print_u32_decimal(in_data);
+  prt.print_string("\n");
+
+  tmp[recv_count] = in_data;
+  recv_count += 1;
+
+  if (recv_count < num_elems) return;
+
+  for (@range(u16, num_elems)) |i| {
+    buf[i] += tmp[i];
+  }
+
+  recv_count = 0;
+  waiting = false;
+  stride_state = stride_state * 2;
+  advance_reduce();
+}
+
+comptime {
+  @bind_data_task(recv_task, recv_task_id);
+
+  if (@is_arch("wse3")) {
+    @initialize_queue(comm_iq, .{ .color = comm });
+    @initialize_queue(comm_oq, .{ .color = comm });
+  }
+
+  @export_symbol(ptr_buf, "buf");
+  @export_symbol(main_fn);
+}

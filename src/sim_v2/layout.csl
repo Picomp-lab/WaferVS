@@ -1,0 +1,348 @@
+// This diagram represents a 2D coordinate system with labeled axes of the mesh-like PEs-array.
+// The x-axis and y-axis intersect at the origin, dividing the plane into four quadrants.
+//
+//        |  
+//  Head  |  
+//        |  
+// -------+------> x-axis
+//        |  
+//        |  Tail
+//        v
+//     y-axis
+//
+// - "Head" and "Tail" are used to describe the relative position between any two PEs in the y,x-plane.
+// - "Head" denotes the PE with the smaller coordinate value (x,y) then the center PE.
+// - "Tail" denotes the PE with the larger coordinate value (x,y) then the center PE.
+
+// Color/ task ID map
+//
+//  ID var  ID var         ID var                ID var
+//   0       9             18                    27 reserved (memcpy)
+//   1      10             19                    28 reserved (memcpy)
+//   2      11             20                    29 reserved
+//   3      12             21 reserved (memcpy)  30 reserved (memcpy)
+//   4      13             22 reserved (memcpy)  31 reserved
+//   5      14             23 reserved (memcpy)  32
+//   6      15             24                    33
+//   7      16             25                    34
+//   8      17             26                    35
+// Parameters for inference
+param WIDTH: i16;
+param HEIGHT: i16;
+param P: i16;
+param bsz: i16;
+param dim_p_pe: i16;
+param pes_p_head: i16;
+param pes_p_kv_head: i16;
+param head_dim_p_pe: i16;
+param seq_len_p_pe: i16;
+param ffn_dim_p_pe: i16;
+
+param pe_num_p_group: i16; //
+param root_1st_phase: i16;
+param root_2nd_phase: i16;
+
+// Parameters for embed
+param embedding_dims : i16;
+param query_precision: i16;
+param rows_embed: i16; //rows for embed
+
+
+// Parameters for selector
+param nprobe: i16;
+param rows_selector: i16; //row for selector
+param num_centroids_per_pe: i16; //number of centroids per pe
+param column_reduce: i16; //column for reduce in selector
+
+// Parameters for LUT
+param rows_lut: i16; //rows for lut
+param sub_dim: i16;
+param chunk_len: i16;
+
+// Parameters for retrieval
+param rows_retrieval: i16; //rows for retrieval;
+param topk: i16;
+param prefetch_list: i16;
+param chunk_list: i16; //the num of chunk each group holds of one list
+param m: i16;
+param ks: i16;
+
+
+//initialize color 
+const C_1st_RD_0: color = @get_color(8);
+const C_1st_RD_1: color = @get_color(7);
+const C_2nd_RD_0: color = @get_color(6);
+const C_2nd_RD_1: color = @get_color(5);
+
+const C_BD: color = @get_color(9);
+
+
+// color for retrieval
+// const C_query_from_host_to_embed: color = @get_color(10);
+// const C_query_from_embed_to_selector: color = @get_color(11);
+// const C_query_from_embed_to_lut: color = @get_color(12);
+
+// const C_list_from_selector_to_lut: color = @get_color(13);
+// const C_list_from_selector_to_host: color = @get_color(14);
+// const C_table_from_Lut_to_retrieval: color = @get_color(15);
+
+// const C_pqcode_from_host_retrieval: color = @get_color(16);
+// const C_vectorid_from_retrieval_core: color = @get_color(17);
+
+//color for selector
+
+const C_selector_row_1: color = @get_color(10); //color for selector row
+const C_selector_row_2: color = @get_color(13);
+const C_trnasmit_row: color = @get_color(14); //color for selector transmit row
+const C_selector_column_send: color = @get_color(11); //color for selector last column
+const C_selector_column_recv: color = @get_color(12); //color for selector last column recv
+
+const memcpy = @import_module( "<memcpy/get_params>", .{
+    .width = WIDTH,
+    .height = HEIGHT,
+});
+
+const math = @import_module("<math>");
+
+const comm = @import_module("waferllm/comm_lib/comm_layout.csl", .{
+    .P = P, .pe_num_p_group = pe_num_p_group,
+    .root_1st_phase = root_1st_phase,
+    .root_2nd_phase = root_2nd_phase,
+    .broadcast_color = C_BD,
+    .reduce_1st_color = [2]color{C_1st_RD_0, C_1st_RD_1},
+    .reduce_2nd_color = [2]color{C_2nd_RD_0, C_2nd_RD_1},
+});
+const simprint = @import_module("<simprint>", .{ .enable = true });
+
+
+layout {
+    @set_rectangle(WIDTH, HEIGHT);
+    var px: i16 = 0;
+    var py: i16 = 0;
+     // Create route values
+
+    const RX_R_TX_E = .{.rx = .{RAMP}, .tx=.{EAST}};
+    const RX_W_TX_E = .{.rx = .{WEST}, .tx=.{EAST}};
+    const RX_W_TX_RE = .{.rx = .{WEST}, .tx=.{RAMP,EAST}};
+    const RX_W_TX_R = .{.rx = .{WEST}, .tx=.{RAMP}};
+    const RX_E_TX_R = .{.rx = .{EAST}, .tx=.{RAMP}};
+    const RX_E_TX_W = .{.rx = .{EAST}, .tx=.{WEST}};
+    const RX_R_TX_W = .{.rx = .{RAMP}, .tx=.{WEST}};
+    const RX_R_TX_N = .{.rx = .{RAMP}, .tx=.{NORTH}};
+    const RX_S_TX_N = .{.rx = .{SOUTH}, .tx=.{NORTH}};
+
+    // const width_computer = WIDTH - column_reduce;
+    const width_computer = WIDTH;
+    const scan_start = rows_embed+ rows_selector + rows_lut ;
+
+    
+
+    //initialze communication for retrieval
+    while (px < WIDTH): (px+=1){
+        py =0;
+        const memcpy_params = memcpy.get_params(px);
+
+        while (py< HEIGHT): (py+=1){
+            
+            if(py< rows_embed){
+                @set_tile_code(px,py,"retrieval/embedding_pe.csl", .{
+                    .memcpy_params = memcpy_params,
+                    .embedding_dims = embedding_dims,
+                    .query_precision = query_precision,
+                    
+                });
+            }else if (py < rows_embed + rows_selector){
+                // columns for compute
+ 
+                @set_tile_code(px,py,"retrieval/ivf_select.csl", .{
+                    .px = px,
+                    .py = py,
+                    .pe_width = WIDTH,
+                    .pe_height = HEIGHT,
+                    .x_start = 0,
+                    .y_start = rows_embed,
+                    .sub_width= WIDTH,
+                    .sub_height = rows_selector,
+                    .dim = embedding_dims,
+                    .num_centroids_per_pe = num_centroids_per_pe,
+                    .nprobe=nprobe,
+                    .rows_lut = rows_lut,
+                    .rows_retrieval = rows_retrieval,
+                    .m = m,
+                    .sub_dim = sub_dim,
+                    .memcpy_params = memcpy_params,
+                });
+
+
+            }else if(py < rows_embed + rows_selector + rows_lut){
+                @set_tile_code(px,py,"retrieval/lut_build.csl", .{
+                    .memcpy_params = memcpy_params,
+                    .px = px,
+                    .py = py,
+                    .sub_dim = sub_dim,
+                    .nprobe = nprobe,
+                    .chunk_len = chunk_len,
+                    .width = WIDTH,
+                    .rows_lut = rows_lut,
+                    .rows_retrieval = rows_retrieval,
+                    .lut_start_y = rows_embed + rows_selector,
+                    .pe_width = WIDTH,
+                    .pe_height = HEIGHT,
+                    .m = m
+                });
+            }else if(py < rows_embed+ rows_selector + rows_lut + rows_retrieval){
+                // @set_tile_code(px,py,"retrieval/lut_build.csl", .{
+                //     .memcpy_params = memcpy_params,
+                //     .px = px,
+                //     .py = py,
+                //     .sub_dim = sub_dim,
+                //     .nprobe = nprobe,
+                //     .chunk_len = chunk_len,
+                //     .width = WIDTH,
+                //     .rows_lut = rows_lut,
+                //     .rows_retrieval = rows_retrieval,
+                //     .lut_start_y = rows_embed + rows_selector,
+                //     .pe_width = WIDTH,
+                //     .pe_height = HEIGHT,
+                //     .m = m
+                // });
+                
+                @set_tile_code(px, py, "retrieval/pq_scan.csl", .{
+                    .topk=topk,
+                    .memcpy_params = memcpy_params,
+                    .prefetch_list = prefetch_list,
+                    .chunk_list = chunk_list,
+                    .m= m,
+                    .nprobe = nprobe,
+                    .ks = ks,
+                    .chunk_len = chunk_len,
+                    .rows_lut = rows_lut,
+                    .px= px,
+                    .py = py,
+                    .x_start = 0,    
+                    .y_start = scan_start,
+                    .width = WIDTH,
+                    .height = rows_retrieval,
+                    .pe_width = WIDTH,
+                    .pe_height = HEIGHT,
+
+                });
+            }else{    //initialize communication for waferllm
+                const quotient_x: i16 = @as(i16, math.floor_f16(@as(f16, px) / @as(f16, pe_num_p_group))); // belong to which group in x 
+                const remainder_x: i16 = px - quotient_x * pe_num_p_group; // x-axis in group
+
+                const memcpy_params = memcpy.get_params(px);
+                const quotient_y: i16 = @as(i16, math.floor_f16(@as(f16, py) / @as(f16, pe_num_p_group)));// belong to which group in y
+                const remainder_y: i16 = py - quotient_y * pe_num_p_group; // y-axis in group
+                
+                const comm_params = comm.get_params(px, quotient_x, remainder_x, py, quotient_y, remainder_y);
+
+                @set_tile_code(px, py, "pipeline.csl", .{
+                    .memcpy_params = memcpy_params,
+                    .comm_params = comm_params,
+
+                    .P = P, .bsz = bsz, .dim_p_pe = dim_p_pe, 
+                    .pes_p_head = pes_p_head, 
+                    .pes_p_kv_head = pes_p_kv_head,
+                    .head_dim_p_pe = head_dim_p_pe,
+                    .seq_len_p_pe = seq_len_p_pe,
+                    .ffn_dim_p_pe = ffn_dim_p_pe,
+
+                    .pe_num_p_group = pe_num_p_group,
+                    .root_1st_phase = root_1st_phase,
+                    .root_2nd_phase = root_2nd_phase,
+                });
+            }
+        }
+    }
+
+    @export_name("X", [*]f16, true);
+    @export_name("m",[*]f16,true);
+    @export_name("W", [*]f16, true);
+    @export_name("Q_weight", [*]f16, true);
+    @export_name("K_weight", [*]f16, true);
+    @export_name("V_weight", [*]f16, true);
+    @export_name("freqs_sin", [*]f16, true);
+    @export_name("freqs_cos", [*]f16, true);
+    @export_name("XKCache", [*]f16, true);
+    @export_name("XVCache", [*]f16, true);
+    @export_name("O_weight", [*]f16, true);
+    @export_name("UP_weight", [*]f16, true);
+    @export_name("GATE_weight", [*]f16, true);
+    @export_name("DOWN_weight", [*]f16, true);
+
+    @export_name("init_task", fn()void);
+    @export_name("decode_host", fn(i16, i16)void);
+
+    @export_name("timer_buf", [*]f32, true);
+    @export_name("time_ref", [*]f32, true);
+    @export_name("debug", [*]f16, true);
+
+    //export result of retrieval
+    // @export_name("global_retrieval_results",[*]f32,true);
+    // @export_name("embedding_time",[*]f32,true);
+    // @export_name("retrieval_time",[*]f32,true);
+
+
+    //  IVF selectot parameters
+    @export_name("num_centroids",[*]u32,true);
+    @export_name("queries",[*]f32,true);
+    @export_name("centroids",[*]f32, true);
+    // @export_name("local_topk_ids",[*]i16,true);
+    // @export_name("local_topk_dists",[*]f32,true);
+    @export_name("local_topk_pairs",[*]f32,true);
+    @export_name("start_reduce",fn()void);
+    // @export_name("global_topk_ids",[*]i16,true);
+    // @export_name("global_topk_dists",[*]f32,true);
+
+    @export_name("pe_centroid_start",*i16,true);
+    @export_name("pe_centroid_count",*i16,true);
+
+    @export_name("start",fn(i16)void);
+    
+    @export_name("sym_query",[*]f16,true);
+    @export_name("query_vector",[*]f16, true);
+    @export_name("merged",[*]f32,true);
+    @export_name("recv_buf",[*]f32,true);
+    @export_name("selector_time_total_buf", [*]f32, true);
+    @export_name("selector_time_compute_buf", [*]f32, true);
+    @export_name("selector_time_reduce_buf", [*]f32, true);
+    @export_name(("selector_time_centroids_buf"),[*]f32,true);
+    @export_name("selector_time_memcpy_buf", [*]f32, true);
+    @export_name("tik", fn(i16)void);
+    @export_name("toc", fn(i16)void);
+
+    // export for lut
+    @export_name("codebook_chunk_flat",[*]f32, true);
+    @export_name("lut", [*]f32, true);
+    @export_name("build_lut",fn()void);
+    @export_name("residual",[*]f32,true);
+    @export_name("lut_time_compute", [*]f32, true);
+    @export_name("lut_time_memcpy_buf", [*]f32, true);
+    @export_name("lut_time_codebook_buf", [*]f32, true);
+    @export_name("lut_start", fn()void);
+
+
+    // export for retrieval
+    @export_name("PQcode",[*]i16, true);
+    @export_name("lut_scan", [*]f32, true);
+    @export_name("retrieval_topk", [*]f32, true);
+    @export_name("list_id_array",[*]i16,true);
+    @export_name("list_len_array", [*]i16,true);
+    @export_name("new_list_buf",[*]i16,true);
+    @export_name("scan_time_compute", [*]f32, true);
+    @export_name("scan_time_reduce", [*]f32, true);
+    @export_name("scan_time_total", [*]f32, true);
+    @export_name("scan_time_memcpy_buf", [*]f32, true);
+    @export_name("pq_start", fn()void);
+
+    @export_name("update_list",fn(i16,i16)void);
+
+    // export functions
+    @export_name("embedding_query",fn()void);
+
+    @export_name("pq_scan_main",fn()void);
+
+
+
+}

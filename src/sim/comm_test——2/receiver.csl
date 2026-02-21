@@ -1,0 +1,56 @@
+param memcpy_params: comptime_struct;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const layout_mod = @import_module("<layout>");
+const prt = @import_module("<simprint>");
+
+param num_elems: u16;
+param comm: color;
+
+const comm_iq: input_queue = @get_input_queue(2);
+const comm_oq: output_queue = @get_output_queue(2);
+
+const recv_task_id: data_task_id =
+  if      (@is_arch("wse2")) @get_data_task_id(comm)
+  else if (@is_arch("wse3")) @get_data_task_id(comm_iq);
+
+var buf = @zeros([num_elems]u32);
+var ptr_buf: [*]u32 = &buf;
+
+var num_wlts_recvd: u16 = 0;
+
+fn main_fn() void {}
+
+fn simprint_pe_coords() void {
+  prt.print_string("PE(");
+  prt.print_u16_decimal(layout_mod.get_x_coord());
+  prt.print_string(",");
+  prt.print_u16_decimal(layout_mod.get_y_coord());
+  prt.print_string("): ");
+}
+
+task recv_task(in_data: u32) void {
+  simprint_pe_coords();
+  prt.print_string("recv = ");
+  prt.print_u32_decimal(in_data);
+  prt.print_string("\n");
+
+  buf[num_wlts_recvd] = in_data;
+  num_wlts_recvd += 1;
+
+  if (num_wlts_recvd == num_elems) {
+    sys_mod.unblock_cmd_stream();
+  }
+}
+
+comptime {
+  @bind_data_task(recv_task, recv_task_id);
+
+  if (@is_arch("wse3")) {
+    @initialize_queue(comm_iq, .{ .color = comm });
+    @initialize_queue(comm_oq, .{ .color = comm });
+  }
+
+  @export_symbol(ptr_buf, "buf");
+  @export_symbol(main_fn);
+}

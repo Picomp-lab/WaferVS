@@ -1,0 +1,567 @@
+//pq_scan.csl
+param topk: i16;
+param memcpy_params: comptime_struct;
+param prefetch_list: i16; // the num of clusters prefetch
+param chunk_list: i16; // the number of chunks each PE holds of one cluster
+param m: i16;
+param nprobe: i16;
+// param in_group_id: i16;
+// param group_id: i16;
+param ks: i16;
+param chunk_len: i16;
+param rows_lut: i16;
+param px: i16;
+param py: i16;
+param x_start: i16;                 // subgrid global x start (inclusive)
+param y_start: i16;  
+param width: i16;
+param height: i16;
+param pe_width: i16;
+param pe_height: i16;
+
+// PQcode entry: [list_id, vec_id, codes...], i32 to hold larger ids
+var PQcode: [prefetch_list * chunk_list * (m+2) ]i16 = @zeros([prefetch_list * chunk_list * (m+2) ]i16);
+var ptr_PQcode: [*]i16 = &PQcode;
+
+// lut_scan: [ks*m] for one probe at a time
+var lut_scan: [ks * m]f32 = @zeros([ks * m]f32) ;
+var ptr_lut_scan: [*]f32 = &lut_scan;
+var local_topk_pairs: [topk * 2]f32 = @zeros([topk * 2]f32);
+var ptr_local_topk_pairs: [*]f32 = &local_topk_pairs;
+var recv_buffer: [topk * 2]f32 = @zeros([topk * 2]f32);
+var ptr_recv_buffer: [*]f32 = &recv_buffer;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const mp = @import_module("<message_passing>",
+                      .{ .enable_asserts = true, .input_queue_id = 2, .output_queue_id = 3 });
+const simprint = @import_module("<simprint>", .{ .enable = true });
+const math = @import_module("<math>");
+const timestamp = @import_module("<time>");
+const INF_F32: f32 = math.POSITIVE_INF(f32);
+const in_q: input_queue = @get_input_queue(2);
+const data_recv_task_id: data_task_id =
+    if (@is_arch("wse3")) @get_data_task_id(in_q)
+    else @get_data_task_id(@get_color(2));
+
+var list_ids: [nprobe]f32 = @zeros([nprobe]f32);
+var ptr_list_ids: [*]f32 = &list_ids;
+
+const lut_msg_len: i16 = 3 + chunk_len;
+var lut_recv_buf: [lut_msg_len]f32 = @zeros([lut_msg_len]f32);
+var ptr_lut_recv: [*]f32 = &lut_recv_buf;
+
+var phase: i16 = 0; // 0: list_ids, 1: lut chunks
+var recv_count: i16 = 0;
+var lut_msgs_received: i16 = 0;
+var probes_completed: i16 = 0;
+var current_probe: i16 = -1;
+var valid_probes: i16 = 0;
+
+
+
+// Timestamp buffers
+var tsc_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_compute_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_reduce_end_buf = @zeros([timestamp.tsc_size_words]u16);
+
+var time_compute_f32 = @zeros([3]f32);
+var ptr_time_compute: [*]f32 = &time_compute_f32;
+var time_reduce_f32 = @zeros([3]f32);
+var ptr_time_reduce: [*]f32 = &time_reduce_f32;
+var time_total_f32 = @zeros([3]f32);
+var ptr_time_total: [*]f32 = &time_total_f32;
+
+// -------- Time buffer for memcpy --------
+
+var tsc_memcpy_start_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_end_buf = @zeros([timestamp.tsc_size_words]u16);
+var tsc_memcpy_f32 = @zeros([3]f32);
+var ptr_tsc_memcpy: [*]f32 = &tsc_memcpy_f32;
+
+
+inline fn dist_idx(idx: i16)  i16 { return idx * 2; }
+inline fn id_idx(idx: i16) i16 { return idx * 2 + 1; }
+
+fn recv_blocking_into(buf: anytype) void {
+    mp.recv_message(buf, .{ .unblock = @get_local_task_id(8) });
+}
+
+
+fn tik(id: i16) void {
+    if (id == 2) {
+        timestamp.enable_tsc();
+        timestamp.get_timestamp(&tsc_memcpy_start_buf);
+    }
+}
+
+fn toc(id: i16) void {
+    if (id == 2) {
+        timestamp.get_timestamp(&tsc_memcpy_end_buf);
+        timestamp.disable_tsc();
+        f_memcpy_timestamps();
+    }
+}
+
+
+fn f_compute_timestamps() void {
+    // Implementation for computing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_compute_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_compute_end_buf[0];
+    time_compute_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_compute_end_buf[1];
+    hi_ = tsc_compute_end_buf[2];
+    time_compute_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+fn f_reduce_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_compute_end_buf[0];
+    hi_ = tsc_compute_end_buf[1];
+    time_reduce_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_compute_end_buf[2];
+    hi_ = tsc_reduce_end_buf[0];
+    time_reduce_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_reduce_end_buf[1];
+    hi_ = tsc_reduce_end_buf[2];
+    time_reduce_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+fn f_total_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_start_buf[0];
+    hi_ = tsc_start_buf[1];
+    time_total_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_start_buf[2];
+    hi_ = tsc_reduce_end_buf[0];
+    time_total_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_reduce_end_buf[1];
+    hi_ = tsc_reduce_end_buf[2];
+    time_total_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+
+fn f_memcpy_timestamps() void {
+    // Implementation for reducing timestamps can be added here.
+    var lo_ : u16 = 0;
+    var hi_ : u16 = 0;
+    // var word: u32 = 0;
+
+    lo_ = tsc_memcpy_start_buf[0];
+    hi_ = tsc_memcpy_start_buf[1];
+    tsc_memcpy_f32[0] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+    lo_ = tsc_memcpy_start_buf[2];
+    hi_ = tsc_memcpy_end_buf[0];
+    tsc_memcpy_f32[1] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+    lo_ = tsc_memcpy_end_buf[1];
+    hi_ = tsc_memcpy_end_buf[2];
+    tsc_memcpy_f32[2] = @bitcast(f32, (@as(u32,hi_) << @as(u16,16)) | @as(u32, lo_) );
+
+}
+
+
+
+fn topk_init() void {
+
+    var i: i16 = 0;
+    while (i < topk): (i += 1) {
+        local_topk_pairs[dist_idx(i)] = INF_F32;
+        local_topk_pairs[id_idx(i)]   = -1.0;
+    }
+}
+
+fn topk_insert_sorted(dist: f32, id_val: f32) void {
+    // 快速路径：若最后一位还是 INF，说明还有空位；找到第一个 INF 插入
+    var i: i16 = 0;
+    while (i < topk): (i += 1) {
+        if (local_topk_pairs[dist_idx(i)] == INF_F32) {
+            // 找到空位：从后往前挪，给定序插入
+            var j: i16 = i;
+            while (j > 0 and dist < local_topk_pairs[dist_idx(j - 1)]): (j -= 1) {
+                local_topk_pairs[dist_idx(j)] = local_topk_pairs[dist_idx(j - 1)];
+                local_topk_pairs[id_idx(j)]   = local_topk_pairs[id_idx(j - 1)];
+            }
+            local_topk_pairs[dist_idx(j)] = dist;
+            local_topk_pairs[id_idx(j)]   = id_val;
+            return;
+        }
+    }
+    // 已满：若不优于最后一项，丢弃
+    if (dist >= local_topk_pairs[dist_idx(topk - 1)]) return;
+
+    // 需要插入：从后往前挪，覆盖最后一项
+    var k: i16 = topk - 1;
+    while (k > 0 and dist < local_topk_pairs[dist_idx(k - 1)]): (k -= 1) {
+        local_topk_pairs[dist_idx(k)] = local_topk_pairs[dist_idx(k - 1)];
+        local_topk_pairs[id_idx(k)]   = local_topk_pairs[id_idx(k - 1)];
+    }
+    local_topk_pairs[dist_idx(k)] = dist;
+    local_topk_pairs[id_idx(k)]   = id_val;
+}
+
+
+fn scan_pq_for_list(list_id: i16) void {
+   
+    const total_items: i16 = prefetch_list * chunk_list;
+
+    // 主循环：扫描所有 (prefetch_list * chunk_list) 条 PQ 记录
+    var item: i16 = 0;
+    while (item < total_items): (item += 1) {
+        const base: i16 =  item * (m + 2);
+        const list_id_item: i16 = PQcode[base + 0];
+        const id_f: f32 =  @as(f32, PQcode[base + 1]);
+
+        if (list_id_item != list_id) {
+            continue;
+        }
+
+        // 累距离
+        var acc: f32 = 0.0;
+
+        var j: i16 = 0;
+        while (j < m): (j += 1) {
+            var code: i16 = @as(i16, PQcode[base + 2 + j]);
+
+            // LUT 索引：列优先（第 j 个子量化器）* ks + 码字
+            // 保护一下：若 code 越界则跳过或夹到合法范围
+            var c: i16 = code;
+            if (c < 0) { c = 0; }
+            if (c >= ks) { c = ks - 1; }
+
+            const lut_idx: i16 =  j * ks + c;
+            acc += lut_scan[lut_idx];
+        }
+
+        // 插入到本地 TopK（升序：距离小更好）
+        topk_insert_sorted(acc, id_f);
+    }
+    simprint.fmt("scan complete",.{});
+    sys_mod.unblock_cmd_stream();
+}
+
+// ================================================================
+// Two-way TopK merge (A <- merge_k(A,B))
+// ================================================================
+
+fn merge_topk_pairs_inplace(A: [*]f32, B: [*]f32, k: i16) void {
+    var tmp: [topk * 2]f32 = @zeros([topk * 2]f32);
+    var ia: i16 = 0;
+    var ib: i16 = 0;
+    var it: i16 = 0;
+
+    while (it < k and ia < k and ib < k) : (it += 1) {
+        const da = A[dist_idx(ia)];
+        const db = B[dist_idx(ib)];
+        if (da <= db) {
+            tmp[id_idx(it)]   = A[id_idx(ia)];
+            tmp[dist_idx(it)] = da;
+            ia += 1;
+        } else {
+            tmp[id_idx(it)]   = B[id_idx(ib)];
+            tmp[dist_idx(it)] = db;
+            ib += 1;
+        }
+    }
+    while (it < k and ia < k) : (it += 1) {
+        tmp[id_idx(it)]   = A[id_idx(ia)];
+        tmp[dist_idx(it)] = A[dist_idx(ia)];
+        ia += 1;
+    }
+    while (it < k and ib < k) : (it += 1) {
+        tmp[id_idx(it)]   = B[id_idx(ib)];
+        tmp[dist_idx(it)] = B[dist_idx(ib)];
+        ib += 1;
+    }
+    for (@range(i16, k)) |i| {
+        A[id_idx(i)]   = tmp[id_idx(i)];
+        A[dist_idx(i)] = tmp[dist_idx(i)];
+    }
+}
+
+
+// ================================================================
+// 1D Row-wise binary tree reduction
+// ================================================================
+fn reduce_along_cols() void {
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+    if (lx < 0 or lx >= width or ly < 0 or ly >= height) return;
+    if (width <= 0 or width > pe_width or height <= 0 or height > pe_height) {
+        simprint.fmt("[PQ][ERR] invalid subgrid dims width={d} height={d} pe=({d},{d})",
+            .{@as(u16, width), @as(u16, height), @as(u16, pe_width), @as(u16, pe_height)});
+        return;
+    }
+
+    const K: u16 = @as(u16, topk * 2);
+    var stride: i16 = 1;
+    while (stride < width) : (stride <<= 1) {
+        const block = stride << 1;
+        const in_block_pos = lx % block;
+
+        if (in_block_pos == stride) {
+            const dest_col = px - stride;
+            if (dest_col < x_start or dest_col >= x_start + width or py < y_start or py >= y_start + height) {
+                simprint.fmt("[PQ][WARN] illegal reduce dest ({d},{d})",
+                    .{@as(u16, dest_col), @as(u16, py)});
+                return;
+            }
+            if (dest_col < 0 or dest_col >= pe_width or py < 0 or py >= pe_height) {
+                simprint.fmt("[PQ][ERR] reduce dest out of fabric ({d},{d}) pe=({d},{d})",
+                    .{@as(u16, dest_col), @as(u16, py), @as(u16, pe_width), @as(u16, pe_height)});
+                return;
+            }
+            mp.send_message(@as(u16, dest_col), @as(u16, py),
+                            ptr_local_topk_pairs, K, .{});
+            return;
+        } else if (in_block_pos == 0) {
+            const partner_local_x = lx + stride;
+            if (partner_local_x < width) {
+                recv_blocking_into(ptr_recv_buffer);
+                merge_topk_pairs_inplace(ptr_local_topk_pairs, ptr_recv_buffer, topk);
+            }
+        } else {
+            return;
+        }
+    }
+}
+
+// ================================================================
+// 1D Column-wise binary tree reduction
+// ================================================================
+fn reduce_along_rows() void {
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+    if (lx != 0 or ly < 0 or ly >= height) return;
+    if (width <= 0 or width > pe_width or height <= 0 or height > pe_height) {
+        simprint.fmt("[PQ][ERR] invalid subgrid dims width={d} height={d} pe=({d},{d})",
+            .{@as(u16, width), @as(u16, height), @as(u16, pe_width), @as(u16, pe_height)});
+        return;
+    }
+
+    const K: u16 = @as(u16, topk * 2);
+    var stride: i16 = 1;
+    while (stride < height) : (stride <<= 1) {
+        const block = stride << 1;
+        const in_block_pos = ly % block;
+
+        if (in_block_pos == stride) {
+            const dest_row = py - stride;
+            if (px < x_start or px >= x_start + width or dest_row < y_start or dest_row >= y_start + height) {
+                simprint.fmt("[PQ][WARN] illegal reduce dest ({d},{d})",
+                    .{@as(u16, px), @as(u16, dest_row)});
+                return;
+            }
+            if (px < 0 or px >= pe_width or dest_row < 0 or dest_row >= pe_height) {
+                simprint.fmt("[PQ][ERR] reduce dest out of fabric ({d},{d}) pe=({d},{d})",
+                    .{@as(u16, px), @as(u16, dest_row), @as(u16, pe_width), @as(u16, pe_height)});
+                return;
+            }
+            mp.send_message(@as(u16, px), @as(u16, dest_row),
+                            ptr_local_topk_pairs, K, .{});
+            return;
+        } else if (in_block_pos == 0) {
+            const partner_local_y = ly + stride;
+            if (partner_local_y < height) {
+                recv_blocking_into(ptr_recv_buffer);
+                merge_topk_pairs_inplace(ptr_local_topk_pairs, ptr_recv_buffer, topk);
+            }
+        } else {
+            return;
+        }
+    }
+}
+fn start(id: i16) void {
+    // initialize message passing for scan PEs
+    // if (id == @as(i16, 2)) {
+    //     mp.init();
+    //     simprint.fmt("[PQ] start PE({d},{d})", .{@as(u16, px), @as(u16, py)});
+    // }
+    simprint.fmt("[PQ] start PE({d},{d})", .{@as(u16, px), @as(u16, py)});
+    mp.init();
+    if (px == x_start and py == y_start) {
+        simprint.fmt("[PQ] params x_start={d} y_start={d} width={d} height={d} pe=({d},{d})",
+            .{@as(u16, x_start), @as(u16, y_start), @as(u16, width), @as(u16, height),
+              @as(u16, pe_width), @as(u16, pe_height)});
+    }
+
+    sys_mod.unblock_cmd_stream();
+}
+
+fn pq_start() void {
+    mp.init();
+    simprint.fmt("[PQ] start PE({d},{d})", .{@as(u16, px), @as(u16, py)});
+    sys_mod.unblock_cmd_stream();
+}
+
+
+comptime {
+    @export_symbol(ptr_PQcode, "PQcode");
+    @export_symbol(ptr_lut_scan, "lut_scan");
+    @export_symbol(ptr_local_topk_pairs,"retrieval_topk");
+    @export_symbol(ptr_time_compute, "scan_time_compute");
+    @export_symbol(ptr_time_reduce, "scan_time_reduce");
+    @export_symbol(ptr_time_total, "scan_time_total");
+    @export_symbol(ptr_tsc_memcpy,          "scan_time_memcpy_buf");
+    @export_symbol(tik);
+    @export_symbol(toc);
+    @export_symbol(start);
+    @export_symbol(pq_start);
+
+}
+
+task receive_list_ids(in_data: f32) void {
+    simprint.fmt("[PQ scan] recieve data",.{});
+    const num_pe_lut: i16 = width * rows_lut;
+    const num_pe_group: i16 = num_pe_lut / m;
+
+    if (phase == 0) {
+        if (recv_count == 0) {
+            if (@as(i16, in_data) != 1) {
+                return;
+            }
+            recv_count = 1;
+            return;
+        }
+        list_ids[recv_count - 1] = in_data;
+        recv_count += 1;
+        if (recv_count < nprobe + 1) {
+            return;
+        }
+        recv_count = 0;
+        phase = 1;
+        lut_msgs_received = 0;
+        probes_completed = 0;
+        current_probe = -1;
+        valid_probes = 0;
+        for (@range(i16, nprobe)) |p| {
+            if (@as(i16, list_ids[p]) >= 0) {
+                valid_probes += 1;
+            }
+        }
+        topk_init();
+        simprint.fmt("PQ scan PE({d},{d}) received list ids, valid probes: {d}", .{@as(u16, px), @as(u16, py), @as(u16, valid_probes)});
+        if (valid_probes == 0) {
+            // no valid probes, reduce immediately
+            phase = 0;
+            mp.init();
+            const lx: i16 = px - x_start;
+            const ly: i16 = py - y_start;
+            timestamp.enable_tsc();
+            timestamp.get_timestamp(&tsc_start_buf);
+            if (lx < 0 or lx >= width or ly < 0 or ly >= height) return;
+            timestamp.get_timestamp(&tsc_compute_end_buf);
+            reduce_along_cols();
+            if (lx == 0) {
+                reduce_along_rows();
+            }
+            if (lx == 0 and ly == 0) {
+                simprint.fmt("PQ-Scan global TopK ready at root ({d},{d})",
+                    .{@as(u16, px), @as(u16, py)});
+            }
+            timestamp.get_timestamp(&tsc_reduce_end_buf);
+            timestamp.disable_tsc();
+            f_compute_timestamps();
+            f_reduce_timestamps();
+            f_total_timestamps();
+            sys_mod.unblock_cmd_stream();
+        }
+        return;
+    }
+
+    // phase == 1: receive LUT chunk message stream
+    lut_recv_buf[recv_count] = in_data;
+    recv_count += 1;
+    if (recv_count < lut_msg_len) {
+        return;
+    }
+
+    // complete one LUT message
+    recv_count = 0;
+    if (@as(i16, lut_recv_buf[0]) != 4) {
+        recv_count = 0;
+        return;
+    }
+    const probe_id: i16 = @as(i16, lut_recv_buf[1]);
+    const lut_idx: i16 = @as(i16, lut_recv_buf[2]);
+    const sv: i16 = lut_idx / num_pe_group;
+    const chunk_id: i16 = lut_idx - sv * num_pe_group;
+
+    if (current_probe != probe_id) {
+        current_probe = probe_id;
+        lut_msgs_received = 0;
+    }
+
+    const base = sv * ks + chunk_id * chunk_len;
+    for (@range(i16, chunk_len)) |k| {
+        lut_scan[base + k] = lut_recv_buf[3 + k];
+    }
+
+    lut_msgs_received += 1;
+    if (lut_msgs_received < num_pe_lut) {
+        return;
+    }
+
+    // run scan after all lut chunks for this probe are received
+    const list_id: i16 = @as(i16, list_ids[current_probe]);
+    if (list_id >= 0) {
+        scan_pq_for_list(list_id);
+    }
+    probes_completed += 1;
+    lut_msgs_received = 0;
+
+    if (probes_completed < valid_probes) {
+        return;
+    }
+
+    // all probes processed -> reduce
+    phase = 0;
+    mp.init();
+    const lx: i16 = px - x_start;
+    const ly: i16 = py - y_start;
+    timestamp.enable_tsc();
+    timestamp.get_timestamp(&tsc_start_buf);
+    if (lx < 0 or lx >= width or ly < 0 or ly >= height) return;
+
+    simprint.fmt("start to reduce as subPE ({d},{d})", .{@as(u16, lx), @as(u16, ly)});
+    timestamp.get_timestamp(&tsc_compute_end_buf);
+    reduce_along_cols();
+    if (lx == 0) {
+        reduce_along_rows();
+    }
+    if (lx == 0 and ly == 0) {
+        simprint.fmt("PQ-Scan global TopK ready at root ({d},{d})",
+            .{@as(u16, px), @as(u16, py)});
+    }
+    timestamp.get_timestamp(&tsc_reduce_end_buf);
+    timestamp.disable_tsc();
+    f_compute_timestamps();
+    f_reduce_timestamps();
+    f_total_timestamps();
+    sys_mod.unblock_cmd_stream();
+}
+
+comptime {
+    @bind_data_task(receive_list_ids, data_recv_task_id);
+}

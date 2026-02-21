@@ -584,6 +584,20 @@ task exit_task() void {
     f_reduce_timestamps();
     f_total_timestamps();
 
+    simprint.fmt(
+        "tsc_start={d} {d} {d} tsc_compute_end={d} {d} {d} tsc_reduce_end={d} {d} {d}",
+        .{@as(u16, tsc_start_buf[0]), @as(u16, tsc_start_buf[1]), @as(u16, tsc_start_buf[2]),
+          @as(u16, tsc_compute_end_buf[0]), @as(u16, tsc_compute_end_buf[1]), @as(u16, tsc_compute_end_buf[2]),
+          @as(u16, tsc_reduce_end_buf[0]), @as(u16, tsc_reduce_end_buf[1]), @as(u16, tsc_reduce_end_buf[2])}
+    );
+
+    simprint.fmt(
+        "time_total_buf={f} {f} {f} time_compute_buf={f} {f} {f} time_reduce_buf={f} {f} {f}",
+        .{time_total_f32[0], time_total_f32[1], time_total_f32[2],
+          time_compute_f32[0], time_compute_f32[1], time_compute_f32[2],
+          time_reduce_f32[0], time_reduce_f32[1], time_reduce_f32[2]}
+    );
+
     simprint.fmt("PE ({d},{d}) exit",
         .{@as(u16, px), @as(u16, py)});
     

@@ -7,9 +7,9 @@
   },
   "hardware_layout": {
     "width": 8, 
-    "height": 32,
+    "height": 28,
     "rows_embedding": 4,
-    "rows_selection": 8,
+    "rows_selection": 4,
     "rows_lut": 16,
     "rows_retrieval": 4
   },     

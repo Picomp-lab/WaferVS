@@ -1,0 +1,36 @@
+// 2-PE line: (0,0) sends to (1,0)
+param width: i16 = 4;
+param height: i16 = 1;
+param payload_len: i16 = 4;
+param rounds: i16 = 3;
+
+const comm_color: color = @get_color(16); // avoid memcpy-reserved colors
+
+const memcpy = @import_module("<memcpy/get_params>", .{ .width = width, .height = height });
+
+layout {
+    @set_rectangle(width, height);
+
+    var x: i16 = 0;
+    while (x < width) : (x += 1) {
+        const role: u16 = if (x == 0) 0 else if (x == width - 1) 1 else 2;
+        @set_tile_code(x, 0, "pe_program.csl", .{
+            .role = role,
+            .comm_color = comm_color,
+            .payload_len = payload_len,
+            .rounds = rounds,
+            .memcpy_params = memcpy.get_params(x),
+        });
+    }
+
+    // Sender injects from RAMP, forwards EAST
+    @set_color_config(0, 0, comm_color, .{ .routes = .{ .rx = .{ RAMP }, .tx = .{ EAST } } });
+    var rx: i16 = 1;
+    while (rx < width - 1) : (rx += 1) {
+        @set_color_config(rx, 0, comm_color, .{ .routes = .{ .rx = .{ WEST }, .tx = .{ EAST } } });
+    }
+    @set_color_config(width - 1, 0, comm_color, .{ .routes = .{ .rx = .{ WEST }, .tx = .{ RAMP } } });
+
+    @export_name("start", fn()void);
+    @export_name("recv_buf", [*]f32, true);
+}
