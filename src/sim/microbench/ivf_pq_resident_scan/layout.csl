@@ -1,0 +1,67 @@
+param WIDTH: i16;
+param HEIGHT: i16;
+param M: i16;
+param KS: i16;
+param CODES_PER_PE: i16;
+param CODE_WORDS_PER_VEC: i16;
+param NPROBE: i16;
+param TOPK: i16;
+param ROW_COLOR_ID: i16;
+param ROW_QID: u16;
+
+const memcpy = @import_module("<memcpy/get_params>", .{
+    .width = WIDTH,
+    .height = HEIGHT,
+});
+
+const row_color: color = @get_color(ROW_COLOR_ID);
+
+layout {
+    @set_rectangle(WIDTH, HEIGHT);
+
+    for (@range(i16, HEIGHT)) |y| {
+        for (@range(i16, WIDTH)) |x| {
+            @set_tile_code(x, y, "pe.csl", .{
+                .memcpy_params = memcpy.get_params(x),
+                .px = x,
+                .width = WIDTH,
+                .m = M,
+                .ks = KS,
+                .codes_per_pe = CODES_PER_PE,
+                .code_words_per_vec = CODE_WORDS_PER_VEC,
+                .nprobe = NPROBE,
+                .topk = TOPK,
+                .row_color = row_color,
+                .row_qid = ROW_QID,
+            });
+        }
+    }
+
+    for (@range(i16, HEIGHT)) |y| {
+        for (@range(i16, WIDTH)) |x| {
+            if (x == 0) {
+                @set_color_config(x, y, row_color, .{ .routes = .{ .rx = .{ RAMP }, .tx = .{ EAST } } });
+            } else if (x == WIDTH - 1) {
+                @set_color_config(x, y, row_color, .{ .routes = .{ .rx = .{ WEST }, .tx = .{ RAMP } } });
+            } else {
+                @set_color_config(x, y, row_color, .{ .routes = .{ .rx = .{ WEST }, .tx = .{ EAST } } });
+            }
+        }
+    }
+
+    @export_name("lut", [*]f32, true);
+    @export_name("selected_lists", [*]u32, true);
+    @export_name("codes", [*]u32, true);
+    @export_name("code_list_id", [*]u32, true);
+    @export_name("id_map", [*]u32, true);
+    @export_name("valid_len", [*]u32, true);
+    @export_name("scan_start", [*]u32, true);
+    @export_name("scan_len", [*]u32, true);
+    @export_name("scan_filter", [*]u32, true);
+    @export_name("top", [*]f32, true);
+    @export_name("done", [*]u32, true);
+    @export_name("time_buf", [*]f32, true);
+    @export_name("init", fn()void);
+    @export_name("distribute_lut_row", fn()void);
+    @export_name("run_scan", fn()void);
+}

@@ -97,6 +97,7 @@ def build_command(args, query_index, nprobe):
         "--parallel-probe-lanes",
         "1",
         "--row-parallel-probes",
+        "--row-parallel-compact-selected",
         "--chunked-reduce-mode",
         "packed",
         "--static-lut-groups",
@@ -202,7 +203,7 @@ def main():
                 {
                     "dataset": "sift1m_ivfpq",
                     "query_index": query_index,
-                    "log_path": str(log_path.relative_to(REPO_ROOT)),
+                    "log_path": str(log_path.resolve().relative_to(REPO_ROOT)),
                 }
             )
             rows.append(row)

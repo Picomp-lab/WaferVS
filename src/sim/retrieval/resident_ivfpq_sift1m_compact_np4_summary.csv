@@ -1,0 +1,2 @@
+variant,dataset,nprobe,queries,wse_device_ms_mean,wse_device_ms_median,wse_device_ms_max,cpu_faiss_ms_mean,wse_speedup_vs_cpu_mean,top10_match_cpu_adc_mean,passes_mean,passes_max,device_cycles_mean,scan_cycles_mean,lut_build_cycles_mean
+row_parallel_chunk_compaction,sift1m_ivfpq,4,4,0.043857999999999994,0.043858499999999995,0.043951,0.059261999999999995,1.351224406037667,1.0,1,1,37279,16904,20375

@@ -1,0 +1,278 @@
+param memcpy_params: comptime_struct;
+param px: i16;
+param width: i16;
+param m: i16;
+param ks: i16;
+param codes_per_pe: i16;
+param code_words_per_vec: i16;
+param nprobe: i16;
+param topk: i16;
+param row_color: color;
+param row_qid: u16;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const timestamp = @import_module("<time>");
+
+const lut_words: i32 = @as(i32, nprobe) * @as(i32, m) * @as(i32, ks);
+const code_words: i32 = @as(i32, codes_per_pe) * @as(i32, code_words_per_vec);
+const top_words: i32 = @as(i32, topk) * 2;
+
+const row_iq: input_queue = @get_input_queue(row_qid);
+const row_oq: output_queue = @get_output_queue(row_qid);
+const row_recv_done_task_id: local_task_id = @get_local_task_id(8);
+const row_send_done_task_id: local_task_id = @get_local_task_id(9);
+const lut_recv_done_task_id: local_task_id = @get_local_task_id(10);
+const lut_send_done_task_id: local_task_id = @get_local_task_id(11);
+
+var lut: [lut_words]f32 = @zeros([lut_words]f32);
+var selected_lists: [nprobe]u32 = @zeros([nprobe]u32);
+var codes: [code_words]u32 = @zeros([code_words]u32);
+var code_list_id: [codes_per_pe]u32 = @zeros([codes_per_pe]u32);
+var id_map: [codes_per_pe]u32 = @zeros([codes_per_pe]u32);
+var valid_len: [1]u32 = @zeros([1]u32);
+var scan_start: [1]u32 = @zeros([1]u32);
+var scan_len: [1]u32 = @zeros([1]u32);
+var scan_filter: [1]u32 = @zeros([1]u32);
+
+var top: [top_words]f32 = @zeros([top_words]f32);
+var done: [1]u32 = @zeros([1]u32);
+var time_buf: [3]f32 = @zeros([3]f32);
+var tsc_start = @zeros([timestamp.tsc_size_words]u16);
+var tsc_end = @zeros([timestamp.tsc_size_words]u16);
+
+var reduce_send: [top_words]f32 = @zeros([top_words]f32);
+var reduce_recv: [top_words]f32 = @zeros([top_words]f32);
+var top_worst_idx: i16 = 0;
+var top_worst_dist: f32 = 1000000000.0;
+
+var ptr_lut: [*]f32 = &lut;
+var ptr_selected_lists: [*]u32 = &selected_lists;
+var ptr_codes: [*]u32 = &codes;
+var ptr_code_list_id: [*]u32 = &code_list_id;
+var ptr_id_map: [*]u32 = &id_map;
+var ptr_valid_len: [*]u32 = &valid_len;
+var ptr_scan_start: [*]u32 = &scan_start;
+var ptr_scan_len: [*]u32 = &scan_len;
+var ptr_scan_filter: [*]u32 = &scan_filter;
+var ptr_top: [*]f32 = &top;
+var ptr_done: [*]u32 = &done;
+var ptr_time_buf: [*]f32 = &time_buf;
+
+const send_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &reduce_send, .extent = top_words });
+const recv_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &reduce_recv, .extent = top_words });
+const row_in_dsd = @get_dsd(fabin_dsd, .{
+    .extent = top_words,
+    .fabric_color = row_color,
+    .input_queue = row_iq,
+});
+const row_out_dsd = @get_dsd(fabout_dsd, .{
+    .extent = top_words,
+    .fabric_color = row_color,
+    .output_queue = row_oq,
+});
+const lut_mem_dsd = @get_dsd(mem1d_dsd, .{ .base_address = &lut, .extent = lut_words });
+const lut_in_dsd = @get_dsd(fabin_dsd, .{
+    .extent = lut_words,
+    .fabric_color = row_color,
+    .input_queue = row_iq,
+});
+const lut_out_dsd = @get_dsd(fabout_dsd, .{
+    .extent = lut_words,
+    .fabric_color = row_color,
+    .output_queue = row_oq,
+});
+
+fn pack_time() void {
+    var lo: u16 = tsc_start[0];
+    var hi: u16 = tsc_start[1];
+    time_buf[0] = @bitcast(f32, (@as(u32, hi) << @as(u16, 16)) | @as(u32, lo));
+    lo = tsc_start[2];
+    hi = tsc_end[0];
+    time_buf[1] = @bitcast(f32, (@as(u32, hi) << @as(u16, 16)) | @as(u32, lo));
+    lo = tsc_end[1];
+    hi = tsc_end[2];
+    time_buf[2] = @bitcast(f32, (@as(u32, hi) << @as(u16, 16)) | @as(u32, lo));
+}
+
+fn mark_done() void {
+    timestamp.get_timestamp(&tsc_end);
+    pack_time();
+    done[0] = 1;
+    sys_mod.unblock_cmd_stream();
+}
+
+fn recompute_worst() void {
+    top_worst_idx = 0;
+    top_worst_dist = top[0];
+    for (@range(i16, topk)) |i| {
+        const pos: i32 = @as(i32, i) * 2;
+        if (top[pos] > top_worst_dist) {
+            top_worst_dist = top[pos];
+            top_worst_idx = i;
+        }
+    }
+}
+
+fn merge_candidate(dist: f32, id_f: f32) void {
+    if (dist < top_worst_dist) {
+        const pos: i32 = @as(i32, top_worst_idx) * 2;
+        top[pos] = dist;
+        top[pos + 1] = id_f;
+        recompute_worst();
+    }
+}
+
+fn local_scan() void {
+    const valid: i16 = @as(i16, valid_len[0]);
+    const start: i16 = @as(i16, scan_start[0]);
+    const len: i16 = @as(i16, scan_len[0]);
+    for (@range(i16, codes_per_pe)) |off| {
+        if (off < len) {
+            const v: i16 = start + off;
+            if (v < valid) {
+                var probe_idx: i16 = -1;
+                if (scan_filter[0] != 0 and nprobe == 1) {
+                    probe_idx = 0;
+                } else {
+                    for (@range(i16, nprobe)) |p| {
+                        if (code_list_id[v] == selected_lists[p]) {
+                            probe_idx = p;
+                        }
+                    }
+                }
+                if (probe_idx >= 0) {
+                    var dist: f32 = 0.0;
+                    const packed_base: i32 = @as(i32, v) * @as(i32, code_words_per_vec);
+                    const lut_base: i32 = @as(i32, probe_idx) * @as(i32, m) * @as(i32, ks);
+                    for (@range(i16, m)) |sub| {
+                        const word_idx: i32 = packed_base + @as(i32, sub / 4);
+                        const shift: u16 = @as(u16, (sub % 4) * 8);
+                        const c: i32 = @as(i32, (codes[word_idx] >> shift) & @as(u32, 255));
+                        dist += lut[lut_base + @as(i32, sub) * @as(i32, ks) + c];
+                    }
+                    merge_candidate(dist, @as(f32, id_map[v]));
+            }
+        }
+        }
+    }
+}
+
+fn send_right() void {
+    for (@range(i32, top_words)) |i| {
+        reduce_send[i] = top[i];
+    }
+    @mov32(row_out_dsd, send_dsd, .{ .async = true, .activate = row_send_done_task_id });
+}
+
+fn recv_left() void {
+    @mov32(recv_dsd, row_in_dsd, .{ .async = true, .activate = row_recv_done_task_id });
+}
+
+task row_recv_done_task() void {
+    for (@range(i16, topk)) |i| {
+        const pos: i32 = @as(i32, i) * 2;
+        merge_candidate(reduce_recv[pos], reduce_recv[pos + 1]);
+    }
+    if (px == width - 1) {
+        mark_done();
+    } else {
+        send_right();
+    }
+}
+
+task row_send_done_task() void {
+    mark_done();
+}
+
+task lut_recv_done_task() void {
+    timestamp.get_timestamp(&tsc_end);
+    pack_time();
+    sys_mod.unblock_cmd_stream();
+}
+
+task lut_send_done_task() void {
+    timestamp.get_timestamp(&tsc_end);
+    pack_time();
+    sys_mod.unblock_cmd_stream();
+}
+
+fn init() void {
+    timestamp.enable_tsc();
+    done[0] = 0;
+    for (@range(i16, topk)) |i| {
+        const pos: i32 = @as(i32, i) * 2;
+        top[pos] = 1000000000.0;
+        top[pos + 1] = -1.0;
+    }
+    recompute_worst();
+    for (@range(i16, 3)) |i| {
+        time_buf[i] = 0.0;
+    }
+    sys_mod.unblock_cmd_stream();
+}
+
+fn distribute_lut_row() void {
+    timestamp.get_timestamp(&tsc_start);
+    if (width == 1) {
+        timestamp.get_timestamp(&tsc_end);
+        pack_time();
+        sys_mod.unblock_cmd_stream();
+    } else if (px == 0) {
+        @mov32(lut_out_dsd, lut_mem_dsd, .{ .async = true, .activate = lut_send_done_task_id });
+    } else if (px == 1) {
+        @mov32(lut_mem_dsd, lut_in_dsd, .{ .async = true, .activate = lut_recv_done_task_id });
+    } else {
+        timestamp.get_timestamp(&tsc_end);
+        pack_time();
+        sys_mod.unblock_cmd_stream();
+    }
+}
+
+fn run_scan() void {
+    done[0] = 0;
+    for (@range(i16, topk)) |i| {
+        const pos: i32 = @as(i32, i) * 2;
+        top[pos] = 1000000000.0;
+        top[pos + 1] = -1.0;
+    }
+    recompute_worst();
+    timestamp.get_timestamp(&tsc_start);
+    if (width == 1) {
+        local_scan();
+        mark_done();
+    } else if (px == 0) {
+        local_scan();
+        send_right();
+    } else {
+        recv_left();
+        local_scan();
+    }
+}
+
+comptime {
+    @bind_local_task(row_recv_done_task, row_recv_done_task_id);
+    @bind_local_task(row_send_done_task, row_send_done_task_id);
+    @bind_local_task(lut_recv_done_task, lut_recv_done_task_id);
+    @bind_local_task(lut_send_done_task, lut_send_done_task_id);
+
+    if (@is_arch("wse3")) {
+        @initialize_queue(row_iq, .{ .color = row_color });
+        @initialize_queue(row_oq, .{ .color = row_color });
+    }
+
+    @export_symbol(ptr_lut, "lut");
+    @export_symbol(ptr_selected_lists, "selected_lists");
+    @export_symbol(ptr_codes, "codes");
+    @export_symbol(ptr_code_list_id, "code_list_id");
+    @export_symbol(ptr_id_map, "id_map");
+    @export_symbol(ptr_valid_len, "valid_len");
+    @export_symbol(ptr_scan_start, "scan_start");
+    @export_symbol(ptr_scan_len, "scan_len");
+    @export_symbol(ptr_scan_filter, "scan_filter");
+    @export_symbol(ptr_top, "top");
+    @export_symbol(ptr_done, "done");
+    @export_symbol(ptr_time_buf, "time_buf");
+    @export_symbol(init);
+    @export_symbol(distribute_lut_row);
+    @export_symbol(run_scan);
+}
