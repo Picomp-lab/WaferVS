@@ -1,0 +1,3 @@
+dataset,variant,wse_device_ms_real,cpu_faiss_ms_real,wse_speedup_vs_cpu,device_cycles,lut_build_cycles,scan_cycles,resident_bytes,top10_match_cpu_adc,log_path,note
+sift1m_ivfpq,resident_ivfpq_chunked_packed,0.043950588,0.05474,1.2454895939048642,37358,20375,16983,17043456,1.0,src/sim/retrieval/ai_memory_module_resident_ivfpq_sift1m_wse3_fulltimer.log,
+sift1m_ivfpq,resident_ivfpq_subspace_dsd,0.107734118,0.05474,0.5081027349200556,91574,74899,16675,66863104,1.0,src/sim/retrieval/ai_memory_module_resident_ivfpq_sift1m_wse3_subspace_dsd_lanes4.log,
