@@ -1,0 +1,19 @@
+File /home/caesar/workspace/MAESTRO-CS/data/sift1m/sift/sift_query.fvecs loaded
+Rows 10000 Cols 128
+File /home/caesar/workspace/MAESTRO-CS/data/sift1m/sift/sift_groundtruth.ivecs loaded
+Rows 10000 Cols 100
+Loading IVF...
+	Loading meta data...
+Allocating memory for IVF...
+Index loaded
+topk	nprobe	QPS	recall	avg_us_per_query
+10	40	4573.8	0.93435	218.637
+10	50	4050.76	0.94901	246.867
+10	60	3897.02	0.95766	256.607
+10	70	3296.6	0.96434	303.343
+10	80	2658.49	0.96832	376.153
+10	90	3118.93	0.97111	320.622
+10	100	2611.04	0.97347	382.989
+10	120	2386.63	0.97688	419
+10	140	2266	0.97913	441.307
+10	160	1829.41	0.98058	546.624

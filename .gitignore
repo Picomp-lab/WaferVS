@@ -1,0 +1,34 @@
+# Generated Cerebras build/runtime outputs.
+out/
+out_*/
+compile_out*/
+simfab_traces/
+wio_flows_tmpdir.*
+wsjob-*.json
+run_meta.json
+*.log
+
+# Large datasets and indexes. Keep scripts/manifests in git, not payloads.
+data/**/*.faiss
+data_full/**/*.faiss
+*.fvecs
+*.ivecs
+*.bvecs
+*.fbin
+*.ibin
+*.hdf5
+*.npz
+*.npy
+*.tar
+*.tar.gz
+*.tgz
+
+# Python/cache artifacts.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Local editor/system files.
+.DS_Store
+*.swp
