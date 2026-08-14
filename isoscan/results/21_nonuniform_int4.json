@@ -1,0 +1,33 @@
+{
+  "title": "Non-uniform int4 L1 refine: full-Nq=10000 recall + measured WSE-3 kernel cost",
+  "dataset": "SIFT1M (1e6 base x128, exact top-100 groundtruth), full Nq=10000 query set",
+  "pipeline": "Same golden PCVS cascade as RESULTS_pareto (rotation seed=1234, L0 RaBitQ 1-bit, random placement P=2233 x N_pe=448, t=8 s=2 B1=4 k=100). ONLY the L1 base-code reconstruction varies. Asymmetric: fp32 query vs dequantized int4 base. All 4 schemes = 4 bits/dim + per-vector (min,max) = identical 68 B/vec.",
+  "recall_full_Nq10000": {
+    "int4_uniform_baseline": {"recall_at100": 0.8461, "recon_relerr": 0.0976, "note": "= golden 0.8461 -> harness reproduces reference exactly", "kernel": "1 MAC (Sum q*c)"},
+    "int4_nonuniform_lut":  {"recall_at100": 0.8615, "recon_relerr": 0.0870, "delta_pt": 0.0154, "note": "exact global 16-level Lloyd-Max codebook in per-vector min/max space", "kernel": "needs code->level GATHER (WSE has none) -- not directly implementable"},
+    "int4_nonuniform_poly2":{"recall_at100": 0.8171, "recon_relerr": 0.1400, "delta_pt": -0.0290, "note": "deg-2 fit too coarse (max|dLevel|=0.051); REGRESSES below uniform -- the S-curve needs the cubic", "kernel": "2 MACs"},
+    "int4_nonuniform_poly3":{"recall_at100": 0.8599, "recon_relerr": 0.0885, "delta_pt": 0.0138, "note": "deg-3 power-basis reconstruction (max|dLevel|=0.0061); loses only 0.0016 vs exact LUT; THE DEPLOYABLE WSE POINT", "kernel": "3 MACs, no gather"}
+  },
+  "lloyd_centers_normalized": [0.0284,0.1335,0.2121,0.2774,0.3346,0.3866,0.4351,0.4817,0.5275,0.5738,0.622,0.6734,0.7298,0.7939,0.8708,0.972],
+  "poly3_coeffs_high_to_low": {"p3": 0.000332, "p2": -0.007541, "p1": 0.100675, "p0": 0.033897},
+  "kernel_cost_measured_wse3_sim": {
+    "config": {"arch": "wse3", "P": 4, "N_pe": 256, "M": 8, "clock_MHz": 850},
+    "uniform_L1_slice_cyc": 5639,
+    "poly3_L1_slice_cyc": 16413,
+    "L1_ratio": 2.911,
+    "L1_delta_cyc": 10774,
+    "L1_delta_us_at_850MHz": 12.67,
+    "uniform_per_PE_cascade_cyc": 30839,
+    "poly3_per_PE_cascade_cyc": 41610,
+    "cascade_ratio": 1.349,
+    "both_bit_exact_PASS": true,
+    "reconstruction": "cand_dot forms codesf^2, codesf^3 (2 vectorized @fmuls) then 3 seven-step tree-reduces (A1=Sum q*c, A2=Sum q*c^2, A3=Sum q*c^3); dot = p1*A1+p2*A2+p3*A3. numpy_ref mirrors in f32 -> bit-exact.",
+    "kernel_dirs": ["/home/caesar/.tmp/nonuniform_kernel_eval/e2e_poly3", "/home/caesar/.tmp/nonuniform_kernel_eval/e2e_baseline"]
+  },
+  "verdict": "SWITCH the 4-bit point from uniform to non-uniform int4. RECALL: uniform 0.8461 -> non-uniform-poly3 0.8599 (+1.38pt, or +1.54pt for the exact LUT ceiling), at ZERO extra memory (identical 68 B/vec). KERNEL: implementable on WSE WITHOUT a gather via a deg-3 power-basis polynomial, costing 2.91x the uniform L1 dot (+10,774 cyc = +12.7us @850MHz). At SIFT1M scale this is ~6% of the ~216us single-query latency (which is ~83% merge-bound at ~178us) -- cheap at the system level, though it triples the L1 refine substage (18%->39% of the per-PE cascade). In the THROUGHPUT framing (IsoScan's better angle) the extra L1 is pipelined under the merge and effectively hidden. Net: non-uniform int4 is a strict Pareto win -- more recall, same bytes, negligible system-level cost.",
+  "caveat": "0.8599 is still far below the >=0.95 operating band; non-uniform int4 improves the CHEAPEST 4-bit point but does not change the recall regime. For >=0.95 use int6 (0.9580) / int8 (0.9833) uniform; for >=0.99 the cascade must be WIDENED (larger t/s), not the L1 bits (exact-L2 ceiling at t=8,s=2,B1=4 is 0.9906).",
+  "reproduce": {
+    "recall": "NQ=10000 python3 /home/caesar/.tmp/nonuniform_int4_eval/sweep_nonuniform.py  (pure numpy, ~30min on 2 cores)",
+    "kernel": "/home/caesar/.tmp/nonuniform_kernel_eval/build_run.sh  (SDK 1.4 singularity, host cer-usn-01)"
+  }
+}

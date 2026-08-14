@@ -1,0 +1,58 @@
+{
+  "mode": "simulator",
+  "kernel": "optimized_dimension_cascade_serial_merge",
+  "dataset": "wiki",
+  "D": 1024,
+  "P": 4,
+  "N_pe": 20,
+  "M": 8,
+  "planes": 3,
+  "slots": 320,
+  "valid_vectors": 320,
+  "PASS": true,
+  "id_sequence_ok": true,
+  "dists_close": true,
+  "exact_recall_at_M": null,
+  "total_cycles": 40799,
+  "total_us_at_850MHz": 47.99882352941176,
+  "stage_cycles": {
+    "multicast_fill": 1323,
+    "per_PE_cascade": 37174,
+    "row_merge": 556,
+    "col_merge_plus_drain": 1746
+  },
+  "dev_top_ids": [
+    120,
+    165,
+    199,
+    17,
+    20,
+    117,
+    124,
+    144
+  ],
+  "dev_top_dists": [
+    0.001305106678046286,
+    0.0014020601520314813,
+    0.0014114512596279383,
+    0.001419012900441885,
+    0.001422317000105977,
+    0.001425821566954255,
+    0.0014382305089384317,
+    0.0014386337716132402
+  ],
+  "algorithm_ref_top_ids": [
+    120,
+    165,
+    199,
+    17,
+    20,
+    117,
+    124,
+    144
+  ],
+  "wall_clock_s": {
+    "preprocess_and_reference": 0.1620485782623291,
+    "runtime": 60.069990158081055
+  }
+}

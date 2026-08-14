@@ -1,0 +1,62 @@
+// ISOLATED linear systolic top-M merge (cascade stripped) — faithful to the e2e design.
+// P x P mesh. Each PE holds S=2 synthetic (dist,id) candidates (host-written).
+//   (1) row systolic top-M merge EASTWARD  (even/odd 2-color, insert-based).
+//   (2) column top-M merge SOUTHWARD along the east edge -> global top-M at SE corner.
+// Measures pure merge DRAIN latency; no query multicast, no compute.
+param P: i16;   // mesh is P x P
+param M: i16;   // top-m carried on the merge streams
+
+const cME0: color = @get_color(1);  // row-merge east, parity A
+const cME1: color = @get_color(2);  // row-merge east, parity B
+const cMS0: color = @get_color(3);  // col-merge south, parity A
+const cMS1: color = @get_color(4);  // col-merge south, parity B
+
+const memcpy = @import_module("<memcpy/get_params>", .{ .width = P, .height = P });
+
+layout {
+  @set_rectangle(P, P);
+
+  for (@range(i16, P)) |px| {
+    for (@range(i16, P)) |py| {
+      const even_x = (px % 2 == 0);
+      const even_y = (py % 2 == 0);
+      @set_tile_code(px, py, "pe.csl", .{
+        .memcpy_params = memcpy.get_params(px),
+        .P = P, .M = M, .px = px, .py = py,
+        .c_send_east  = if (even_x) cME0 else cME1,
+        .c_recv_west  = if (even_x) cME1 else cME0,
+        .c_send_south = if (even_y) cMS0 else cMS1,
+        .c_recv_north = if (even_y) cMS1 else cMS0,
+      });
+    }
+  }
+
+  const RX_R_TX_E = .{ .rx = .{ RAMP }, .tx = .{ EAST  } };
+  const RX_W_TX_R = .{ .rx = .{ WEST }, .tx = .{ RAMP  } };
+  const RX_R_TX_S = .{ .rx = .{ RAMP }, .tx = .{ SOUTH } };
+  const RX_N_TX_R = .{ .rx = .{ NORTH}, .tx = .{ RAMP  } };
+
+  for (@range(i16, P)) |px| {
+    for (@range(i16, P)) |py| {
+      const even_x = (px % 2 == 0);
+      const even_y = (py % 2 == 0);
+      const se = if (even_x) cME0 else cME1;
+      const rw = if (even_x) cME1 else cME0;
+      @set_color_config(px, py, se, .{ .routes = RX_R_TX_E });
+      @set_color_config(px, py, rw, .{ .routes = RX_W_TX_R });
+      const ss = if (even_y) cMS0 else cMS1;
+      const rn = if (even_y) cMS1 else cMS0;
+      @set_color_config(px, py, ss, .{ .routes = RX_R_TX_S });
+      @set_color_config(px, py, rn, .{ .routes = RX_N_TX_R });
+    }
+  }
+
+  @export_name("out_d",  [*]f32, true);   // per-PE local top-S dist  (host-written)
+  @export_name("out_id", [*]f32, true);   // per-PE local top-S id    (host-written)
+  @export_name("cmbuf",  [*]f32, true);   // global top-M at SE corner: [0..M]=dist,[M..2M]=id
+  @export_name("rmbuf",  [*]f32, true);   // per-PE row-merge buffer (DEBUG)
+  @export_name("ts0",     [*]u16, true);
+  @export_name("ts_row",  [*]u16, true);
+  @export_name("ts_col",  [*]u16, true);
+  @export_name("compute", fn()void);
+}

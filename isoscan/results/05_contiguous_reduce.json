@@ -1,0 +1,77 @@
+{
+  "task": "Optimize the L0 reduce_weight step of the IsoScan cascade: replace the below-peak stride-8 4d @add16 tree-reduce with a contiguous peak-throughput lane-major reduction. Bit-exact, zero recall cost.",
+  "arch": "wse3",
+  "sdk": "Cerebras-SDK-1.4.0-202505230211",
+  "sim": "cycle-accurate (cer-usn-01, singularity SIF, NFS-shared home)",
+  "compile_flags": "--arch=wse3 --memcpy --channels=1 --width-west-buf=0 --width-east-buf=0 --fabric-dims=8,3 --fabric-offsets=4,1",
+  "N": 448, "W_lanes": 8, "planes_B1": 4, "seed": 20260703,
+  "kernel_dir": "/home/caesar/.tmp/cascade_eval/cascade_magic3 (copy of cascade_magic2). Pristine baselines preserved: cascade_magic (original), cascade_magic2 (affine/L1 opts, 45734).",
+
+  "the_optimization": {
+    "idea": "LANE-MAJOR layout. acc_s (and its source `sign`) laid out [W lanes][N vectors] instead of [N vectors][W lanes]. Lane j of all N vectors is now a CONTIGUOUS block acc_s[j*N .. j*N+N-1]. red[i]=sum_j acc_s[j*N+i] becomes a tree of 7 CONTIGUOUS mem1d @add16s of length N (each at the peak 4 lanes/cyc), replacing the old outer-stride-8 4d DSD adds that ran below peak.",
+    "tree": "d0+=d4; d1+=d5; d2+=d6; d3+=d7; d0+=d2; d1+=d3; red=d0+d1  (7 adds x N) then pw doublings (red+=red) + rawi+=red. All contiguous mem1d.",
+    "AND_layout_carry": "The AND `acc_s = sign & qp[plane]` produces acc_s; to get acc_s lane-major for free, `sign` is uploaded lane-major (host transpose sign[i,j]->device sign[j*N+i], free reshape) and the qp broadcast DSD changed from |g,j|{N,W}->qp[p*W+j] to |j,i|{W,N}->qp[p*W+j]. AND input+output stay CONTIGUOUS mem1d, so popcount and AND cost are UNCHANGED (verified: Acore identical).",
+    "no_extra_passes": "weight (1<<pw) doubling loop and the rawi accumulate were already contiguous; kept as-is and fused per-plane (no extra transpose/gather pass)."
+  },
+
+  "measurements_same_session": {
+    "baseline_cascade_magic2": {
+      "Acore_and_plus_popcnt_cyc": 17976,
+      "Afull_and_popcnt_reduce_cyc": 26619,
+      "reduce_delta_cyc": 8643,
+      "affine_cyc": 2317, "top_t_cyc": 11144
+    },
+    "opt_cascade_magic3": {
+      "Acore_and_plus_popcnt_cyc": 17974,
+      "Afull_and_popcnt_reduce_cyc": 22425,
+      "reduce_delta_cyc": 4451,
+      "affine_cyc": 2318, "top_t_cyc": 10725
+    },
+    "deltas": {
+      "reduce_saved_cyc": 4192,
+      "reduce_speedup_x": 1.94,
+      "full_L0_and_popcnt_reduce_saved_cyc": 4194,
+      "Acore_delta_cyc": -2,
+      "note_Acore": "AND+popcount UNCHANGED (17976 vs 17974, sim tie). The layout change did NOT slow the popcount/AND path; the whole saving is real reduce work removed.",
+      "note_top_t": "top_t shifted 11144->10725 (-419). This is an INCIDENTAL instruction-placement side effect of the smaller reduce_weight code (data-dependent scalar loop, identical d0 in/out), NOT part of the reduce optimization; not claimed as a gain."
+    }
+  },
+
+  "reduce_floor_check": {
+    "contiguous_add_floor_est_cyc": 4256,
+    "breakdown": "7 tree adds x N/4 x 4 planes = 3136 + weight doublings (sum pw=0+1+2+3=6)x N/4 = 672 + rawi accumulate 4x N/4 = 448 = 4256",
+    "measured_reduce_cyc": 4451,
+    "dispatch_overhead_cyc": 195,
+    "verdict": "At the contiguous 4-lane-per-cyc floor (~4.4% dispatch overhead over the pure-lane estimate). The stride-8 penalty is fully removed; no further algorithmic room without changing the popcount/AND (out of scope)."
+  },
+
+  "cascade_total_cyc": {
+    "baseline_magic2": 45734,
+    "opt_magic3_clean_attribution": 41540,
+    "opt_magic3_clean_note": "45734 - 4194 (only the L0 reduce stage changed; affine/top_t/L1 held at baseline).",
+    "opt_magic3_as_measured": 41124,
+    "as_measured_note": "L0 22425 + affine 2318 + top_t 10725 + L1 5656; includes the incidental -419 top_t placement variance.",
+    "saved_vs_45734": 4194,
+    "speedup_vs_original_scalar_73537": 1.79,
+    "target_2to3k": "EXCEEDED (4.19k saved)"
+  },
+
+  "correctness": {
+    "status": "BIT-EXACT PRESERVED",
+    "rawi_exact": true,
+    "topt_set_exact": true,
+    "recall_cost": "ZERO (device_topt == ref_topt, identical set)",
+    "device_topt": [29, 37, 118, 142, 162, 273, 362, 416],
+    "ref_topt": [29, 37, 118, 142, 162, 273, 362, 416],
+    "d0_maxabsdiff_vs_fp32ref": 3.814697265625e-06,
+    "d0_maxabsdiff_note": "IDENTICAL to baseline (pre-existing fp32 rounding in the affine g*K chain, unrelated to reduce). d0 head [-14.015,-20.475,-31.292,-13.905] matches baseline exactly.",
+    "L1_out_i": [162, 142], "L1_out_d": [61.7505, 62.2646]
+  },
+
+  "skills_used": [
+    "retrieve_skill(reduction) -> skill-0002 (recursive-halving tree reduce; confirmed contiguous per-block mem1d adds are the peak idiom, adapted from multi-PE fabric to single-PE lane blocks)",
+    "csl-reduction (mapping lane reductions to contiguous blocks)",
+    "verification-before-completion (bit-exact rawi + topt verified in-session before trusting cycles)"
+  ],
+  "PASS": true
+}

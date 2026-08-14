@@ -1,0 +1,507 @@
+@0 GITREV=9382352f0d2a12a202865fc1981160b16bd0666f, GITCLEAN=1
+@0 Create from elfs
+@0 dimX=39, dimY=9
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/generated/default.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/generated/coord.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_5_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_19_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_26_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_21_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_4_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_12_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_11_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_9_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_2_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_8_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_7_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_0_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_6_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_10_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_3_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_1_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_16_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_23_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_17_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_13_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_14_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_20_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_24_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_18_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_22_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_25_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_31_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_15_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_28_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_27_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_30_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/bin/out_29_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/east/bin/out_1_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/east/bin/out_0_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/west/bin/out_1_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/west/bin/out_0_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/west/bin/out_2_0.elf
+@0 Reading ELF file /home/caesar/.tmp/merge_eval/tree/out_p32_M100/generated/MEMCPY_XY_ROUTES.elf
+@0 Invocation key is: sim26C5A4AFE242B0A45445864B516BADBB
+@0 Plan key is: plan2EFA16CD9D91B67F546BD8058972C524
+@0 SimTraceCtf, flags:  wavelets=0 landing=1 inst=1 switch_positions=0 stalls=1
+@0 P0.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P2.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P3.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P4.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P5.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P6.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P7.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P8.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P9.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P10.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P11.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P12.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P13.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P15.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P16.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P17.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P18.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P19.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P20.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P21.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P22.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P23.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P24.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P25.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P26.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P27.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P28.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P29.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P30.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P31.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P32.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P33.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P34.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P35.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P36.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P37.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P38.0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P2.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P3.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P4.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P5.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P6.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P7.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P8.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P9.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P10.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P11.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P12.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P13.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P15.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P16.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P17.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P18.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P19.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P20.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P21.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P22.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P23.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P24.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P25.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P26.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P27.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P28.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P29.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P30.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P31.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P32.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P33.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P34.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P35.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P36.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P37.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P38.1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P2.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P3.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P4.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P5.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P6.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P7.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P8.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P9.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P10.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P11.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P12.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P13.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P15.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P16.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P17.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P18.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P19.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P20.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P21.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P22.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P23.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P24.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P25.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P26.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P27.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P28.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P29.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P30.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P31.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P32.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P33.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P34.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P35.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P36.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P37.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P38.2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.3 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P1.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P2.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P3.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P4.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P5.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P6.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P7.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P8.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P9.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P10.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P11.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P12.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P13.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P15.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P16.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P17.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P18.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P19.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P20.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P21.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P22.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P23.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P24.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P25.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P26.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P27.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P28.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P29.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P30.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P31.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P32.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P33.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P34.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P35.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P36.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P37.3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P38.3 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P0.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P1.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P2.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P3.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P4.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P5.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P6.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P7.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P8.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P9.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P10.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P11.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P12.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P13.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P14.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P15.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P16.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P17.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P18.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P19.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P20.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P21.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P22.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P23.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P24.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P25.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P26.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P27.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P28.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P29.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P30.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P31.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P32.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P33.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P34.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P35.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P36.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P37.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P38.4 (hwtile) tile trace flag: inst_trace,landing,stalls
+@0 P0.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P2.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P3.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P4.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P5.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P6.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P7.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P8.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P9.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P10.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P11.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P12.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P13.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P15.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P16.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P17.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P18.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P19.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P20.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P21.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P22.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P23.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P24.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P25.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P26.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P27.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P28.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P29.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P30.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P31.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P32.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P33.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P34.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P35.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P36.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P37.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P38.5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P2.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P3.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P4.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P5.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P6.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P7.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P8.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P9.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P10.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P11.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P12.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P13.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P15.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P16.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P17.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P18.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P19.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P20.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P21.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P22.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P23.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P24.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P25.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P26.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P27.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P28.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P29.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P30.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P31.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P32.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P33.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P34.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P35.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P36.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P37.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P38.6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P2.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P3.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P4.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P5.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P6.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P7.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P8.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P9.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P10.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P11.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P12.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P13.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P15.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P16.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P17.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P18.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P19.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P20.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P21.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P22.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P23.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P24.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P25.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P26.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P27.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P28.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P29.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P30.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P31.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P32.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P33.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P34.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P35.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P36.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P37.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P38.7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P0.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P1.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P2.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P3.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P4.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P5.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P6.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P7.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P8.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P9.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P10.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P11.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P12.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P13.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P14.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P15.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P16.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P17.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P18.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P19.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P20.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P21.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P22.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P23.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P24.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P25.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P26.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P27.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P28.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P29.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P30.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P31.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P32.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P33.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P34.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P35.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P36.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P37.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 P38.8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW3 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LW4 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LW5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LW8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE3 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LE4 (iotile) tile trace flag: inst_trace,landing,stalls
+@0 LE5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LE8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN4 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN9 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN10 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN11 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN12 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN13 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN14 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN15 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN16 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN17 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN18 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN19 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN20 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN21 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN22 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN23 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN24 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN26 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN27 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN28 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN29 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN30 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN31 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN32 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN34 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN35 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN36 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN37 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LN38 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS0 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS1 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS2 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS3 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS4 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS5 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS6 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS7 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS8 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS9 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS10 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS11 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS12 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS13 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS14 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS15 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS16 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS17 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS18 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS19 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS20 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS21 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS22 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS23 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS24 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS25 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS26 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS27 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS28 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS29 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS30 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS31 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS32 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS33 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS34 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS35 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS36 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS37 (nul) tile trace flag: inst_trace,landing,stalls
+@0 LS38 (nul) tile trace flag: inst_trace,landing,stalls
+@0 Architecture is: SDR
+@0 Simtile is: hwtile
+@0 Sim stats: config-time=0.07, nodes=1, threads=5
+@0 Sim stats: tiles=447, simulated_tiles=45, hwtile=41, iotile=4, nultile=402
+@106064 Request to asynchronously stop simulation
+@106064 Request to asynchronously stop simulation
+@106066 Stopping due to user request
+@106066 22173 cycles since an instruction was executed, 22194 cycles since a wavelet landed
+@106066 Simulation used 7.90 seconds, init-time=0.10, total-time=8.00, cycles=106066, cyc/sec=13427.43, tile-cyc/sec=604234.44, tile-cyc/sec-thread=120846.89
+@106066 CTF Stats: num_stalls_       =            0
+@106066 CTF Stats: num_wavelets      =        44643
+@106066 CTF Stats: num_inst_dispatch =       475223
+@106066 CTF Stats: num_inst_pipe     =      1540384
+@106066 CTF Stats: num_switch_pos    =            0

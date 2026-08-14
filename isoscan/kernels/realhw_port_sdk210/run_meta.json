@@ -1,0 +1,593 @@
+{
+    "compile_jobs": [
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-up6rbpuhez9gquyyedo77v",
+            "workflow_id": "wflow-ql5ctryhhvdclimtr6tcidd2nu",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-up6rbpuhez9gquyyedo77v",
+            "start_time": "2026-07-28T20:51:09Z",
+            "scheduled_time": "2026-07-28T20:51:29Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.8.150:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-fuwkr3vsqksxz4hsqntrjx",
+            "workflow_id": "wflow-2kwp6q5mvvdx3b54plvgt5wg2a",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-fuwkr3vsqksxz4hsqntrjx",
+            "start_time": "2026-07-28T20:53:51Z",
+            "scheduled_time": "2026-07-28T20:54:11Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.8.202:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-mwwumbcewsduze2fq6tckh",
+            "workflow_id": "wflow-at3tz2hwu5az3nrle6trxmlg4y",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-mwwumbcewsduze2fq6tckh",
+            "start_time": "2026-07-28T21:21:17Z",
+            "scheduled_time": "2026-07-28T21:21:37Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.9.129:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-7dr7oucbxvckkefc7r9ghx",
+            "workflow_id": "wflow-sg5uhuqy7vc35ehpv6bextmoeq",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-7dr7oucbxvckkefc7r9ghx",
+            "start_time": "2026-07-28T21:35:58Z",
+            "scheduled_time": "2026-07-28T21:36:18Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.9.28:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-jdsah9q843n5e2iiky6tqn",
+            "workflow_id": "wflow-uv5a2aqi2bcbtnh4socupovi64",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-jdsah9q843n5e2iiky6tqn",
+            "start_time": "2026-07-28T21:50:39Z",
+            "scheduled_time": "2026-07-28T21:50:59Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.9.126:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-a5qndwby9hsvqqu2jqtt45",
+            "workflow_id": "wflow-rquezr56fbgjvm7vpsgepfdpaq",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-a5qndwby9hsvqqu2jqtt45",
+            "start_time": "2026-07-28T22:06:05Z",
+            "scheduled_time": "2026-07-28T22:06:25Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.9.237:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-g3gyhfuwhbqygabvjkdkjo",
+            "workflow_id": "wflow-rquezr56fbgjvm7vpsgepfdpaq",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-g3gyhfuwhbqygabvjkdkjo",
+            "start_time": "2026-07-28T22:06:45Z",
+            "scheduled_time": "2026-07-28T22:07:05Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.9.79:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-s7ujqk7btzrxawdqklz6rz",
+            "workflow_id": "wflow-6dxhe75f55bzdl7wf7fymi7cpa",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-s7ujqk7btzrxawdqklz6rz",
+            "start_time": "2026-07-28T22:08:45Z",
+            "scheduled_time": "2026-07-28T22:09:05Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.9.56:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-evun5cubqfihr2ngoz9m2t",
+            "workflow_id": "wflow-6dxhe75f55bzdl7wf7fymi7cpa",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-evun5cubqfihr2ngoz9m2t",
+            "start_time": "2026-07-28T22:09:25Z",
+            "scheduled_time": "2026-07-28T22:09:45Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.9.95:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-gqhrekrjlymoeabefgdwci",
+            "workflow_id": "wflow-3pmygpb7wngpvijlaymamfyqcu",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-gqhrekrjlymoeabefgdwci",
+            "start_time": "2026-07-28T22:10:55Z",
+            "scheduled_time": "2026-07-28T22:11:15Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.8.205:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-9oz2gvpauerg9g2kiq4x48",
+            "workflow_id": "wflow-igmf5lth7batvgo5kzoalnd5qq",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-9oz2gvpauerg9g2kiq4x48",
+            "start_time": "2026-07-28T22:12:11Z",
+            "scheduled_time": "2026-07-28T22:12:31Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.9.105:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-z2zyvurks5admxffvbnntf",
+            "workflow_id": "wflow-igmf5lth7batvgo5kzoalnd5qq",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-z2zyvurks5admxffvbnntf",
+            "start_time": "2026-07-28T22:13:21Z",
+            "scheduled_time": "2026-07-28T22:13:41Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.9.98:9000"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-e6wiafoiwd8nk6auunqbqy",
+            "workflow_id": "wflow-5poosphazbfsvn4orxlq2ptqk4",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-e6wiafoiwd8nk6auunqbqy",
+            "start_time": "2026-07-28T22:16:05Z",
+            "scheduled_time": "2026-07-28T22:17:55Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.9.39:9000"
+        }
+    ],
+    "execute_jobs": [
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-rn6esl8ruyt6sfamyscpzz",
+            "workflow_id": "wflow-ql5ctryhhvdclimtr6tcidd2nu",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-rn6esl8ruyt6sfamyscpzz",
+            "start_time": "2026-07-28T20:52:19Z",
+            "scheduled_time": "2026-07-28T20:52:39Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            }
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-f58kgviehn6vgvnyqrwndb",
+            "workflow_id": "wflow-2kwp6q5mvvdx3b54plvgt5wg2a",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-f58kgviehn6vgvnyqrwndb",
+            "start_time": "2026-07-28T20:54:31Z",
+            "scheduled_time": "2026-07-28T20:54:51Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            }
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-35vb4yr63kqcjhspya66cl",
+            "workflow_id": "wflow-at3tz2hwu5az3nrle6trxmlg4y",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-35vb4yr63kqcjhspya66cl",
+            "start_time": "2026-07-28T21:29:47Z",
+            "scheduled_time": "2026-07-28T21:30:07Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            }
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-gk33l6gzo7tr8nmthaac2v",
+            "workflow_id": "wflow-onjkxcuq4jfrdk7i6l53xxh5fq",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-gk33l6gzo7tr8nmthaac2v",
+            "start_time": "2026-07-28T21:48:14Z",
+            "scheduled_time": "2026-07-28T21:48:34Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            }
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-fjzwtag4yjl9zgbewsav7u",
+            "workflow_id": "wflow-py6s3mgrqbdgzcbsp4ufdhng74",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-fjzwtag4yjl9zgbewsav7u",
+            "start_time": "2026-07-28T22:01:11Z",
+            "scheduled_time": "2026-07-28T22:01:31Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy01"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            }
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-mvna4mrt9g2z9vfnb7jnac",
+            "workflow_id": "wflow-ttfop4unc5byriyjaaxs4c6nsq",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-mvna4mrt9g2z9vfnb7jnac",
+            "start_time": "2026-07-28T22:11:35Z",
+            "scheduled_time": "2026-07-28T22:11:55Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy01"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,160 @@
+{
+  "clock_hz": 850000000.0,
+  "note": "cycles clock-independent; us @850MHz",
+  "kernel": "tree_vec (vectorized BITONIC per-level merge, native f32 DSD ops)",
+  "correctness": "BIT-EXACT vs numpy top-k incl tie-break; PASS all P{4,8,16,32} x M{8,32,100}; tie tests (up to 58 duplicate dists) PASS exact id-sequence.",
+  "compute_floor_us": 36.0,
+  "cascade_ref_us": 65.0,
+  "per_level_cyc": {
+    "8": {
+      "bitonic_native_f32": 1584.0,
+      "bitonic_native_intercept": 52.0,
+      "bitonic_at_map_callback": 1848.0,
+      "scalar_2pointer": 1022.0,
+      "scalar_intercept": 62.0,
+      "bitonic_vs_scalar_ratio": 1.55
+    },
+    "32": {
+      "bitonic_native_f32": 6819.0,
+      "bitonic_native_intercept": 2210.0,
+      "bitonic_at_map_callback": 9357.0,
+      "scalar_2pointer": 3703.0,
+      "scalar_intercept": 2101.0,
+      "bitonic_vs_scalar_ratio": 1.84
+    },
+    "100": {
+      "bitonic_native_f32": 25098.0,
+      "bitonic_native_intercept": 9389.0,
+      "bitonic_at_map_callback": 39654.0,
+      "scalar_2pointer": 11212.0,
+      "scalar_intercept": 9091.0,
+      "bitonic_vs_scalar_ratio": 2.24
+    }
+  },
+  "raw_drains": {
+    "8": {
+      "bitonic_native": {
+        "4": 3301,
+        "8": 4836,
+        "16": 6388,
+        "32": 7972
+      },
+      "bitonic_map": {
+        "4": 3830,
+        "8": 5630,
+        "16": 7446,
+        "32": 9294
+      },
+      "scalar": {
+        "4": 2177,
+        "8": 3151,
+        "16": 4150,
+        "32": 5172
+      }
+    },
+    "32": {
+      "bitonic_native": {
+        "4": 15921,
+        "8": 22687,
+        "16": 29486,
+        "32": 36305
+      },
+      "bitonic_map": {
+        "4": 20983,
+        "8": 30296,
+        "16": 39614,
+        "32": 48971
+      },
+      "scalar": {
+        "4": 9611,
+        "8": 13242,
+        "16": 16913,
+        "32": 20616
+      }
+    },
+    "100": {
+      "bitonic_native": {
+        "4": 59630,
+        "8": 84694,
+        "16": 109781,
+        "32": 134879
+      },
+      "bitonic_map": {
+        "4": 88738,
+        "8": 128361,
+        "16": 168002,
+        "32": 207656
+      },
+      "scalar": {
+        "4": 31677,
+        "8": 42788,
+        "16": 53939,
+        "32": 65151
+      }
+    }
+  },
+  "extrapolation": {
+    "8": {
+      "SIFT1M_62x62_levels": 11.9,
+      "wafer_770x1000_levels": 19.6,
+      "bitonic_SIFT_cyc": 18967,
+      "bitonic_SIFT_us": 22.3,
+      "bitonic_wafer_cyc": 31078,
+      "bitonic_wafer_us": 36.6,
+      "scalar_SIFT_us": 14.5,
+      "scalar_wafer_us": 23.7,
+      "bitonic_vs_scalar_SIFT": 1.54,
+      "bitonic_vs_scalar_wafer": 1.55,
+      "bitonic_SIFT_vs_compute": 0.6,
+      "scalar_SIFT_vs_compute": 0.4,
+      "bitonic_wafer_vs_compute": 1.0,
+      "scalar_wafer_vs_compute": 0.7
+    },
+    "32": {
+      "SIFT1M_62x62_levels": 11.9,
+      "wafer_770x1000_levels": 19.6,
+      "bitonic_SIFT_cyc": 85623,
+      "bitonic_SIFT_us": 100.7,
+      "bitonic_wafer_cyc": 137762,
+      "bitonic_wafer_us": 162.1,
+      "scalar_SIFT_us": 56.8,
+      "scalar_wafer_us": 90.1,
+      "bitonic_vs_scalar_SIFT": 1.77,
+      "bitonic_vs_scalar_wafer": 1.8,
+      "bitonic_SIFT_vs_compute": 2.8,
+      "scalar_SIFT_vs_compute": 1.6,
+      "bitonic_wafer_vs_compute": 4.5,
+      "scalar_wafer_vs_compute": 2.5
+    },
+    "100": {
+      "SIFT1M_62x62_levels": 11.9,
+      "wafer_770x1000_levels": 19.6,
+      "bitonic_SIFT_cyc": 317655,
+      "bitonic_SIFT_us": 373.7,
+      "bitonic_wafer_cyc": 509557,
+      "bitonic_wafer_us": 599.5,
+      "scalar_SIFT_us": 178.5,
+      "scalar_wafer_us": 279.3,
+      "bitonic_vs_scalar_SIFT": 2.09,
+      "bitonic_vs_scalar_wafer": 2.15,
+      "bitonic_SIFT_vs_compute": 10.4,
+      "scalar_SIFT_vs_compute": 5.0,
+      "bitonic_wafer_vs_compute": 16.7,
+      "scalar_wafer_vs_compute": 7.8
+    }
+  },
+  "verdict": {
+    "restores_compute_dominance": false,
+    "headline": "Vectorizing the per-level merge as a BITONIC network does NOT restore compute-dominance; it REGRESSES the merge ~2.24x vs the scalar 2-pointer merge at M=100 (per-level 25098.0 cyc vs scalar 11212.0 cyc).",
+    "why": "WSE-3 has no vector select/compare/shift and no @fmins, so a compare-exchange needs ~18 native f32 ops/pair (combined-key indicator + min-via-negation + multiply-add id-select). Worse, the bitonic operands are STRIDED (stride s per stage) so the DSD ops run at ~0.8-1 elem/cyc, NOT the 4 lanes/cyc of contiguous SIMD. Total O(M log M) x 18 strided ops > the scalar O(M) 2-pointer merge (~112 cyc/out element, single simple branch). The @map-callback variant is worse still (per-element dispatch).",
+    "scale_numbers": "M=k=100: bitonic SIFT 373.7 us / wafer 599.5 us vs scalar 178.5 us / 279.3 us; compute floor 36.0 us. Bitonic is 16.7x compute at wafer, scalar 7.8x.",
+    "conclusion": "The tree DEPTH (O(log P)) already removed the O(W+H) wall; the per-LEVEL primitive is NOT improvable by bitonic on this ISA. The scalar 2-pointer merge remains the best per-node primitive (confirms skill-0008's 'insert/2-pointer merge is a fine per-node primitive'). IsoScan stays MERGE-bound at full scale: best single-query latency = compute + scalar-tree merge ~= 315.3 us (wafer) / 214.5 us (SIFT1M); vectorizing the merge does NOT close the gap to the ~36 us compute floor."
+  },
+  "final_isoscan_single_query_latency_us": {
+    "note": "compute floor + BEST merge (scalar 2-pointer tree wins; bitonic loses).",
+    "SIFT1M_best_scalar_merge": 214.5,
+    "wafer_best_scalar_merge": 315.3,
+    "SIFT1M_if_bitonic": 409.7,
+    "wafer_if_bitonic": 635.5
+  }
+}

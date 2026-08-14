@@ -1,0 +1,66 @@
+{
+  "mode": "simulator",
+  "kernel": "optimized_dimension_cascade_serial_merge",
+  "dataset": "sift",
+  "D": 128,
+  "P": 4,
+  "N_pe": 256,
+  "M": 8,
+  "planes": 3,
+  "slots": 4096,
+  "valid_vectors": 4096,
+  "PASS": true,
+  "id_sequence_ok": true,
+  "dists_close": true,
+  "exact_recall_at_M": null,
+  "total_cycles": 24938,
+  "total_us_at_850MHz": 29.338823529411766,
+  "stage_cycles": {
+    "multicast_fill": 194,
+    "per_PE_cascade": 22095,
+    "row_merge": 770,
+    "col_merge_plus_drain": 1879
+  },
+  "cascade_stage_cycles": {
+    "query_unpack": 64,
+    "zero_init_and_tail": 60,
+    "screen_and_reduce": 9666,
+    "affine_rescale": 1121,
+    "top_t_select": 6015,
+    "int4_refine": 4882
+  },
+  "dev_top_ids": [
+    488,
+    2810,
+    2913,
+    3125,
+    298,
+    1943,
+    1433,
+    2078
+  ],
+  "dev_top_dists": [
+    332.4250793457031,
+    351.58856201171875,
+    363.00262451171875,
+    367.38323974609375,
+    367.8892822265625,
+    371.1907958984375,
+    372.54266357421875,
+    372.62615966796875
+  ],
+  "algorithm_ref_top_ids": [
+    488,
+    2810,
+    2913,
+    3125,
+    298,
+    1943,
+    1433,
+    2078
+  ],
+  "wall_clock_s": {
+    "preprocess_and_reference": 0.041132211685180664,
+    "runtime": 150.61712789535522
+  }
+}

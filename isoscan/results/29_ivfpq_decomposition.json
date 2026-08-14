@@ -1,0 +1,146 @@
+{
+  "title": "IVF-PQ-on-WSE retrieval cost decomposition (Figure 2 evidence)",
+  "hypothesis": "The actual PQ scan (~800 of 5000 vectors) is a tiny fraction of per-query cost; the bulk is LUT machinery (residual transfer + LUT build + 256-chunk route/fanout) plus probe serialization.",
+  "verdict": "CONFIRMED. Actual PQ scan is ~0.7-0.8% of a probe / of the query. LUT machinery + serialization = ~97-98%.",
+
+  "config": {
+    "file": "config/config_nprobe16_w16.json",
+    "N_vectors": 5000, "D": 384, "nlist": 100, "list_size_avg": 50,
+    "nprobe": 16, "pq_M": 8, "pq_nbits": 8, "lut_entries_per_probe": 2048,
+    "lut_chunks_delivered_per_probe": 256,
+    "mesh": {"width": 17, "height": 30, "total_PE": 510,
+      "rows_embedding": 4, "rows_selection": 4, "rows_centroid": 1,
+      "rows_lut": 16, "rows_retrieval_scan": 4, "rows_reduce": 1,
+      "scan_groups": 4, "scan_PE_per_group_active": 16},
+    "query_list_id": 54
+  },
+
+  "logs_used": {
+    "primary_full_depth_measured": {
+      "path": "sim_e97_device_residual_groupwave_burst_fifo_full.log",
+      "experiment": "E97 (device-residual group-wave burst FIFO, full depth)",
+      "full_depth": true,
+      "evidence_full_depth": "16 IVF_COARSE_SEQUENCE_ITEM, 256 PQ_DEBUG_TOP1 (16 lists x 16 scan PE), 16 REDUCE_DEBUG_GLOBAL_TOP1",
+      "total_cycles": 9369266,
+      "note": "matches the docs E97 variant headline 9,369,266 exactly"
+    },
+    "corroborating_full_depth": [
+      {"path": "sim_e93_nprobe16_groupwave_burst_fifo_full.log", "cycles": 9398186, "scan_top1": 256, "reduce": 16},
+      {"path": "sim_phase1_migrate_np16_wave_completion_full.log", "cycles": 9448357, "scan_top1": 256, "reduce": 16}
+    ],
+    "wave_limited_partial_present": {
+      "path": "sim_e88_nprobe16_groupwave_reduce_done_scanreduce_success.log",
+      "cycles": 2677820, "probes": 4, "scan_top1": 64, "reduce": 4,
+      "note": "RETRIEVAL_GROUP_WAVE_FAKE_MAX_WAVES=1 (one wave = 4 groups x 1 probe)"
+    },
+    "strictly_serial_10M_baseline": {
+      "value_cycles": 10075844, "ideal_group_parallel_cycles": 3139055,
+      "ceiling_speedup": 3.21,
+      "source": "docs/retrieval_static_spatialization_plan.md (E55/E56 simlog analysis)",
+      "status": "NOT RETAINED in this repo tree (only cited in docs; out_e65_vecres_device_residual_nprobe16/ holds compiled artifacts, no .log). The retained full-depth logs (E97/E93/phase1) are the group-wave BURST/pipelined variants (~9.37-9.45M) that overlap probes across the 4 groups, so analyze_retrieval_simlog.py reports non-monotonic per-probe done times."
+    },
+    "tool": "scripts/analyze_retrieval_simlog.py (E55/E56 breakdown tool) + direct event-tag tracing of the E97 log"
+  },
+
+  "method_note": "Because the retained full-depth logs pipeline the 16 probes across 4 scan groups (phases of different probes overlap in wall-clock), a clean per-phase split cannot be read from aggregate first/last milestones. Instead the per-probe decomposition is traced from PROBE 0 (list 54), which runs FIRST with no cross-group contention, using the log's own event tags. Aggregate is the probe-0 phase PROPORTIONS applied to the docs strictly-serial 10,075,844 budget. Per-probe cyc are MEASURED (probe 0); aggregate cyc are MEASURED-proportion x cited-serial-total (estimate).",
+
+  "per_probe_decomposition_probe0_list54_MEASURED": {
+    "total_cyc_coarse_to_done": 879790,
+    "key_event_cycles": {
+      "IVF_COARSE_SEQUENCE_ITEM": 101497,
+      "SYNC_COARSE_SEQUENCE_GROUP": 105599,
+      "SYNC_GROUP_WAVE_TOKEN": 112915,
+      "CSTORE_OWNER_WEST_SEND": 164021,
+      "CSTORE_OWNER_WEST_RECV": 231619,
+      "LUT_RESIDUAL_SEQUENCE_RECV_last": 369527,
+      "LUT_REAL_WEST_WAVE_SEND_first": 381817,
+      "PQ_LUT_ROW_STAGE_ROOT_last": 508214,
+      "SYNC_GROUP_WAVE_STAGE_DONE_RECV": 539592,
+      "PQ_mp_LUT_chunks_received_1of256": 541194,
+      "PQ_mp_LUT_chunks_received_256of256_last": 867577,
+      "PQ_DEBUG_TOP1_first": 872968,
+      "PQ_DEBUG_TOP1_last": 873615,
+      "REDUCE_DEBUG_GLOBAL_TOP1": 879733,
+      "REDUCE_SEQ_DONE_SEND": 879790
+    },
+    "phases": [
+      {"phase": "a. coarse / IVF-select (one-time, shared by all 16 probes)", "cyc": 105599, "pct": 12.0,
+        "evidence": "start(0) -> IVF_COARSE_SEQUENCE_ITEM@101497 -> SYNC_COARSE_SEQUENCE_GROUP@105599 (100-centroid top-16 select)"},
+      {"phase": "b. residual generation / owner transfer -> LUT delivery", "cyc": 205506, "pct": 23.4,
+        "evidence": "CSTORE_OWNER_WEST_SEND@164021 -> LUT_RESIDUAL_SEQUENCE_RECV last@369527"},
+      {"phase": "c. LUT build + LUT west-wave route + collect + stage", "cyc": 170921, "pct": 19.4,
+        "evidence": "LUT_REAL_WEST_WAVE_SEND@381817 -> PQ_LUT_ROW_STAGE + SYNC_GROUP_WAVE_STAGE_DONE_RECV@539592 (+start [PQ]@540448)"},
+      {"phase": "d. LUT 256-chunk fanout to the 16 scan PEs + group-wave serialization/idle", "cyc": 385551, "pct": 43.8,
+        "evidence": "chunks ramp received=1/256@541194 ... 64 ... 128 ... 192 ... 256/256 last@867577; includes the coarse->owner dispatch idle gap 105599..164021 (58422 cyc)"},
+      {"phase": "e. ACTUAL PQ code scan (~50 vectors of the selected list)", "cyc": 6038, "pct": 0.69,
+        "evidence": "last 256/256 chunk@867577 -> PQ_DEBUG_TOP1 872968..873615 (scan cannot start until all 256 LUT chunks land)"},
+      {"phase": "f. group + global reduce + completion", "cyc": 6175, "pct": 0.70,
+        "evidence": "PQ_DEBUG_TOP1_last@873615 -> PQ_DEBUG_GROUP_TOP1@877687 -> REDUCE_DEBUG_GLOBAL_TOP1@879733 -> DONE@879790"}
+    ],
+    "per_probe_steady_state_excl_onetime_coarse_cyc": 774191,
+    "scan_fraction_of_probe_pct": 0.69,
+    "lut_machinery_fraction_bcd_pct": 86.6
+  },
+
+  "aggregate_query_decomposition_ESTIMATE_on_serial_10075844": {
+    "basis": "probe-0 non-coarse phase proportions (of 774191) x (10075844 - 105599 one-time coarse)",
+    "phases": [
+      {"phase": "a. coarse / IVF-select (one-time)", "cyc": 105599, "pct": 1.0},
+      {"phase": "b. residual gen / transfer", "cyc": 2642115, "pct": 26.2},
+      {"phase": "c. LUT build + route + stage", "cyc": 2203424, "pct": 21.9},
+      {"phase": "d. LUT 256-chunk fanout + serialization/idle", "cyc": 4965182, "pct": 49.3},
+      {"phase": "e. ACTUAL PQ scan (all 16 probes)", "cyc": 77768, "pct": 0.77},
+      {"phase": "f. group + global reduce", "cyc": 79762, "pct": 0.79}
+    ],
+    "lut_machinery_plus_serialization_pct": 97.4,
+    "actual_scan_pct": 0.77,
+    "headline": "Of ~10.08M cyc/query, actual PQ scan ~78k (0.77%); LUT build+route+fanout+serialization ~9.81M (97.4%)."
+  },
+
+  "utilization": {
+    "total_PE": 510,
+    "structural_breakdown": {
+      "LUT_infrastructure_PE": 272, "LUT_infra_pct_of_wafer": 53.3,
+      "note_LUT": "16 of 30 rows (16x17) are LUT-index machinery -- pure ANN-index overhead, mostly routing/idle",
+      "scan_retrieval_PE": 68, "scan_pct_of_wafer": 13.3,
+      "active_scan_group_per_serial_probe": 1, "of_groups": 4,
+      "active_scan_PE_per_probe": 16
+    },
+    "active_PE_fraction": {
+      "at_typical_cycle_doing_anything_pct": "<3 (only ~16 scan PEs of 1 active group draining chunk FIFOs, + a thin LUT/stage routing path)",
+      "time_averaged_useful_ARITHMETIC_pct": 0.17,
+      "scan_only_useful_pct": 0.03,
+      "calc_scan_PEcyc": "16 PE x 6038 cyc x 16 probes = 1.55e6 PE.cyc",
+      "calc_coarse_PEcyc": "~68 selection PE x ~105k cyc = 7.1e6 PE.cyc",
+      "wafer_capacity_PEcyc": "510 x 10.08e6 = 5.14e9 PE.cyc",
+      "summary": "Useful arithmetic (coarse select + PQ scan + reduce) is <0.2% of wafer-cycles; PQ scan alone ~0.03%. 53% of the wafer is LUT index machinery. Serial probes keep 3 of 4 scan groups idle at all times."
+    }
+  },
+
+  "N_independence_of_overhead": {
+    "fixed_per_probe_independent_of_N": {
+      "phases": ["b. residual transfer (D=384 vector)", "c. LUT build (2^nbits x M = 256x8, from D)", "c/d. LUT route/stage/fanout (256 chunks to scan PEs)", "d. group-wave serialization/idle", "f. reduce (top-k merge, depends on k not N)"],
+      "approx_cyc_per_probe": 620000,
+      "scales_with": "nprobe (NOT N). Total ~= nprobe x 620k ~= 9.9M -> dominates the query."
+    },
+    "data_scaling_with_N": {
+      "phases": ["e. PQ scan"],
+      "per_probe_work": "list_size = N/nlist = 50 vectors x M=8 lookups",
+      "approx_cyc_per_probe": 6000,
+      "scales_with": "nprobe x (N/nlist). Negligible: ~800 of 5000 vectors touched, ~78k cyc total."
+    },
+    "N_scaling_argument": {
+      "ivf_pq_query_cost": "nprobe x fixed_overhead(~620k) + nprobe x (N/nlist) x scan_per_vec  ->  dominated by nprobe x fixed routing/serialization (~9.9M), ~100x the useful scan.",
+      "brute_force_cost": "O(N / P): scan all N=5000 across the 68 scan PEs fully parallel, no per-probe LUT routing, no probe serialization; LUT/codebook amortized once.",
+      "architectural_defeat": "IVF touches only 16% of vectors (800/5000) yet pays ~9.9M cyc of nprobe-multiplied routing+serialization overhead that is INDEPENDENT of N. On the wafer the index adds a fixed per-probe tax (LUT build + 256-chunk fanout + serialized group waves) that swamps the O(N/P) scan that brute force runs across the whole wafer in parallel. Index-ANN's selectivity advantage (fewer vectors scanned) is architecturally inverted into a routing/serialization penalty."
+    }
+  },
+
+  "honest_notes": [
+    "The strictly-serial 10,075,844 / ideal 3,139,055 numbers are cited from the docs (E55/E56); that exact log is NOT retained here. Retained full-depth logs (E97 9.37M, E93 9.40M, phase1 9.45M) are the pipelined group-wave BURST variants, so aggregate per-probe milestones overlap and analyze_retrieval_simlog.py reports non-monotonic/negative per-probe deltas -- it cannot cleanly split phases from the aggregate.",
+    "Per-probe phase cyc are MEASURED from probe 0 (list 54) event tags in the E97 log (least contention, runs first). Aggregate phase cyc are ESTIMATES = probe-0 proportions x the cited 10.08M serial total.",
+    "The log lets you cleanly separate: coarse, owner/residual transfer, LUT build/route/stage, the 256-chunk fanout to scan PEs (via [PQ] 'mp LUT chunks received=k/256'), scan (PQ_DEBUG_TOP1), and reduce. The [PQ] chunk-reception ramp (1->64->128->192->256) is the direct proof that the 540k->867k gap is LUT delivery, NOT scan compute.",
+    "What the log does NOT cleanly separate: the exact split of phase (d) between genuine chunk-transfer bandwidth vs pure idle-wait, and residual-generation compute vs its transfer (owner events are keyed by slot, not list). Both fall inside 'LUT machinery/serialization' so the hypothesis verdict is unaffected.",
+    "Probe 0 span 879,790 (774k excl one-time coarse) vs docs per-probe avg ~627k: probe 0 is heavier (cold start); using it makes the scan-fraction estimate CONSERVATIVE (scan looks relatively larger, not smaller), so the 'scan is tiny' conclusion is robust."
+  ]
+}

@@ -1,0 +1,22 @@
+// Kernel B: L1 refine + top-s. Single PE.
+param N: i16;
+
+const memcpy = @import_module("<memcpy/get_params>", .{ .width = 1, .height = 1 });
+
+layout {
+  @set_rectangle(1, 1);
+  @set_tile_code(0, 0, "pe.csl", .{
+    .memcpy_params = memcpy.get_params(0),
+    .N = N,
+  });
+  @export_name("int4",   [*]u16, true);
+  @export_name("q_rot",  [*]f32, true);
+  @export_name("sq_norm",[*]f16, true);
+  @export_name("scale",  [*]f16, true);
+  @export_name("scal",   [*]f32, true);
+  @export_name("cand_i", [*]i16, true);
+  @export_name("out_i",  [*]i16, true);
+  @export_name("out_d",  [*]f32, true);
+  @export_name("t3", [*]u16, true); @export_name("t4", [*]u16, true);
+  @export_name("compute", fn()void);
+}

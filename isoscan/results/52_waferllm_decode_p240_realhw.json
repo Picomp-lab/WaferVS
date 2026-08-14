@@ -1,0 +1,14 @@
+{
+  "mode": "REAL_CS3",
+  "source": "/home/caesar/workspace/WaferLLM/MeshGEMM/Decode/WSE-3",
+  "config": "llama8B_4k_1_240.json",
+  "P": 240,
+  "batch_size": 1,
+  "repeat_count": 50,
+  "mean_cycles": 429439.4307777778,
+  "min_cycles": 429439.36,
+  "max_cycles": 429441.28,
+  "throughput_requests_per_s": 2561.4677750587925,
+  "PASS": true,
+  "purpose": "Control run confirming SDK 2.10 appliance execution on real CS-3"
+}

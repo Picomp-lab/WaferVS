@@ -1,0 +1,291 @@
+{
+  "note": "Approach B RADIX/HISTOGRAM select. MEASURED WSE-3 sim P=4/8/16 x K=16/64/256 x M=8/32/100.",
+  "clk_hz": 850000000.0,
+  "correctness_all_pass": true,
+  "correctness_table": {
+    "P4_K16_M8": true,
+    "P4_K16_M32": true,
+    "P4_K16_M100": true,
+    "P4_K64_M8": true,
+    "P4_K64_M32": true,
+    "P4_K64_M100": true,
+    "P4_K256_M8": true,
+    "P4_K256_M32": true,
+    "P4_K256_M100": true,
+    "P8_K16_M8": true,
+    "P8_K16_M32": true,
+    "P8_K16_M100": true,
+    "P8_K64_M8": true,
+    "P8_K64_M32": true,
+    "P8_K64_M100": true,
+    "P8_K256_M8": true,
+    "P8_K256_M32": true,
+    "P8_K256_M100": true,
+    "P16_K16_M8": true,
+    "P16_K16_M32": true,
+    "P16_K16_M100": true,
+    "P16_K64_M8": true,
+    "P16_K64_M32": true,
+    "P16_K64_M100": true,
+    "P16_K256_M8": true,
+    "P16_K256_M32": true,
+    "P16_K256_M100": true
+  },
+  "per_round_measured_grid_1d": {
+    "P4_K16": 759.8,
+    "P4_K64": 1203.7,
+    "P4_K256": 3181.9,
+    "P8_K16": 839.5,
+    "P8_K64": 1361.3,
+    "P8_K256": 3630.2,
+    "P16_K16": 975.2,
+    "P16_K64": 1586.4,
+    "P16_K256": 4159.8
+  },
+  "per_round_naive_lstsq_fits_UNUSED": {
+    "logP+P+K": {
+      "coef": {
+        "logP": 160.2889,
+        "P": 17.0611,
+        "K": 11.7139,
+        "1": 14.3537
+      },
+      "rmse": 134.5
+    },
+    "logP+P+K+K*logP": {
+      "coef": {
+        "logP": -16.4139,
+        "P": 17.0611,
+        "K": 6.9808,
+        "K*logP": 1.5777,
+        "1": 544.462
+      },
+      "rmse": 15.7
+    },
+    "logP+P+K+K*P": {
+      "coef": {
+        "logP": 160.2889,
+        "P": -11.4334,
+        "K": 9.3394,
+        "K*P": 0.2544,
+        "1": 280.3028
+      },
+      "rmse": 27.7
+    }
+  },
+  "grounded_model": {
+    "form": "per_round_1d(P,K) = FABRIC_1word(P) + WIDTH(K); FABRIC_1word=52*log2P+4*P+102 (v1 measured 1-word all-reduce)",
+    "WIDTH_measured_per_K": {
+      "16": 562.8,
+      "64": 1088.5,
+      "256": 3362.0
+    },
+    "WIDTH_per_P_spread": {
+      "K16": {
+        "P4": 537.8,
+        "P8": 549.5,
+        "P16": 601.2
+      },
+      "K64": {
+        "P4": 981.7,
+        "P8": 1071.3,
+        "P16": 1212.4
+      },
+      "K256": {
+        "P4": 2959.9,
+        "P8": 3340.2,
+        "P16": 3785.8
+      }
+    },
+    "WIDTH_fit": {
+      "alpha_per_bucket": 11.714,
+      "beta": 359.1
+    }
+  },
+  "boot_ratio_to_1word_per_round": 1.877,
+  "boot_measured": {
+    "P4": 406,
+    "P8": 548,
+    "P16": 716
+  },
+  "rounds_for_K": {
+    "16": 6,
+    "64": 4,
+    "256": 3
+  },
+  "baselines": {
+    "binary_SIFT": 33611.0,
+    "binary_FULL": 220195.0,
+    "tree_SIFT": 152860.0,
+    "tree_FULL": 237519.0
+  },
+  "width_conservative_fit_KlogP": {
+    "a_K*logP": 1.626,
+    "b_K": 6.837,
+    "c": 359.1
+  },
+  "SIFT1M_P62_optimistic_Pflat_width": {
+    "K16": {
+      "rounds": 6,
+      "per_round_1d": 1209,
+      "per_round_2d": 2417,
+      "boot_2d": 2485,
+      "search_2d": 14503,
+      "search_plus_boot": 16988,
+      "us": 20.0,
+      "x_vs_binary_search": 1.98,
+      "x_over_tree": 9.0
+    },
+    "K64": {
+      "rounds": 4,
+      "per_round_1d": 1771,
+      "per_round_2d": 3542,
+      "boot_2d": 2485,
+      "search_2d": 14167,
+      "search_plus_boot": 16652,
+      "us": 19.6,
+      "x_vs_binary_search": 2.02,
+      "x_over_tree": 9.18
+    },
+    "K256": {
+      "rounds": 3,
+      "per_round_1d": 4020,
+      "per_round_2d": 8040,
+      "boot_2d": 2485,
+      "search_2d": 24119,
+      "search_plus_boot": 26605,
+      "us": 31.3,
+      "x_vs_binary_search": 1.26,
+      "x_over_tree": 5.75
+    }
+  },
+  "SIFT1M_P62_conservative_KlogP_width": {
+    "K16": {
+      "rounds": 6,
+      "per_round_1d": 1287,
+      "per_round_2d": 2573,
+      "boot_2d": 2485,
+      "search_2d": 15439,
+      "search_plus_boot": 17924,
+      "us": 21.1,
+      "x_vs_binary_search": 1.88,
+      "x_over_tree": 8.53
+    },
+    "K64": {
+      "rounds": 4,
+      "per_round_1d": 2083,
+      "per_round_2d": 4166,
+      "boot_2d": 2485,
+      "search_2d": 16663,
+      "search_plus_boot": 19149,
+      "us": 22.5,
+      "x_vs_binary_search": 1.76,
+      "x_over_tree": 7.98
+    },
+    "K256": {
+      "rounds": 3,
+      "per_round_1d": 5268,
+      "per_round_2d": 10537,
+      "boot_2d": 2485,
+      "search_2d": 31610,
+      "search_plus_boot": 34095,
+      "us": 40.1,
+      "x_vs_binary_search": 0.99,
+      "x_over_tree": 4.48
+    }
+  },
+  "FULL_WAFER_P880_optimistic_Pflat_width": {
+    "K16": {
+      "rounds": 6,
+      "per_round_1d": 4689,
+      "per_round_2d": 9377,
+      "boot_2d": 15551,
+      "search_2d": 56263,
+      "search_plus_boot": 71814,
+      "us": 84.5,
+      "x_vs_binary_search": 3.07,
+      "x_over_tree": 3.31
+    },
+    "K64": {
+      "rounds": 4,
+      "per_round_1d": 5251,
+      "per_round_2d": 10502,
+      "boot_2d": 15551,
+      "search_2d": 42007,
+      "search_plus_boot": 57557,
+      "us": 67.7,
+      "x_vs_binary_search": 3.83,
+      "x_over_tree": 4.13
+    },
+    "K256": {
+      "rounds": 3,
+      "per_round_1d": 7500,
+      "per_round_2d": 15000,
+      "boot_2d": 15551,
+      "search_2d": 44999,
+      "search_plus_boot": 60550,
+      "us": 71.2,
+      "x_vs_binary_search": 3.64,
+      "x_over_tree": 3.92
+    }
+  },
+  "FULL_WAFER_P880_conservative_KlogP_width": {
+    "K16": {
+      "rounds": 6,
+      "per_round_1d": 4871,
+      "per_round_2d": 9741,
+      "boot_2d": 15551,
+      "search_2d": 58447,
+      "search_plus_boot": 73998,
+      "us": 87.1,
+      "x_vs_binary_search": 2.98,
+      "x_over_tree": 3.21
+    },
+    "K64": {
+      "rounds": 4,
+      "per_round_1d": 5979,
+      "per_round_2d": 11958,
+      "boot_2d": 15551,
+      "search_2d": 47832,
+      "search_plus_boot": 63383,
+      "us": 74.6,
+      "x_vs_binary_search": 3.47,
+      "x_over_tree": 3.75
+    },
+    "K256": {
+      "rounds": 3,
+      "per_round_1d": 10413,
+      "per_round_2d": 20826,
+      "boot_2d": 15551,
+      "search_2d": 62477,
+      "search_plus_boot": 78028,
+      "us": 91.8,
+      "x_vs_binary_search": 2.82,
+      "x_over_tree": 3.04
+    }
+  },
+  "best_K_SIFT": "K64",
+  "best_K_FULL": "K64",
+  "best_K_SIFT_conservative": "K16",
+  "best_K_FULL_conservative": "K64",
+  "measured_actual_rounds_small_P_note": "measured actual_rounds at P<=16 is dominated by a SPARSITY artifact (K>=total=2P -> buckets isolate the M-th in ~1 round); the data-independent round count used for extrapolation is log_K(range/gap)=log_K(1e7) (same range/gap basis as v1's 24-round binary search).",
+  "verdict_full_wafer": {
+    "binary_x_over_tree": 1.079,
+    "radix_bestK_x_over_tree_optimistic": 4.13,
+    "radix_bestK_x_over_tree_conservative": 3.75,
+    "radix_bestK_search_optimistic": 57557,
+    "radix_bestK_search_conservative": 63383,
+    "best_K_optimistic": "K64",
+    "best_K_conservative": "K64",
+    "uncollapsed": true
+  },
+  "notes": {
+    "optimization_journey_per_round_P4K256": "17338 (naive scalar hist-zero + O(K) float root scan) -> 7243 (vectorized @fmovs hist-zero) -> 3182 (root O(K) float scan REPLACED by vectorized Hillis-Steele inclusive cumsum [log2 K comptime-unrolled shift @fadds] + log2 K binary search for the crossing bucket). ~5.4x per-round at K=256; per-bucket width 67 -> 12 cyc.",
+    "hypothesis_verdict": "CONFIRMED that radix UN-COLLAPSES Approach B at full wafer (1.08x -> 3.75-4.13x over tree). But the task's specific mechanism ('payload width nearly free, large-K/fewest-fattest rounds win ~5x') is only PARTLY right: the FABRIC is diameter-bound (payload cheap), but a K-bucket histogram all-reduce carries an irreducible per-round CE cost ~12 cyc/bucket (K-word payload ingest x logP reduce levels + per-PE build + root cumsum) that does NOT vanish at scale. So the optimum is a MIDDLE K=64 (not the largest K=256), and the speedup is ~4x not ~5x. Larger K IS more favorable at full wafer than at SIFT1M (round-count savings weigh more when each round is diameter-bound), but the K-word x logP fabric growth penalizes K=256 at full-wafer depth (logP=10), so K=64 wins at BOTH scales.",
+    "SIFT1M_surprise": "Contrary to the brief's expectation that radix helps LITTLE at SIFT1M, radix helps SUBSTANTIALLY there too: best K=64 = 16.7-19.1k cyc vs binary 33.6k = 1.76-2.02x (and 8-9x over the tree). Because 24->4 rounds outweighs the ~2.5x fatter per-round.",
+    "best_K_crossover": "K=64 is optimal at BOTH SIFT1M and full wafer in both width models. K=16 is within ~10-15%; K=256 is competitive only in the optimistic full-wafer model (3.9x) and is penalized in the conservative model (3.0x). No hard small->large K crossover; a mild trend toward larger-K favorability at full wafer, capped by the K*logP payload-transfer term.",
+    "correctness": "27/27 bit-exact (P=4/8/16 x K=16/64/256 x M=8/32/100): selection {dist<=thr} id-set == numpy top-min(M,total); gather sorted ids == top-M; thr replicated on every PE. Cumulative-histogram + binary-search reformulation removed the base-tracking of v1 (d<lo clamps to bucket 0 so the inclusive cumsum counts it under every edge). Distinct-f32 (no-tie) assumption same as v1.",
+    "extrapolation_basis": "Round count = log_K(range/gap=1e7), the SAME synthetic basis as v1's 24-round binary search (fair apples-to-apples; the round RATIO 1/log2(K) is range/gap-independent). P-scaling of per_round uses v1's MEASURED 1-word all-reduce diameter term (52*log2P+4*P+102, validated to P=62 in skill-0010); width measured at P<=16. Gather kept as-is (v1 tree gather).",
+    "further_lever": "Ping-pong copy in the cumsum can be removed by alternating cbuf/dbuf src/dst across the comptime-unrolled passes (log2 K even for pow2 K -> result lands in cbuf), saving ~log2 K vector copies/round; would push per-bucket width toward the ~K-word-fabric floor and shift the optimum toward larger K."
+  }
+}

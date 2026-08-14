@@ -1,0 +1,367 @@
+{
+  "clock_hz": 850000000.0,
+  "note": "cycles clock-independent; us @850MHz",
+  "full_wafer_dims": {
+    "row_width_W": 770,
+    "col_height_H": 1000
+  },
+  "linear": {
+    "8": {
+      "4": {
+        "row": 613,
+        "col": 1536,
+        "total": 2149
+      },
+      "8": {
+        "row": 1211,
+        "col": 2602,
+        "total": 3813
+      },
+      "16": {
+        "row": 1780,
+        "col": 5101,
+        "total": 6881
+      },
+      "32": {
+        "row": 2994,
+        "col": 8446,
+        "total": 11440
+      }
+    },
+    "32": {
+      "4": {
+        "row": 9750,
+        "col": 23429,
+        "total": 33179
+      },
+      "8": {
+        "row": 17729,
+        "col": 37490,
+        "total": 55219
+      },
+      "16": {
+        "row": 32289,
+        "col": 58180,
+        "total": 90469
+      },
+      "32": {
+        "row": 47730,
+        "col": 92078,
+        "total": 139808
+      }
+    },
+    "100": {
+      "4": {
+        "row": 34067,
+        "col": 91705,
+        "total": 125772
+      },
+      "8": {
+        "row": 66289,
+        "col": 256688,
+        "total": 322977
+      },
+      "16": {
+        "row": 125440,
+        "col": 440903,
+        "total": 566343
+      },
+      "32": {
+        "row": 234772,
+        "col": 567026,
+        "total": 801798
+      }
+    }
+  },
+  "tree": {
+    "8": {
+      "4": {
+        "drain": 2177,
+        "levels": 2
+      },
+      "8": {
+        "drain": 3151,
+        "levels": 3
+      },
+      "16": {
+        "drain": 4150,
+        "levels": 4
+      },
+      "32": {
+        "drain": 5172,
+        "levels": 5
+      }
+    },
+    "32": {
+      "4": {
+        "drain": 9611,
+        "levels": 2
+      },
+      "8": {
+        "drain": 13242,
+        "levels": 3
+      },
+      "16": {
+        "drain": 16913,
+        "levels": 4
+      },
+      "32": {
+        "drain": 20616,
+        "levels": 5
+      }
+    },
+    "100": {
+      "4": {
+        "drain": 31677,
+        "levels": 2
+      },
+      "8": {
+        "drain": 42788,
+        "levels": 3
+      },
+      "16": {
+        "drain": 53939,
+        "levels": 4
+      },
+      "32": {
+        "drain": 65151,
+        "levels": 5
+      }
+    }
+  },
+  "fits": {
+    "8": {
+      "linear_row_per_hop_cyc": 75.9,
+      "linear_row_intercept": 566.0,
+      "linear_col_per_hop_cyc": 209.1,
+      "linear_col_intercept": 1756.0,
+      "tree_per_level_cyc": 1022.0,
+      "tree_intercept": 62.0,
+      "_polyfit_check": {
+        "row_slope": 81.4,
+        "col_slope": 246.9,
+        "tree_slope": 998.4
+      }
+    },
+    "32": {
+      "linear_row_per_hop_cyc": 965.1,
+      "linear_row_intercept": 16848.0,
+      "linear_col_per_hop_cyc": 2118.6,
+      "linear_col_intercept": 24282.0,
+      "tree_per_level_cyc": 3703.0,
+      "tree_intercept": 2101.0,
+      "_polyfit_check": {
+        "row_slope": 1331.2,
+        "col_slope": 2398.6,
+        "tree_slope": 3668.6
+      }
+    },
+    "100": {
+      "linear_row_per_hop_cyc": 6833.2,
+      "linear_row_intercept": 16108.0,
+      "linear_col_per_hop_cyc": 7882.7,
+      "linear_col_intercept": 314780.0,
+      "tree_per_level_cyc": 11212.0,
+      "tree_intercept": 9091.0,
+      "_polyfit_check": {
+        "row_slope": 7125.7,
+        "col_slope": 15814.7,
+        "tree_slope": 11157.3
+      }
+    },
+    "M_scaling": {
+      "col_per_hop": {
+        "8": 209.1,
+        "32": 2118.6,
+        "100": 7882.7
+      },
+      "col_per_hop_ratio_M8toM100": 37.7,
+      "col_exponent_est": 1.44,
+      "tree_per_level": {
+        "8": 1022.0,
+        "32": 3703.0,
+        "100": 11212.0
+      },
+      "tree_per_level_ratio_M8toM100": 10.97,
+      "tree_exponent_est": 0.95
+    }
+  },
+  "extrapolation": {
+    "8": {
+      "linear_full_row_cyc": 59009,
+      "linear_full_col_cyc": 210856,
+      "linear_full_total_cyc": 269865,
+      "linear_full_total_us": 317.5,
+      "tree_full_rowtree_cyc": 9862,
+      "tree_full_coltree_cyc": 10247,
+      "tree_full_total_cyc": 20109,
+      "tree_full_total_us": 23.66,
+      "speedup_linear_over_tree": 13.4,
+      "_xcheck_total_marginal": {
+        "per_node_cyc": 142.5,
+        "linear_full_total_cyc": 254492,
+        "linear_full_total_us": 299.4
+      },
+      "tree_vs_compute_ratio": 0.37,
+      "linear_vs_compute_ratio": 4.9
+    },
+    "32": {
+      "linear_full_row_cyc": 759975,
+      "linear_full_col_cyc": 2142882,
+      "linear_full_total_cyc": 2902857,
+      "linear_full_total_us": 3415.1,
+      "tree_full_rowtree_cyc": 37608,
+      "tree_full_coltree_cyc": 39004,
+      "tree_full_total_cyc": 76612,
+      "tree_full_total_us": 90.13,
+      "speedup_linear_over_tree": 37.9,
+      "_xcheck_total_marginal": {
+        "per_node_cyc": 1541.8,
+        "linear_full_total_cyc": 2770193,
+        "linear_full_total_us": 3259.1
+      },
+      "tree_vs_compute_ratio": 1.39,
+      "linear_vs_compute_ratio": 52.8
+    },
+    "100": {
+      "linear_full_row_cyc": 5277672,
+      "linear_full_col_cyc": 8197480,
+      "linear_full_total_cyc": 13475152,
+      "linear_full_total_us": 15853.1,
+      "tree_full_rowtree_cyc": 116600,
+      "tree_full_coltree_cyc": 120827,
+      "tree_full_total_cyc": 237427,
+      "tree_full_total_us": 279.33,
+      "speedup_linear_over_tree": 56.8,
+      "_xcheck_total_marginal": {
+        "per_node_cyc": 7358.0,
+        "linear_full_total_cyc": 13354493,
+        "linear_full_total_us": 15711.2
+      },
+      "tree_vs_compute_ratio": 4.32,
+      "linear_vs_compute_ratio": 245.0
+    }
+  },
+  "crossover": {
+    "8": {
+      "row_crossover_P_tree_wins_beyond": 78,
+      "measured_row_winner_by_P": {
+        "4": "linear",
+        "8": "linear",
+        "16": "linear",
+        "32": "linear"
+      }
+    },
+    "32": {
+      "row_crossover_P_tree_wins_beyond": 2,
+      "measured_row_winner_by_P": {
+        "4": "tree",
+        "8": "tree",
+        "16": "tree",
+        "32": "tree"
+      }
+    },
+    "100": {
+      "row_crossover_P_tree_wins_beyond": 2,
+      "measured_row_winner_by_P": {
+        "4": "tree",
+        "8": "tree",
+        "16": "tree",
+        "32": "tree"
+      }
+    }
+  },
+  "compute_ref": {
+    "cascade_cyc": 55000,
+    "cascade_us": 64.7
+  },
+  "crossover_2d": {
+    "8": {
+      "4": {
+        "linear_total": 2149,
+        "tree2d_est": 4354,
+        "winner": "linear",
+        "tree_speedup": 0.49
+      },
+      "8": {
+        "linear_total": 3813,
+        "tree2d_est": 6302,
+        "winner": "linear",
+        "tree_speedup": 0.61
+      },
+      "16": {
+        "linear_total": 6881,
+        "tree2d_est": 8300,
+        "winner": "linear",
+        "tree_speedup": 0.83
+      },
+      "32": {
+        "linear_total": 11440,
+        "tree2d_est": 10344,
+        "winner": "tree",
+        "tree_speedup": 1.11
+      }
+    },
+    "32": {
+      "4": {
+        "linear_total": 33179,
+        "tree2d_est": 19222,
+        "winner": "tree",
+        "tree_speedup": 1.73
+      },
+      "8": {
+        "linear_total": 55219,
+        "tree2d_est": 26484,
+        "winner": "tree",
+        "tree_speedup": 2.08
+      },
+      "16": {
+        "linear_total": 90469,
+        "tree2d_est": 33826,
+        "winner": "tree",
+        "tree_speedup": 2.67
+      },
+      "32": {
+        "linear_total": 139808,
+        "tree2d_est": 41232,
+        "winner": "tree",
+        "tree_speedup": 3.39
+      }
+    },
+    "100": {
+      "4": {
+        "linear_total": 125772,
+        "tree2d_est": 63354,
+        "winner": "tree",
+        "tree_speedup": 1.99
+      },
+      "8": {
+        "linear_total": 322977,
+        "tree2d_est": 85576,
+        "winner": "tree",
+        "tree_speedup": 3.77
+      },
+      "16": {
+        "linear_total": 566343,
+        "tree2d_est": 107878,
+        "winner": "tree",
+        "tree_speedup": 5.25
+      },
+      "32": {
+        "linear_total": 801798,
+        "tree2d_est": 130302,
+        "winner": "tree",
+        "tree_speedup": 6.15
+      }
+    }
+  },
+  "verdict": {
+    "part1_linear_scaling": "Per-hop merge cost is ~constant in mesh width W (critical path is O(W+H) sequential merge nodes) but grows steeply with M: col insert-merge per-hop ~O(M^1.44) measured (209/2119/7883 cyc at M=8/32/100), row ~O(M). Confirms drain = O(W+H)*f(M).",
+    "part1_full_wafer_wall": "LINEAR full wafer (W=770,H=1000), M=k=100: ~13475152 cyc = ~15853.1 us (~15.9 ms). Two independent extrapolations agree (row+col split vs total-node marginal ~15711.2 us). This is ~32x WORSE than the old ~500us hand-estimate, because that used the M=8 per-hop (~240 cyc); at real k=100 the per-hop is ~7360 cyc/node. The wall is REAL and bigger than feared.",
+    "part2_tree_scaling": "TREE (recursive-halving) drain is LINEAR IN log2(P) levels, per-level ~O(M) (2-pointer merge, 1022/3703/11212 cyc/level at M=8/32/100). Merge-compute nodes drop O(W)->O(log W) as predicted (~20 levels vs 1770 hops at full wafer). All runs bit-exact vs numpy top-k.",
+    "part2_full_wafer_fix": "TREE 2D full wafer, M=100: ~237427 cyc = ~279.33 us. Speedup over linear ~56.8x (15.9 ms -> 0.28 ms).",
+    "compute_dominance": "Compute (cascade) ~55000 cyc (~64.7 us). Linear merge was ~245.0x compute (catastrophic). Tree merge is ~4.32x compute (~279 us vs ~65 us) \u2014 the wall is REMOVED (from 245x to 4.3x) but not fully compute-dominant at k=100; the tree per-level is scalar-merge-bound (~11k cyc), so a vectorized (DSD) 2-pointer merge would push it toward the compute floor. At M<=32 the tree merge is already <=~1.4x compute.",
+    "essential_lever": "The wall is the O(W+H) critical-path NODE COUNT, not the per-node primitive: even linear-with-2-pointer would still pay H~1000 sequential col nodes. Only the tree's O(log) DEPTH fixes it. (Insert-merge is actually a fine per-node primitive \u2014 it early-terminates/skips, ~7.4k/node vs the 2-pointer's constant 11k.)",
+    "crossover": "Row-1D: tree wins beyond P~78 at M=8, but from P>=4 at M=32 and M=100. Full-2D: tree wins beyond P~16-32 at M=8, and from P=4 at M=32/100. Crossover P shrinks as M (k) grows."
+  }
+}

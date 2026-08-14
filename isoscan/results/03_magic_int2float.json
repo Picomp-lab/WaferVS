@@ -1,0 +1,88 @@
+{
+  "measurement": "Vectorized magic-number int->float optimization of the IsoScan cascade (affine + L1 int4 dequant), single-PE WSE-3 cycle-accurate sim, N_pe=448, D=128, B1=4, t=8, s=2, seed 20260703. Baseline in RESULTS.json.",
+  "arch": "wse3",
+  "sdk": "Cerebras-SDK-1.4.0-202505230211",
+  "compile_flags": "--arch=wse3 --memcpy --channels=1 --width-west-buf=0 --width-east-buf=0 --fabric-dims=8,3 --fabric-offsets=4,1",
+  "kernel_dir": "/home/caesar/.tmp/cascade_eval/cascade_magic (src/=Kernel A magic-affine, src_l1/=Kernel B vectorized int4 dot; baseline preserved at .../cascade)",
+  "clock_note": "Cycles clock-independent (reference 1 GHz). Real WSE-3 clock 850 MHz.",
+
+  "the_optimization": {
+    "trick": "IEEE-754 magic-number: for small unsigned n, f32(n) = bitcast_f32(0x4B000000 | n) - 8388608.0f. 0x4B000000 = 2^23. n lands in the low mantissa bits.",
+    "vectorized_as": "low u16 half = n (@mov16 into stride-2 slots), high u16 half = 0x4B00 (@mov16 broadcast), reinterpret buffer as f32 (@ptrcast, free), @fsubs by 2^23. No scalar loop, no @as(f32,int).",
+    "range_safety": "rawi popcount accumulators in [0,~1920] and int4 codes in [0,15] both fit the low 16 bits (<2^16 << 2^23), non-negative -> bit-exact. A value >= 2^16 would need a full u32 accumulator (not the case here; our data is 16-bit).",
+    "int4_unpack_vectorized": "nibble planes via @slr16 (shift) + @and16 (mask 0xF) over 32-word slices; dot via @fmuls vec*vec with plane-major q_rot (f32) + 7-step f32 tree-reduce (@fadds)."
+  },
+
+  "probe_first": {
+    "what": "Standalone kernel at /home/caesar/.tmp/cascade_eval/probe verifying the vectorized path BEFORE wiring in.",
+    "magic_convert_bit_exact_over_u16": "vals {0,1,2,15,16,255,256,1920,4096,32767,65535} -> device == numpy f32 EXACTLY (array_equal true).",
+    "int4_nibble_extract_exact": "codes plane-major == numpy (array_equal true).",
+    "vec_dot_vs_numpy": "dot_absdiff = 0.0 (bit-exact).",
+    "note_100000": "The prompt's probe value 100000 exceeds 2^16 so it cannot fit our 16-bit low-half packing; our actual accumulators are 16-bit (rawi i16, int4 4-bit) and never reach 2^16, so the u16-low-half magic is exact for all real data. A u32 accumulator would be required for n>=2^16."
+  },
+
+  "affine_stage": {
+    "baseline_cyc": 11127,
+    "magic_cyc": 2556,
+    "speedup_x": 4.35,
+    "convert_portion_baseline_cyc": "~10627 (scalar @as(f32,i16), ~23 cyc/elem x 448)",
+    "convert_portion_magic_cyc_est": "~2056 (affine_magic 2556 minus ~500 fp32 arithmetic that was already vectorized in baseline)",
+    "per_elem_convert_cyc": {"scalar_baseline": 23.0, "magic_achieved_est": 4.6},
+    "correctness": {"rawi_exact": true, "topt_set_exact": true, "d0_maxabsdiff_vs_fp32_ref": 3.81e-06,
+      "note": "3.8e-6 == baseline; it is fp32 rounding in the affine multiply chain, NOT the convert. The convert itself is bit-exact (probe absdiff 0.0). topt ids identical: [29,37,118,142,162,273,362,416]."}
+  },
+
+  "l1_stage": {
+    "baseline_cyc": 25515,
+    "magic_cyc": 5959,
+    "speedup_x": 4.28,
+    "per_candidate_baseline_cyc": 3189,
+    "per_candidate_magic_cyc": 745,
+    "per_dim_total_cost": {"scalar_baseline_cyc": 24.9, "magic_achieved_cyc": 5.8,
+      "note": "whole int4 dot: unpack(@slr16/@and16) + magic convert + @fmuls vec*vec + tree-reduce, over 128 dims/candidate."},
+    "correctness": {"out_i_exact": true, "out_d_close": true,
+      "device_out_i": [162, 142], "ref_out_i": [162, 142],
+      "device_out_d": [61.7505, 62.2646], "ref_out_d": [61.7505, 62.2646]}
+  },
+
+  "unchanged_stages": {
+    "L0_core_cyc": 17974, "L0_core_baseline": 17976,
+    "L0_scan_plus_reduce_cyc": 26617, "L0_scan_plus_reduce_baseline": 26616,
+    "top_t_cyc": 11144, "top_t_baseline": 10279,
+    "note": "L0 (popcount ISA floor) and top-t (data-dependent scalar) untouched. top_t +865 is sim/layout variance on identical code (abits buffer shifts memory layout), not an algorithmic change."
+  },
+
+  "totals": {
+    "baseline_total_cyc": 73537,
+    "magic_total_cyc": 46276,
+    "computation": "L0(26617) + affine(2556) + top_t(11144) + L1(5959)",
+    "total_speedup_x": 1.59,
+    "cycles_saved": 27261,
+    "saved_from_affine": 8571,
+    "saved_from_L1": 19556,
+    "new_pct_breakdown": {
+      "L0_core_plus_tail": "57.5%",
+      "top_t": "24.1%",
+      "L1_refine": "12.9%",
+      "affine": "5.5%"
+    }
+  },
+
+  "targets": {
+    "affine_target": "11127 -> ~2-3k", "affine_hit": true, "affine_result": 2556,
+    "L1_target": "dequant portion sharply reduced", "L1_hit": true, "L1_result": "25515 -> 5959 (4.28x)",
+    "correctness_target": "top-s ids/dists EXACT vs numpy", "correctness_hit": true
+  },
+
+  "honest_note": {
+    "does_magic_fully_replace_scalar": "It removes the scalar int->float WALL but does NOT reach the theoretical ~3 cyc/elem. Achieved ~4.6 cyc/elem for the affine convert (down from 23, ~5x).",
+    "residual_causes": [
+      "The two @mov16 writes target the low/high halves of the interleaved f32 buffer at STRIDE 2, which run below the peak 4-lane SIMD throughput (a contiguous @mov16 would be ~1 word/cyc; stride-2 costs more).",
+      "Per-op DSD construction/setup overhead amortized over N.",
+      "The @fsubs bias-subtract is a real 4th vectorized pass over the data."
+    ],
+    "conclusion": "Two scalar-int->float walls eliminated. affine 4.35x, L1 4.28x, whole cascade 1.59x (73537->46276). Remaining dominators are the popcount ISA floor (L0, 57%) and data-dependent top-t (24%) -- neither is an int->float problem. All outputs bit-exact/within-tol vs numpy."
+  },
+
+  "PASS": true
+}

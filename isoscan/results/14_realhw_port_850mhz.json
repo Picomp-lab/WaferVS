@@ -1,0 +1,93 @@
+{
+  "task": "Port IsoScan precision-cascade vector-search kernel from SDK 1.4 to SDK 2.10 (WSE-3), validate on the 2.10 cycle-accurate simulator with real SIFT1M, and submit ONE minimal real CS-3 run to derive the true clock frequency.",
+  "date": "2026-07-03",
+
+  "ran_on_real_silicon": false,
+  "blocker_summary": "Steps 1-4 COMPLETE (toolchain located, kernel ported + compiles clean under cslc 2.10, correctness EXACT vs numpy on the 2.10 cycle-accurate simulator with real SIFT1M, appliance runner written & ready). Step 5 (real-HW submit) is BLOCKED: no version-compatible appliance client (cerebras.sdk.client) exists on the usernode for the 3.2.0 cluster. Not faked.",
+
+  "step1_toolchain": {
+    "cslc": "/software/cerebras/cs_sdk-2.10/cslc (wrapper -> sdk_debug_shell compile inside SIF)",
+    "sif": "/software/cerebras/cs_sdk-2.10/sdk-cbcore-2.10.1-sdk-202606181328-8faf87a26e.sif",
+    "arch": "wse3 (confirmed: kernel compiled with --arch=wse3)",
+    "host": "cer-usn-01 (singularity available; NFS-shared home). Dev box has no singularity, so all compile/sim done via ssh cer-usn-01.",
+    "cs_python": "/software/cerebras/cs_sdk-2.10/cs_python -> container-hosted python (has cerebras.sdk.runtime.sdkruntimepybind = simulator+cmaddr path; DOES NOT contain cerebras.sdk.client appliance module)"
+  },
+
+  "step2_port_changes_1.4_to_2.10": [
+    {"break": "param memcpy_params: comptime_struct;  -> 'use of undeclared identifier comptime_struct'",
+     "fix": "param memcpy_params;  (bare untyped param, matches 2.10 examples). ALGORITHM unchanged."},
+    {"break": "reduce_weight() used mem4d_dsd strided tree-reduction (|i,j|{N,4}->acc_s[...]) -> wse3 2.10 backend error 'exceeded register limit for file SS with limit 16' (DSD stride/size register file overflow).",
+     "fix": "Rewrote as a single mem1d_dsd column pointer advanced with @increment_dsd_offset over the W=8 popcount words (@mov16 + 7x @add16). Fewer stride registers; identical arithmetic result. Serial vs the old parallel tree => per-PE cascade grew 55,877->64,988 cyc (the whole cycle delta below)."},
+    {"note_only": "'fabric_color' property on fabout_dsd/fabin_dsd is DEPRECATED on wse3 (color now belongs on the queue). Emits warnings only; color is already bound via @initialize_queue(.color=...). Left as-is; sim results are exact, so functionally fine. Could be cleaned by dropping .fabric_color from the DSDs."},
+    {"note_only": "Host/runtime API: the SIM path still uses cerebras.sdk.runtime.sdkruntimepybind.SdkRuntime with r.load()/r.run()/r.launch() (unchanged from 1.4; reused sift_harness.py verbatim). The APPLIANCE path uses cerebras.sdk.client.SdkRuntime(artifact_dir, simulator=bool) with .start()/.call('compute',[])/. stop(), and MemcpyDataType/MemcpyOrder from cerebras.appliance.pb.sdk.sdk_common_pb2 (this is the '2.10' idiom the task described)."}
+  ],
+  "compile_flags_2.10": "cslc --arch=wse3 ./src/layout.csl --fabric-dims=P+7,P+2 --fabric-offsets=4,1 --params=P,N,M -o OUT --memcpy --channels 1 --width-west-buf=0 --width-east-buf=0 (identical to 1.4 flags; compiled clean, warnings only)",
+  "ported_kernel_dir": "/home/caesar/.tmp/realhw_eval/kernel/src/{layout,pe}.csl ; build210.sh",
+
+  "step3_sim_2.10_validation": {
+    "mesh": "4x4", "N_pe": 256, "M": 8, "Mtot_vectors": 4096, "query": "real SIFT1M query qidx=0",
+    "data": "real SIFT1M base slice + query, same rotation+sign+int4 pipeline as pcvs_ref/sift_jitter_eval (staged .npy under /home/caesar/.tmp/sift_jitter_eval)",
+    "PASS": true, "ids_set_ok": true, "dists_close": true, "id_sequence_ok": true,
+    "dev_top6": [[282.1086,1710],[285.8782,2837],[287.0665,2436],[296.4234,696],[299.085,641],[300.0911,190]],
+    "ref_top6": [[282.1087,1710],[285.8782,2837],[287.0665,2436],[296.4234,696],[299.085,641],[300.0911,190]],
+    "match": "EXACT (global top-8 ids + order identical; dists agree to ~1e-4)",
+    "pipeline_latency_cyc": 68752,
+    "breakdown_cyc": {"multicast_fill": 194, "per_PE_cascade": 64988, "row_merge": 1268, "col_merge_plus_drain": 2302},
+    "vs_1.4_sim": "1.4 sim was 58,641 cyc. 2.10 sim is 68,752 cyc = 1.17x. The entire delta is the reduce_weight serial rewrite (per-PE cascade 55,877->64,988, +9,111); fabric/merge unchanged. NOT a port bug -- correctness is exact and the increase is fully attributed to a forced (register-limit) reduction restructure.",
+    "conclusion": "Cycle-accurate 2.10 simulator gates PASS. Ready for hardware."
+  },
+
+  "step4_appliance_runner": {
+    "file": "/home/caesar/.tmp/realhw_eval/sift_appliance.py (self-contained: SIFT pipeline + appliance client SdkRuntime; --simulator toggle; reads SE-corner top-M + <time> timestamps; verifies vs numpy; reports on-wafer cycles + host wall-clock; --out writes json)",
+    "status": "written and ready; could NOT be exercised because even the --simulator appliance path requires a cluster mgmt connection whose version guard rejects the available client (see blocker)."
+  },
+
+  "step5_real_hw": {
+    "attempted": true,
+    "result": "BLOCKED before any job was created (no CSX allocated, cluster untouched).",
+    "root_cause": "cerebras.appliance.errors.ApplianceVersionError: 'Client software is on semantic version 1.1.1 but COMPONENT_NAME_CLUSTER_SERVER is on semantic version 1.20.2. Client must be no more than 10 minor versions behind and no more than 5 ahead.' The only cerebras.sdk.client install on the usernode is caesar's workspace venv (cerebras-sdk/appliance 2.7.0 -> client semver 1.1.1), 19 minor versions behind the 3.2.0 cluster server (semver 1.20.2). Hard assert in cluster/client.py::assert_compatible_cluster_software with no env/kwarg bypass.",
+    "why_not_forced": "Bypassing the guard would run 19-minor-version-skewed gRPC/protobuf against a SHARED PRODUCTION cluster -> high risk of a broken/hung job and silently wrong data. Unacceptable for a correctness-critical run and a bad-citizen move. Did NOT force it.",
+    "alternatives_exhausted": [
+      "SDK 2.10 SIF cs_python: has cerebras.sdk.runtime (sim + cmaddr) but NO cerebras.sdk.client module (verified inside SIF: /cbcore/py_root/cerebras/sdk/ has runtime/ but no client/).",
+      "SDK 2.10.1 tarball + /software/cerebras/cs_sdk-2.10: ships cslc/cs_python/csdb/sif/csl-extras only -- NO appliance-client pip wheel.",
+      "Other host venvs (fungerous apollo2 = cerebras_appliance 2.7.1 ML-training; /software/cerebras/venvs = pt/tf training): none provide cerebras.sdk.client.",
+      "cmaddr direct-connect path (sdkruntimepybind with cmaddr=IP:port) needs the appliance to first ALLOCATE a coordinator -> still requires the compatible client; appliance/k8s cluster does not expose a direct cmaddr."
+    ],
+    "how_far": "Reached the mgmt-client handshake with the real 3.2.0 cluster (csctl works, 4 systems visible, cer-anl-wse002-cs-sy02 free). The submit fails only at the client<->server version-compat check.",
+    "to_unblock": "Install the SDK-2.10-matching appliance client (cerebras-sdk/appliance whose semver is within 10 minors of 1.20.2, i.e. the client that pairs with the 3.2.0 cluster) into a host venv, point sift_appliance.py at it (already coded to cerebras.sdk.client), run 'bash run_appliance.sh sim' then 'bash run_appliance.sh hw'. No kernel changes needed."
+  },
+
+  "clock_frequency": {
+    "silicon_measured": null,
+    "reason": "Could not run on silicon (step 5 blocked), so the real clock could not be derived from cycles-vs-wall-clock.",
+    "sdk_documented_wse3_clock_hz": 850000000,
+    "evidence": "The SDK's OWN benchmark (csl-extras 2.10 single-tile-matvec/run.appliance.py) converts cycles to seconds as 'secs = max_cycles / 850000000.0' -> WSE-3 is documented at 850 MHz. This is the SDK-reported value, NOT a silicon measurement.",
+    "note": "The prior study's microsecond numbers assumed 1 GHz (1 cyc = 1 ns). At the SDK-documented 850 MHz they are ~1.176x larger."
+  },
+
+  "us_restatement": {
+    "orig_1.4_sim_cyc": 58641,
+    "orig_at_1GHz_us": 58.64,
+    "orig_at_850MHz_SDKdoc_us": 68.99,
+    "ported_2.10_sim_cyc": 68752,
+    "ported_at_1GHz_us": 68.75,
+    "ported_at_850MHz_SDKdoc_us": 80.88,
+    "headline": "The reported 58.6 us was cycles@1GHz. At the SDK-documented WSE-3 clock (850 MHz) the ORIGINAL kernel is ~69.0 us; the ported (register-limit-restructured) kernel on the 2.10 sim is ~80.9 us. A true silicon clock still requires the blocked hardware run."
+  },
+
+  "cluster_citizenship": {
+    "systems_seen": ["cer-anl-wse001-cs-sy01","cer-anl-wse001-cs-sy02","cer-anl-wse002-cs-sy01 (all 3 busy: user fungerous)","cer-anl-wse002-cs-sy02 (FREE)"],
+    "jobs_submitted_by_me": 0,
+    "jobs_left_running": 0,
+    "note": "csctl get jobs shows NONE for caesar. All porting/compile/sim consumed NO system allocation (local cslc sim + the appliance submit failed at the version guard before any wsjob was created)."
+  },
+
+  "deliverables_status": {
+    "real_hw_cycles": "BLOCKED",
+    "real_hw_wallclock": "BLOCKED",
+    "derived_clock_ghz": "BLOCKED (SDK documents 0.85 GHz; not silicon-derived)",
+    "correctness_on_real_sift": "PASS on the 2.10 cycle-accurate SIMULATOR (exact vs numpy); real-silicon PASS pending unblock",
+    "us_restatement": "DELIVERED (using SDK-documented 850 MHz)",
+    "port_change_record": "DELIVERED (see step2_port_changes)"
+  }
+}

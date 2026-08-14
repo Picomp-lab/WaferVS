@@ -1,0 +1,75 @@
+{
+  "measurement": "TRUE end-to-end multi-PE precision-cascade vector search (design wse_precision_cascade_design.md §2,§5,§6), single query, cycle-accurate WSE-3 sim. One integrated kernel: query multicast IN (fabric) -> per-PE full cascade (L0 popcount+reduce+affine+top-t, L1 int4 refine+top-s) -> systolic row top-m merge EAST -> column top-m merge SOUTH -> global top-m at SE corner.",
+  "arch": "wse3",
+  "sdk": "Cerebras-SDK-1.4.0-202505230211 (cer-usn-01 singularity SIF)",
+  "compile_flags": "--arch=wse3 --memcpy --channels 1 --width-west-buf=0 --width-east-buf=0 --fabric-dims=P+7,P+2 --fabric-offsets=4,1",
+  "kernel_dir": "/home/caesar/.tmp/e2e_cascade_eval/kernel (src/layout.csl, src/pe.csl); harness.py + run.sh + build.sh one level up",
+  "clock_note": "Cycles are clock-independent; at the design's assumed 1 GHz, 1 cyc = 1 ns. Budget <10 us = <10000 cyc.",
+
+  "design_choices": {
+    "mesh_sizes_tested": ["4x4 = 16 PEs", "8x8 = 64 PEs"],
+    "N_pe": 256,
+    "N_pe_rationale": "The full L0+L1 cascade co-resident fits ONE integrated kernel at N_pe=256: check_pe_memory = 30,910 B / 49,152 B (compiled without overflow). N_pe=448 overflowed the single-PE build (see cascade_eval/RESULTS.json); dropping to 256 avoids the two-pass split and keeps everything in one running multi-PE kernel as required. Cascade cost scales ~linearly in N for L0/affine/top-t; L1 (t=8 candidates) is N-independent.",
+    "k_demo": 8,
+    "M_topm": 8,
+    "k_rationale": "Merge carries top-M=8 per hop (M >= k=8). For a 4-wide row (4 PEs x s=2 = 8 candidates) M=8 is exact; for 8-wide (16 candidates) M=8 keeps global top-8 exactly (each row can contribute at most 8 of the global top-8). Full k=100 needs M>=100 and wider rows; the per-hop merge cost is what is extrapolated, not re-measured.",
+    "data_layout": "PE (px,py) owns global ids [(py*P+px)*N_pe : +N_pe]; random-independent per-PE data, one shared query. Confirmed against memcpy [py,px] scatter (matches stencil/allgather working kernels).",
+    "s": 2, "t": 8, "B1": 4, "D": 128
+  },
+
+  "fabric_design": {
+    "query_multicast_IN": "Single broadcast color cQ. West PE (px=0) of each row injects a 164-f32 query packet (32 qp planes + 4 scal + 128 q_rot); router fans out (tx={RAMP,EAST}) so every PE in the row taps AND forwards in one pass -- hardware store-and-forward multicast, NO forwarding code. px>0 receive via fabin; px=0 uses its host-written copy. Deadlock-free (single-source линейный broadcast).",
+    "row_merge_OUT": "Systolic EAST. Even/odd 2-color routing (cME0/cME1 by px parity, exactly the stencil east-going idiom). Each PE recvs upstream sorted top-M, inserts its local s=2, forwards top-M. Constant payload 2*M f32/hop.",
+    "col_merge_OUT": "Systolic SOUTH along the east edge (px=P-1). Even/odd 2-color (cMS0/cMS1 by py parity). Merges each row's top-M -> global top-M at SE corner. Host reads corner cmbuf.",
+    "deadlock_freedom": "Pure feed-forward DAG (multicast -> cascade -> row-merge -> col-merge), gated by fabric-op completion. Distinct .ut_id per async op (0=query,1=row-recv,2=row-send,3=col-recv,4=col-send) per the WSE-3 rule. Ran deadlock-free at both 4x4 and 8x8, first successful run.",
+    "colors_used": 5, "queues": "oq/iq 2,3,4"
+  },
+
+  "correctness": {
+    "method": "numpy reference of the SAME multi-PE cascade (same deterministic per-PE data on the same P*P*N layout, same fp32 affine + int4 dot arithmetic): per-PE L0->top-t->L1->top-s=2, pool all 2*P*P emissions, take global top-M. Assert kernel corner top-M ids match (as a set and in dist order) and dists close.",
+    "P4x4": {"PASS": true, "ids_set_ok": true, "id_sequence_ok": true, "dists_close": true, "rawi_exact_PE00": true, "d0_maxabsdiff_PE00": 3.8e-06},
+    "P8x8": {"PASS": true, "ids_set_ok": true, "id_sequence_ok": true, "dists_close": true, "rawi_exact_PE00": true, "d0_maxabsdiff_PE00": 3.8e-06},
+    "top3_example_4x4": {"dev": [[58.4337,2408],[58.632,1671],[58.7312,3727]], "ref": [[58.4337,2408],[58.632,1671],[58.7312,3727]]},
+    "bug_found_and_fixed": "The query packet ships qp bit-planes as f32 (values 0..65535). Unpacking with @as(u16, f32) MISCONVERTS values > 32767 (goes through a signed/saturating path), corrupting the L0 AND-planes -> wrong rawi -> wrong d0 -> wrong top-t. It only flipped the emitted top-2 on the PEs whose true winner sat near the (corrupted) top-t boundary (2 of 16 PEs), so 14/16 looked fine -- a data-dependent trap. FIX: @as(u16, @as(i32, qpkt[i])) (f32->i32 exact for 0..65535, then low-16 truncation). After the fix rawi is EXACT and the global top-8 matches numpy exactly at both scales."
+  },
+
+  "pipeline_latency_and_breakdown_cyc": {
+    "note": "Measured at the SE-corner PE (the critical-path sink) via on-device 48-bit timestamps. This is a PIPELINE latency (multicast fill + slowest-PE cascade + merge drain), not a sum of throughputs. Debug d2h reads happen after launch and do not affect the cycle counts.",
+    "P4x4_16PE": {
+      "pipeline_latency_cyc": 58641,
+      "multicast_fill": 195,
+      "per_PE_cascade": 55877,
+      "row_merge": 401,
+      "col_merge_plus_drain": 2168,
+      "dominant": "per_PE_cascade = 95.3% of the pipeline"
+    },
+    "P8x8_64PE": {
+      "pipeline_latency_cyc": 60055,
+      "multicast_fill": 195,
+      "per_PE_cascade": 55367,
+      "row_merge": 1342,
+      "col_merge_plus_drain": 3151,
+      "dominant": "per_PE_cascade = 92.2% of the pipeline"
+    }
+  },
+
+  "per_hop_constants_for_extrapolation": {
+    "multicast_fill": "195 cyc at both P=4 and P=8 -> INJECTION-bound (164-word push), not hop-bound; per-hop fabric latency ~2 cyc/hop (calibrated) is negligible here. Full-wafer fill ~ 195 + width*2 cyc ~ 1-2 us -> matches the design's ~1 us query estimate. Multicast IS a small pipelined add-on, as designed.",
+    "row_merge_marginal_per_hop": "(1342-401)/(8-4) = 235 cyc/hop",
+    "col_merge_marginal_per_hop": "(3151-2168)/(8-4) = 246 cyc/hop",
+    "merge_hop_cost_composition": "~24 cyc async dispatch + 2*M f32 fabric transfer + scalar insert-merge (O(M) for row s=2, O(M^2) for col inserting M entries). Grows with M (i.e. with real k).",
+    "systolic_latency_caveat": "For a SINGLE query the merge is a sequential dependency chain, so its drain latency is O((row_width + col_height) hops) * per_hop. At demo scale this is tiny (0.4-3.2k cyc); at full wafer (~770 wide + ~1000 tall, and real M>=100 which inflates per-hop) it grows to O(hundreds of us). The design's flat '~1-2 us merge' holds only for small P / small k; it under-estimates the O(P*M) single-query drain at wafer scale (throughput per link is still constant, but per-query latency is not)."
+  },
+
+  "verdict": {
+    "budget_cyc": 10000,
+    "measured_pipeline_latency": "58,641 cyc (4x4) / 60,055 cyc (8x8) at N_pe=256 == ~58.6-60.1 us at 1 GHz",
+    "over_budget_factor": "~5.9x (this integrated run at N_pe=256); ~7.8x if N_pe=448 (cascade ~73.5 us + fabric)",
+    "dominant_component": "per-PE COMPUTE (cascade) = 92-95% of the pipeline at both scales. Multicast fabric = 195 cyc (0.3%). Row+col merge = 0.4-3.2k cyc (0.7-4.5% at demo scale).",
+    "confirms_earlier_finding": "YES. The earlier single-PE conclusion is confirmed end-to-end on a real multi-PE mesh: fabric (query multicast + top-k merge) is a SMALL pipelined add-on and compute DOMINATES. The <10 us target does NOT hold -- bound by (1) the popcount ISA floor (128b AND + 128b popcount = ~10 cyc/vector/plane, ~5x the design's 2-cyc assumption) and (2) no SIMD int->float on WSE (inflates every dequant/affine step). These are compute walls, not fabric.",
+    "refinement_of_design": "Two design assumptions checked here: (a) 'query multicast ~1 us, cheap' -- CONFIRMED (195 cyc + O(width)*2). (b) 'merge ~1-2 us' -- TRUE only at small scale; the single-query systolic drain is O(P*M) and becomes non-negligible at full wafer with k=100. Neither changes the headline: compute is the binding constraint.",
+    "full_workflow_conclusion": "The complete workflow (inject query at west -> multicast -> 16/64 PEs run the full cascade in lockstep -> systolic row+column merge -> global top-k at the corner) RUNS, is deadlock-free, and is CORRECT vs numpy at 4x4 and 8x8. End-to-end single-query latency ~58.6 us (N_pe=256), ~6x over the 10 us budget, with >92% of it in per-PE compute. Fabric is confirmed cheap; the design's latency target fails on the popcount + int->float compute floors, exactly as the single-PE study predicted."
+  },
+
+  "host_recipe": "ssh cer-usn-01 'bash /home/caesar/.tmp/e2e_cascade_eval/run.sh <P> <N_pe> <M>'  (sources venv, compiles PxP kernel, runs harness which scatters data, launches compute, gathers corner top-M + timestamps, verifies vs numpy). Tested: run.sh 4 256 8 (PASS), run.sh 8 256 8 (PASS)."
+}

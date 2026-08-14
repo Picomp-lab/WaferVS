@@ -1,0 +1,91 @@
+{
+  "task": "Run IsoScan kernels on REAL Cerebras WSE-3 (not the simulator) for the first time, using the WaferLLM disable_version_check recipe. Deliverable: real clock frequency + sim-vs-silicon cycle fidelity.",
+  "date": "2026-07-07",
+  "host": "cer-usn-01 (usernode; NFS-shared home). Appliance client 2.7.0 (semver 1.1.1) vs cluster server 3.2.0 (semver 1.20.2).",
+  "cluster": "cer-anl WSE-3, systems cer-anl-wse00{1,2}-cs-sy0{1,2}",
+
+  "HEADLINE": "FIRST real-silicon IsoScan run achieved. disable_version_check=True unblocks the 2.7.0<->3.2.0 mismatch (the prior 'blocked' verdict was wrong). STAGE 1 (single-PE L0 popcount): bit-exact vs numpy on silicon; on-wafer CORE cycles 18054 vs sim 18033 (0.12% = cycle-accurate CONFIRMED); DERIVED REAL CLOCK ~753.8 MHz (correct the SDK's 850 MHz DOWN ~11%; WaferLLM's 1.1 GHz is far off). STAGE 2 (4x4 e2e cascade): ran on silicon (31,592 cyc, ~5% under sim's 33,386) but returned WRONG data (safety net TRIPPED) -- multi-PE fabric/scatter data-path corruption on the appliance path; STOPPED, number NOT trusted.",
+
+
+  "THE_UNBLOCK": {
+    "verdict": "CONFIRMED. disable_version_check=True is the whole fix. The prior agent was NOT actually blocked by the version guard.",
+    "mechanism": "With disable_version_check=True on BOTH SdkCompiler(...) and SdkRuntime(...), the 19-minor-version client<->server mismatch is downgraded from a HARD assert to a warning-only event (reason=InconsistentVersion). Compile jobs and execute (real-HW) jobs were created and ran to completion.",
+    "prior_agent_error": "The prior run used raw cslc for the artifact + SdkRuntime WITHOUT disable_version_check, so it hit the hard ApplianceVersionError. It also mis-diagnosed it as unbypassable. It is bypassable.",
+    "two_real_bugs_found_and_fixed_this_run": [
+      "CSL port: pe.csl had `param memcpy_params: comptime_struct;` -> container cslc (cbcore 2.9/2.10) error 'use of undeclared identifier comptime_struct'. Fix: bare `param memcpy_params;`.",
+      "Artifact packaging: SdkCompiler out_path MUST be a DIRECTORY. It then writes cs_<hash>.tar.gz inside and returns artifact_id=<dir>/cs_<hash>.tar.gz. Passing an absolute path that became a bare tarball FILE made SdkRuntime fail with 'compile_out was not found in compiled artifacts'. Fixed by pre-creating out_path as a dir (WaferLLM pattern)."
+    ]
+  },
+
+  "recipe_that_works": {
+    "compile": "cerebras.sdk.client.SdkCompiler(resource_cpu=48000, resource_mem=64<<30, disable_version_check=True).compile(app_path=<src dir>, csl_main='layout.csl', options=ARGS, out_path=<DIRECTORY>) -> artifact_id",
+    "real_hw_options": "--arch=wse3 --fabric-dims=762,1172 --fabric-offsets=4,1 -o out --memcpy --channels=1 --width-west-buf=0 --width-east-buf=0 --params=...  (full-wafer fabric-dims for real HW, vs tight 8,3 for the sim)",
+    "run": "with cerebras.sdk.client.SdkRuntime(artifact_id, simulator=False, disable_version_check=True) as r: r.memcpy_h2d(...); r.launch('compute', nonblock=False); r.memcpy_d2h(...)",
+    "files": ["/home/caesar/.tmp/realhw_run/compile_l0.py", "/home/caesar/.tmp/realhw_run/run_l0.py", "/home/caesar/.tmp/realhw_run/clock_measure.py"]
+  },
+
+  "STAGE1_L0_popcount_microbench": {
+    "kernel": "/home/caesar/.tmp/isoscan/kernels/l0_popcount_microbench (single PE, set_rectangle(1,1)), N=448, REP=1, MODE=0 (full and16+popcnt).",
+    "ran_on_real_silicon": true,
+    "system": "cer-anl-wse001-cs-sy02",
+    "correctness": {
+      "VERIFY": "PASS", "dist0_silicon": 584, "ref0_numpy": 584, "n_mismatch": 0,
+      "note": "Bit-exact vs numpy on real silicon. No version-skew data corruption -- the safety net passed."
+    },
+    "cycle_fidelity_sim_vs_silicon": {
+      "CORE_CYC_silicon": 18054, "CORE_CYC_sim": 18033, "core_delta_cyc": 21, "core_delta_pct": 0.12,
+      "TAIL_CYC_silicon": 116503, "TAIL_CYC_sim": 120984, "tail_delta_pct": -3.70,
+      "verdict": "Cycle-accurate CONFIRMED for the compute-bound vectorized core (0.12% = essentially exact). The scalar/memory-bound tail loop runs ~3.7% FASTER on silicon than the cycle-accurate sim models it (sim is slightly pessimistic there). Overall excellent sim<->silicon agreement."
+    },
+    "REAL_CLOCK_derivation": {
+      "method": "Two-point in-session subtraction. launch(nonblock=False) only DISPATCHES (~1-2ms); on-wafer compute is awaited by the first blocking memcpy_d2h (compute calls unblock_cmd_stream() at its end). Per-launch wall = fixed_overhead + on_wafer_cycles/f. Fixed overhead (dispatch + d2h roundtrip) is identical across REP variants, so subtracting two REP points isolates f. Median over K=9 warmed launches.",
+      "REP6000": {"CORE_CYC": 108126037, "wall_median_s": 0.14600873, "wall_std_s": 0.000143},
+      "REP1":    {"CORE_CYC": 18054,    "wall_median_s": 0.0025997,  "wall_std_s": 0.000477},
+      "delta_cycles": 108107983,
+      "delta_wall_s": 0.14340902,
+      "f_measured_hz": 753843600,
+      "f_measured_mhz": 753.8,
+      "uncertainty_mhz": "~[752, 755] (REP6000 point is 0.01% tight; REP1 fixed-overhead point carries the ~0.4% jitter)",
+      "cross_check_single_shot": "Independent single-shot d2h subtraction (REP6000 d2h 153ms vs REP1 d2h 10.7ms) gave ~758 MHz -- consistent.",
+      "VERDICT": "The real effective clock (cycles->seconds conversion) is ~754 MHz, NOT the 850 MHz the SDK csl-extras benchmark hardcodes and NOT the 1.1 GHz WaferLLM's launch_wse3.py assumes. Correct 850 MHz DOWN to ~754 MHz (~-11%)."
+    },
+    "wall_clock_notes": "Single real-HW run total ~60-190s wall, dominated by job scheduling + wafer program-load (runtime_enter 50-182s incl. queue). Actual on-wafer compute for REP=1 is ~180 microseconds; the fast phases: h2d ~7-13ms, launch dispatch ~1ms, d2h ~11ms."
+  },
+
+  "IsoScan_us_restatement_at_real_clock": {
+    "clock_used_hz": 753843600,
+    "l0_full_scan_core_cyc": 18054, "l0_full_scan_us": 23.95,
+    "note_e2e": "e2e IsoScan cascade (kernels/e2e kernel_opt2) sim = 33,386 cyc @4x4 -> 44.29 us at the measured 754 MHz (vs 39.3 us if 850 MHz were assumed). See STAGE2 below for the on-silicon e2e number."
+  },
+
+  "STAGE2_e2e_cascade": {
+    "kernel": "/home/caesar/.tmp/isoscan/kernels/e2e (= kernel_opt2), P=4 N=256 M=8, 4x4 mesh, real SIFT1M query qidx=0. Compiled clean for real HW (no register-limit / undeclared-identifier errors after the same bare-param port fix).",
+    "ran_on_real_silicon": true,
+    "on_wafer_cycles_pipeline": 31592,
+    "sim_baseline_cyc": 33386,
+    "breakdown_cyc": {"multicast_fill": 215, "per_PE_cascade": 28763, "row_merge": 647, "col_merge_plus_drain": 1967},
+    "CORRECTNESS": "FAIL (safety net TRIPPED). PASS=false, ids_set_ok=false, dists_close=false.",
+    "dev_top3": [[310.5013, 136], [326.8918, 3528], [334.9095, 3408]],
+    "ref_top3_numpy_and_validated_sim": [[282.1087, 1710], [285.8782, 2837], [287.0665, 2436]],
+    "diagnostic_localization": {
+      "rawi_PE00_bit_exact": false, "rawi_PE00_n_mismatch": "255 of 256",
+      "rawi00_dev_first8": [610, 407, 398, 412, 355, 470, 476, 392],
+      "rawi00_ref_first8": [527, 438, 525, 454, 461, 476, 527, 476],
+      "per_PE_topS_ids_ok": "0 of 16 PEs correct",
+      "d0_PE00_maxabsdiff": 208.76,
+      "interpretation": "The L0 weighted-popcount (rawi = popcount(sign & qp)) is ALREADY wrong at the very first stage, on EVERY PE, but the values are plausible (right magnitude range, ~355-610 vs ~438-527) and the cycle structure is intact (31,592 cyc, within 5% of sim). This is a systematic MULTI-PE DATA-PATH corruption, not a hang or a compute bug."
+    },
+    "root_cause_assessment": "NOT the compute and NOT a version-guard block. STAGE 1 proved the IDENTICAL single-PE L0 popcount compute is BIT-EXACT on this same silicon via this same disable_version_check path. The e2e failure is confined to the MULTI-PE fabric/scatter data path that stage 1 never exercises: (a) the P x P memcpy_h2d scatter (sign/int4/etc. to 16 PEs) and/or (b) the on-fabric query multicast (color cQ, W->E RAMP fan-out). rawi depends on BOTH the scattered sign data and the multicast query, and it is wrong on all PEs. This is the FIRST time the appliance-client (2.7.0) multi-PE memcpy + fabric path has ever been exercised (the prior agent was blocked before any run; the sim used the separate sdkruntimepybind path). Most likely: the 19-minor-version client<->server skew (which disable_version_check forces past) mis-encodes the multi-PE scatter/routing setup, corrupting which data lands on which PE / what the multicast delivers. A latent appliance-vs-sim multi-PE memcpy ordering semantic difference cannot be fully excluded. Either way it is a real DATA CORRUPTION on the multi-PE real-HW path.",
+    "decision": "STOPPED per the task safety-net rule ('if the result is WRONG, do not push the number'). The 31,592-cycle e2e figure is reported as UNVALIDATED (correctness failed) and must NOT be used. The single-PE clock/fidelity result (Stage 1) is unaffected -- it uses no multi-PE fabric.",
+    "e2e_us_note": "IF the e2e cycles were trustworthy, 31,592 cyc / 753.8 MHz = 41.9 us (or the sim's 33,386 cyc = 44.3 us at the measured clock). Reported for completeness only; correctness FAILED so treat as indicative, not validated.",
+    "how_to_unblock_stage2": "The multi-PE data path needs a version-matched appliance client (the one paired with the 3.2.0 cluster) to rule out skew, OR a bisected test: (1) memcpy_d2h the raw 'sign' buffer straight back from each PE (no compute) to check the scatter in isolation, (2) separately probe the multicast'd qpkt per PE. That isolates scatter-corruption from multicast-corruption. Left as next step; not chased further to stay a good cluster citizen."
+  },
+
+  "cluster_citizenship": {
+    "systems_free_at_start": ["cer-anl-wse002-cs-sy01", "cer-anl-wse002-cs-sy02"],
+    "execute_jobs_submitted": "L0 (1-PE): 1 failed (transient client-disconnect), 1 lingering (cancelled cleanly), REP=1 SUCCESS, REP=6000 SUCCESS, 2 clock-measure runs. e2e (4x4): 2 runs (result + diagnostic). All tiny, one at a time.",
+    "compile_jobs": "L0 (a few) + e2e (1). CPU-only, no wafer allocation.",
+    "jobs_left_running": 0,
+    "cleanup_verified": "csctl get jobs shows NONE running/queued for caesar after completion."
+  }
+}

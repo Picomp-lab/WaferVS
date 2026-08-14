@@ -1,0 +1,228 @@
+// Two-dimensional top-M tree merge for P x P scan PEs.
+//
+// Columns:
+//   x=0: final reducer
+//   x=1: per-row staging and grouped column tree
+//   x=2..P+1: scan PEs
+//
+// Each scan row first reduces westward in ceil(log2(P)) levels. Its root sends
+// one sorted top-M list to the adjacent staging PE. The staging column reduces
+// groups of at most 32 rows in five levels, then the final PE merges the one or
+// two group-root lists. The grouping keeps every PE at six input queues:
+// one staging ingress plus at most five column-tree levels.
+param P: i16;
+param LOGP: i16;
+param M: i16;
+
+const r0: color = @get_color(0);
+const r1: color = @get_color(1);
+const r2: color = @get_color(2);
+const r3: color = @get_color(3);
+const r4: color = @get_color(4);
+const r5: color = @get_color(5);
+const ingress: color = @get_color(6);
+const c0: color = @get_color(7);
+const c1: color = @get_color(8);
+const c2: color = @get_color(9);
+const c3: color = @get_color(10);
+const c4: color = @get_color(11);
+const f0: color = @get_color(12);
+const f1: color = @get_color(13);
+const dis0: color = @get_color(14);
+const dis1: color = @get_color(15);
+const dis2: color = @get_color(16);
+const dis3: color = @get_color(17);
+const dis4: color = @get_color(18);
+const dis5: color = @get_color(19);
+
+const row_colors = [6]color{r0, r1, r2, r3, r4, r5};
+const col_colors = [5]color{c0, c1, c2, c3, c4};
+const disabled_colors = [6]color{dis0, dis1, dis2, dis3, dis4, dis5};
+const powers = [6]i16{1, 2, 4, 8, 16, 32};
+const GROUP_SIZE: i16 = 32;
+const GROUPS: i16 = if (P > GROUP_SIZE) 2 else 1;
+
+fn ctz_c(v: i16) i16 {
+  var n: i16 = 0;
+  var x: i16 = v;
+  while (x % 2 == 0) {
+    x = x / 2;
+    n += 1;
+  }
+  return n;
+}
+
+fn recv_levels_c(v: i16, length: i16, max_levels: i16) i16 {
+  if (v == 0) { return max_levels; }
+  const limit = ctz_c(v);
+  var n: i16 = 0;
+  var d: i16 = 1;
+  while ((n < limit) and (v + d < length)) {
+    n += 1;
+    d *= 2;
+  }
+  return n;
+}
+
+fn ceil_log2_c(v: i16) i16 {
+  var levels: i16 = 0;
+  var size: i16 = 1;
+  while (size < v) {
+    size *= 2;
+    levels += 1;
+  }
+  return levels;
+}
+
+const memcpy = @import_module("<memcpy/get_params>", .{
+  .width = P + 2,
+  .height = P,
+});
+
+layout {
+  @set_rectangle(P + 2, P);
+
+  // Final reducer column.
+  for (@range(i16, P)) |py| {
+    @set_tile_code(0, py, "final.csl", .{
+      .memcpy_params = memcpy.get_params(0),
+      .M = M,
+      .py = py,
+      .groups = GROUPS,
+      .f0 = f0,
+      .f1 = f1,
+    });
+  }
+
+  // Grouped staging column.
+  for (@range(i16, P)) |py| {
+    const group: i16 = py / GROUP_SIZE;
+    const local_y: i16 = py % GROUP_SIZE;
+    const group_len: i16 = if (group == 0)
+      (if (P < GROUP_SIZE) P else GROUP_SIZE)
+    else
+      (P - GROUP_SIZE);
+    const logg = ceil_log2_c(group_len);
+    const nr = recv_levels_c(local_y, group_len, logg);
+    const is_root = (local_y == 0);
+    @set_tile_code(1, py, "stage.csl", .{
+      .memcpy_params = memcpy.get_params(1),
+      .M = M,
+      .local_y = local_y,
+      .group_len = group_len,
+      .logg = logg,
+      .ingress = ingress,
+      .fin0_c = if (0 < nr) col_colors[0] else disabled_colors[0],
+      .fin1_c = if (1 < nr) col_colors[1] else disabled_colors[1],
+      .fin2_c = if (2 < nr) col_colors[2] else disabled_colors[2],
+      .fin3_c = if (3 < nr) col_colors[3] else disabled_colors[3],
+      .fin4_c = if (4 < nr) col_colors[4] else disabled_colors[4],
+      .send_c = if (is_root)
+        (if (group == 0) f0 else f1)
+      else
+        col_colors[ctz_c(local_y)],
+    });
+  }
+
+  // P x P scan region.
+  for (@range(i16, P)) |px| {
+    const nr = recv_levels_c(px, P, LOGP);
+    for (@range(i16, P)) |py| {
+      @set_tile_code(px + 2, py, "scan.csl", .{
+        .memcpy_params = memcpy.get_params(px + 2),
+        .P = P,
+        .M = M,
+        .px = px,
+        .py = py,
+        .fin0_c = if (0 < nr) row_colors[0] else disabled_colors[0],
+        .fin1_c = if (1 < nr) row_colors[1] else disabled_colors[1],
+        .fin2_c = if (2 < nr) row_colors[2] else disabled_colors[2],
+        .fin3_c = if (3 < nr) row_colors[3] else disabled_colors[3],
+        .fin4_c = if (4 < nr) row_colors[4] else disabled_colors[4],
+        .fin5_c = if (5 < nr) row_colors[5] else disabled_colors[5],
+        .send_c = if (px == 0) ingress else row_colors[ctz_c(px)],
+      });
+    }
+  }
+
+  const RX_E_TX_R = .{ .rx = .{EAST}, .tx = .{RAMP} };
+  const RX_R_TX_W = .{ .rx = .{RAMP}, .tx = .{WEST} };
+  const RX_E_TX_W = .{ .rx = .{EAST}, .tx = .{WEST} };
+  const RX_S_TX_R = .{ .rx = .{SOUTH}, .tx = .{RAMP} };
+  const RX_R_TX_N = .{ .rx = .{RAMP}, .tx = .{NORTH} };
+  const RX_S_TX_N = .{ .rx = .{SOUTH}, .tx = .{NORTH} };
+
+  // Row trees in the scan rectangle.
+  for (@range(i16, LOGP)) |level| {
+    const d = powers[level];
+    for (@range(i16, P)) |px| {
+      const offset = px % (2 * d);
+      for (@range(i16, P)) |py| {
+        if (offset == 0) {
+          @set_color_config(px + 2, py, row_colors[level], .{
+            .routes = RX_E_TX_R,
+          });
+        } else if (offset < d) {
+          @set_color_config(px + 2, py, row_colors[level], .{
+            .routes = RX_E_TX_W,
+          });
+        } else if (offset == d) {
+          @set_color_config(px + 2, py, row_colors[level], .{
+            .routes = RX_R_TX_W,
+          });
+        }
+      }
+    }
+  }
+
+  // One-hop row-root transfer into staging.
+  for (@range(i16, P)) |py| {
+    @set_color_config(2, py, ingress, .{ .routes = RX_R_TX_W });
+    @set_color_config(1, py, ingress, .{ .routes = RX_E_TX_R });
+  }
+
+  // Five-level trees within each <=32-row staging group.
+  for (@range(i16, 5)) |level| {
+    const d = powers[level];
+    for (@range(i16, P)) |py| {
+      const local_y = py % GROUP_SIZE;
+      const offset = local_y % (2 * d);
+      if (offset == 0) {
+        @set_color_config(1, py, col_colors[level], .{
+          .routes = RX_S_TX_R,
+        });
+      } else if (offset < d) {
+        @set_color_config(1, py, col_colors[level], .{
+          .routes = RX_S_TX_N,
+        });
+      } else if (offset == d) {
+        @set_color_config(1, py, col_colors[level], .{
+          .routes = RX_R_TX_N,
+        });
+      }
+    }
+  }
+
+  // Group 0 root is adjacent to the final reducer.
+  @set_color_config(1, 0, f0, .{ .routes = RX_R_TX_W });
+  @set_color_config(0, 0, f0, .{ .routes = RX_E_TX_R });
+
+  // Group 1 root turns into the final column and travels north.
+  if (GROUPS == 2) {
+    @set_color_config(1, GROUP_SIZE, f1, .{ .routes = RX_R_TX_W });
+    @set_color_config(0, GROUP_SIZE, f1, .{
+      .routes = .{ .rx = .{EAST}, .tx = .{NORTH} },
+    });
+    for (@range(i16, 1, GROUP_SIZE, 1)) |py| {
+      @set_color_config(0, py, f1, .{ .routes = RX_S_TX_N });
+    }
+    @set_color_config(0, 0, f1, .{ .routes = RX_S_TX_R });
+  }
+
+  @export_name("out_d", [*]f32, true);
+  @export_name("out_id", [*]f32, true);
+  @export_name("rmbuf", [*]f32, true);
+  @export_name("ts0", [*]u16, true);
+  @export_name("ts_root", [*]u16, true);
+  @export_name("compute", fn()void);
+}

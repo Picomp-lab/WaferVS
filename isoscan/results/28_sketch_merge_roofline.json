@@ -1,0 +1,342 @@
+{
+  "meta": {
+    "constants": {
+      "hop": 2.0,
+      "ingest": 0.993,
+      "dispatch": 24.0,
+      "clk_mhz": 850.0
+    },
+    "c_merge_cyc_per_word": {
+      "optimistic": 15.0,
+      "realistic": 55.0,
+      "conservative": 110.0
+    },
+    "c_merge_justification": "no native select on WSE-3 (skill-0005) -> scalar compare-based merge; skill-0008 MEASURED scalar 2-pointer top-M merge = 11212 cyc/level @ M=100 (2 words/elem) = ~56 cyc/word. realistic=55. radix's ~12 cyc/bucket does NOT apply: that was a vectorized @fadds combine the tree overlaps for free.",
+    "fabric_model": "FABRIC_1word_2d(P)=2*(52*log2(P)+4P+102), anchored to measured radix/binary",
+    "levels_L": {
+      "SIFT1M_P62": 12,
+      "FULLWAFER_P880": 20
+    },
+    "eps_model": "eps ~ 1/W_s ; recall@100 delta ~ -eps (task model). CAVEAT: absolute rank error ~ eps*N_candidates; true recall depends on distance density near the k-th boundary and can be worse if the boundary is dense."
+  },
+  "scales": {
+    "SIFT1M_P62": {
+      "measured": {
+        "binary_24r": 33611,
+        "radix_K64": [
+          16700,
+          19100
+        ],
+        "gather": 9000,
+        "tree": 152860
+      },
+      "fabric_1word_2d": 1319.0,
+      "sketch_rows": [
+        {
+          "W_s": 64,
+          "eps_pct": 1.562,
+          "recall_at_100_delta_pct": -1.562,
+          "roofline_fabric_floor": 312,
+          "variants": {
+            "optimistic": {
+              "search_fabric": 1319,
+              "search_merge_CE": 12293,
+              "search_total": 13613,
+              "roofline_floor_search": 12605,
+              "end_to_end": 22613,
+              "x_over_tree": 6.76
+            },
+            "realistic": {
+              "search_fabric": 1319,
+              "search_merge_CE": 43013,
+              "search_total": 44333,
+              "roofline_floor_search": 43325,
+              "end_to_end": 53333,
+              "x_over_tree": 2.87
+            },
+            "conservative": {
+              "search_fabric": 1319,
+              "search_merge_CE": 85253,
+              "search_total": 86573,
+              "roofline_floor_search": 85565,
+              "end_to_end": 95573,
+              "x_over_tree": 1.6
+            }
+          }
+        },
+        {
+          "W_s": 128,
+          "eps_pct": 0.781,
+          "recall_at_100_delta_pct": -0.781,
+          "roofline_fabric_floor": 312,
+          "variants": {
+            "optimistic": {
+              "search_fabric": 1319,
+              "search_merge_CE": 24587,
+              "search_total": 25906,
+              "roofline_floor_search": 24899,
+              "end_to_end": 34906,
+              "x_over_tree": 4.38
+            },
+            "realistic": {
+              "search_fabric": 1319,
+              "search_merge_CE": 86027,
+              "search_total": 87346,
+              "roofline_floor_search": 86339,
+              "end_to_end": 96346,
+              "x_over_tree": 1.59
+            },
+            "conservative": {
+              "search_fabric": 1319,
+              "search_merge_CE": 170507,
+              "search_total": 171826,
+              "roofline_floor_search": 170819,
+              "end_to_end": 180826,
+              "x_over_tree": 0.85
+            }
+          }
+        },
+        {
+          "W_s": 256,
+          "eps_pct": 0.391,
+          "recall_at_100_delta_pct": -0.391,
+          "roofline_fabric_floor": 516,
+          "variants": {
+            "optimistic": {
+              "search_fabric": 1319,
+              "search_merge_CE": 49174,
+              "search_total": 50493,
+              "roofline_floor_search": 49690,
+              "end_to_end": 59493,
+              "x_over_tree": 2.57
+            },
+            "realistic": {
+              "search_fabric": 1319,
+              "search_merge_CE": 172054,
+              "search_total": 173373,
+              "roofline_floor_search": 172570,
+              "end_to_end": 182373,
+              "x_over_tree": 0.84
+            },
+            "conservative": {
+              "search_fabric": 1319,
+              "search_merge_CE": 341014,
+              "search_total": 342333,
+              "roofline_floor_search": 341530,
+              "end_to_end": 351333,
+              "x_over_tree": 0.44
+            }
+          }
+        },
+        {
+          "W_s": 512,
+          "eps_pct": 0.195,
+          "recall_at_100_delta_pct": -0.195,
+          "roofline_fabric_floor": 1031,
+          "variants": {
+            "optimistic": {
+              "search_fabric": 1319,
+              "search_merge_CE": 98347,
+              "search_total": 99667,
+              "roofline_floor_search": 99378,
+              "end_to_end": 108667,
+              "x_over_tree": 1.41
+            },
+            "realistic": {
+              "search_fabric": 1319,
+              "search_merge_CE": 344107,
+              "search_total": 345427,
+              "roofline_floor_search": 345138,
+              "end_to_end": 354427,
+              "x_over_tree": 0.43
+            },
+            "conservative": {
+              "search_fabric": 1319,
+              "search_merge_CE": 682027,
+              "search_total": 683347,
+              "roofline_floor_search": 683058,
+              "end_to_end": 692347,
+              "x_over_tree": 0.22
+            }
+          }
+        }
+      ],
+      "baselines": {
+        "binary_24r": {
+          "search": 33611,
+          "end_to_end": 42611,
+          "x_over_tree": 3.59,
+          "exact": true
+        },
+        "radix_K64": {
+          "search_lo": 16700,
+          "search_hi": 19100,
+          "end_to_end_lo": 25700,
+          "end_to_end_hi": 28100,
+          "x_over_tree_lo": 5.44,
+          "x_over_tree_hi": 5.95,
+          "exact": true
+        }
+      }
+    },
+    "FULLWAFER_P880": {
+      "measured": {
+        "binary_24r": 220195,
+        "radix_K64": [
+          57600,
+          63400
+        ],
+        "gather": 57000,
+        "tree": 237519
+      },
+      "fabric_1word_2d": 8261.0,
+      "sketch_rows": [
+        {
+          "W_s": 64,
+          "eps_pct": 1.562,
+          "recall_at_100_delta_pct": -1.562,
+          "roofline_fabric_floor": 520,
+          "variants": {
+            "optimistic": {
+              "search_fabric": 8261,
+              "search_merge_CE": 20489,
+              "search_total": 28750,
+              "roofline_floor_search": 21009,
+              "end_to_end": 85750,
+              "x_over_tree": 2.77
+            },
+            "realistic": {
+              "search_fabric": 8261,
+              "search_merge_CE": 71689,
+              "search_total": 79950,
+              "roofline_floor_search": 72209,
+              "end_to_end": 136950,
+              "x_over_tree": 1.73
+            },
+            "conservative": {
+              "search_fabric": 8261,
+              "search_merge_CE": 142089,
+              "search_total": 150350,
+              "roofline_floor_search": 142609,
+              "end_to_end": 207350,
+              "x_over_tree": 1.15
+            }
+          }
+        },
+        {
+          "W_s": 128,
+          "eps_pct": 0.781,
+          "recall_at_100_delta_pct": -0.781,
+          "roofline_fabric_floor": 520,
+          "variants": {
+            "optimistic": {
+              "search_fabric": 8261,
+              "search_merge_CE": 40978,
+              "search_total": 49239,
+              "roofline_floor_search": 41498,
+              "end_to_end": 106239,
+              "x_over_tree": 2.24
+            },
+            "realistic": {
+              "search_fabric": 8261,
+              "search_merge_CE": 143378,
+              "search_total": 151639,
+              "roofline_floor_search": 143898,
+              "end_to_end": 208639,
+              "x_over_tree": 1.14
+            },
+            "conservative": {
+              "search_fabric": 8261,
+              "search_merge_CE": 284178,
+              "search_total": 292439,
+              "roofline_floor_search": 284698,
+              "end_to_end": 349439,
+              "x_over_tree": 0.68
+            }
+          }
+        },
+        {
+          "W_s": 256,
+          "eps_pct": 0.391,
+          "recall_at_100_delta_pct": -0.391,
+          "roofline_fabric_floor": 520,
+          "variants": {
+            "optimistic": {
+              "search_fabric": 8261,
+              "search_merge_CE": 81956,
+              "search_total": 90217,
+              "roofline_floor_search": 82476,
+              "end_to_end": 147217,
+              "x_over_tree": 1.61
+            },
+            "realistic": {
+              "search_fabric": 8261,
+              "search_merge_CE": 286756,
+              "search_total": 295017,
+              "roofline_floor_search": 287276,
+              "end_to_end": 352017,
+              "x_over_tree": 0.67
+            },
+            "conservative": {
+              "search_fabric": 8261,
+              "search_merge_CE": 568356,
+              "search_total": 576617,
+              "roofline_floor_search": 568876,
+              "end_to_end": 633617,
+              "x_over_tree": 0.37
+            }
+          }
+        },
+        {
+          "W_s": 512,
+          "eps_pct": 0.195,
+          "recall_at_100_delta_pct": -0.195,
+          "roofline_fabric_floor": 1031,
+          "variants": {
+            "optimistic": {
+              "search_fabric": 8261,
+              "search_merge_CE": 163912,
+              "search_total": 172173,
+              "roofline_floor_search": 164943,
+              "end_to_end": 229173,
+              "x_over_tree": 1.04
+            },
+            "realistic": {
+              "search_fabric": 8261,
+              "search_merge_CE": 573512,
+              "search_total": 581773,
+              "roofline_floor_search": 574543,
+              "end_to_end": 638773,
+              "x_over_tree": 0.37
+            },
+            "conservative": {
+              "search_fabric": 8261,
+              "search_merge_CE": 1136712,
+              "search_total": 1144973,
+              "roofline_floor_search": 1137743,
+              "end_to_end": 1201973,
+              "x_over_tree": 0.2
+            }
+          }
+        }
+      ],
+      "baselines": {
+        "binary_24r": {
+          "search": 220195,
+          "end_to_end": 277195,
+          "x_over_tree": 0.86,
+          "exact": true
+        },
+        "radix_K64": {
+          "search_lo": 57600,
+          "search_hi": 63400,
+          "end_to_end_lo": 114600,
+          "end_to_end_hi": 120400,
+          "x_over_tree_lo": 1.97,
+          "x_over_tree_hi": 2.07,
+          "exact": true
+        }
+      }
+    }
+  }
+}

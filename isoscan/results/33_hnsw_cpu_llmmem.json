@@ -1,0 +1,59 @@
+{
+  "measurement": "HNSW CPU single-query latency for fig:breakdown",
+  "index": "/home/caesar/workspace/MAESTRO-CS-ivf-pq-partition/data/ivf_pq_index.faiss",
+  "dataset": {
+    "N": 5000,
+    "D": 384
+  },
+  "query": "IVF coarse centroid 54",
+  "method": "faiss.IndexHNSWFlat",
+  "params": {
+    "threads": 1,
+    "M": 32,
+    "efConstruction": 200,
+    "efSearch": 64,
+    "k": 100,
+    "warmup": 100,
+    "iterations_per_round": 3000,
+    "rounds": 5
+  },
+  "recall_at_100": 1.0,
+  "median_us": 34.728,
+  "rounds": [
+    {
+      "median_us": 34.699,
+      "p25_us": 34.526,
+      "p75_us": 35.123,
+      "min_us": 33.977
+    },
+    {
+      "median_us": 34.728,
+      "p25_us": 34.546,
+      "p75_us": 35.169,
+      "min_us": 33.976
+    },
+    {
+      "median_us": 34.7275,
+      "p25_us": 34.57075,
+      "p75_us": 34.954,
+      "min_us": 34.05
+    },
+    {
+      "median_us": 34.735,
+      "p25_us": 34.582,
+      "p75_us": 34.99625,
+      "min_us": 34.106
+    },
+    {
+      "median_us": 34.782,
+      "p25_us": 34.609,
+      "p75_us": 35.034,
+      "min_us": 34.03
+    }
+  ],
+  "environment": {
+    "hostname": "cer-login-05",
+    "processor": "x86_64",
+    "faiss_version": "1.13.0"
+  }
+}

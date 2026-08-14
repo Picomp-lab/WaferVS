@@ -1,0 +1,25 @@
+// Kernel A: L0 path (scan + affine + top-t). Single PE.
+param N: i16;
+param DO_REDUCE: i16;
+
+const memcpy = @import_module("<memcpy/get_params>", .{ .width = 1, .height = 1 });
+
+layout {
+  @set_rectangle(1, 1);
+  @set_tile_code(0, 0, "pe.csl", .{
+    .memcpy_params = memcpy.get_params(0),
+    .N = N, .DO_REDUCE = DO_REDUCE,
+  });
+  @export_name("sign",   [*]u16, true);
+  @export_name("qp",     [*]u16, true);
+  @export_name("gvec",   [*]f32, true);
+  @export_name("norm2",  [*]f32, true);
+  @export_name("scal",   [*]f32, true);
+  @export_name("rawi",   [*]i16, true);
+  @export_name("d0",     [*]f32, true);
+  @export_name("cand_i", [*]i16, true);
+  @export_name("cand_d", [*]f32, true);
+  @export_name("t0", [*]u16, true); @export_name("t1", [*]u16, true);
+  @export_name("t2", [*]u16, true); @export_name("t3", [*]u16, true);
+  @export_name("compute", fn()void);
+}

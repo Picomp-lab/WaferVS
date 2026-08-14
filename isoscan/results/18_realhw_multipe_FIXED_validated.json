@@ -1,0 +1,66 @@
+{
+  "task": "Bisect and fix why the IsoScan 4x4 e2e cascade produces WRONG results on real Cerebras WSE-3 silicon while bit-exact on the simulator and single-PE compute bit-exact on silicon.",
+  "date": "2026-07-08",
+  "host": "cer-usn-01 (cer-anl-net001-us-sr01). Appliance client 2.7.0 (semver 1.1.1) vs server 3.2.0 (semver 1.20.2), disable_version_check=True.",
+
+  "VERDICT": "ROOT CAUSE FOUND AND FIXED. It is HYPOTHESIS (a) but NOT the scatter/memcpy layout and NOT a version skew: a genuine HOST DATA-LAYOUT bug in the real-hw runner. The kernel's plane() reads `sign` LANE-MAJOR (sign[j*N+i], the folded-in contiguous lane-reduce opt, skill-0006), but run_e2e.py uploaded `sign` VECTOR-MAJOR (plain per_pe reshape). Fix = upload sign transposed to lane-major. 4x4 e2e now BIT-EXACT on silicon.",
+
+  "bisection_evidence": {
+    "PROBE1_scatter_isolation": {
+      "test": "h2d `sign`+`qpkt` exactly as harness, d2h straight back per-PE (NO launch), compare to intended host layout. Ran on REAL silicon.",
+      "result": "scatter_sign_PEs_correct=16/16, qpkt_col0 correct on all 4 rows. sign_all_correct=true.",
+      "conclusion": "The PxP memcpy_h2d SCATTER is CORRECT on the appliance/silicon path. Hypothesis (a)-scatter-layout and hypothesis (b)-version-skew-misencodes-scatter are BOTH FALSIFIED. ROW_MAJOR [py,px] mapping (PE(px,py)<-host row py*P+px) matches WaferLLM's proven convention and lands correctly."
+    },
+    "PROBE2_full_path_integrity": {
+      "test": "Full e2e h2d of all 7 buffers, read every resident buffer back per-PE PRE-launch; then launch; then re-read sign/qpkt/int4 at PE(0,0) POST-launch and read rawi[PE00].",
+      "pre_launch": "ALL 7 buffers (sign,int4,gvec,norm2,sq_norm,scale,qpkt) land bit-correct on every PE. No symbol aliasing / multi-buffer corruption.",
+      "post_launch": "sign00/qpkt00/int400 UNCHANGED (compute does not stomp resident memory). rawi[PE00] WRONG (255/256 mismatch, dev [610,407,398,...]).",
+      "smoking_gun": "Recomputing rawi from the device's OWN (correct, vector-major) sign gives [527,438,525,...] = the reference, but the device produced [610,407,398,...]. => Device has CORRECT inputs but COMPUTES a different rawi => a COMPUTE-LAYOUT mismatch, not a data-path corruption."
+    },
+    "OFFLINE_confirmation_no_wafer": {
+      "test": "numpy: interpret PE0 device memory (host vector-major sign) as the kernel does (LANE-MAJOR: flat index t = lane j=t//N, vector i=t%N).",
+      "result": "predicted rawi first8 = [610,407,398,412,355,470,476,392] == device measured EXACTLY. And uploading sign transposed to lane-major reproduces the reference EXACTLY.",
+      "conclusion": "Bit-for-bit proof of the lane-major/vector-major transpose bug and of the fix, established with ZERO wafer time."
+    }
+  },
+
+  "root_cause": {
+    "kernel_expectation": "pe.csl plane(): dq = mem4d |j,i|{W,N}->qp[p*W+j]; @and16(acc_s[N*W], sign[N*W], dq). The mem4d iterates (j outer over W, i inner over N), so sign flat index j*N+i is treated as LANE j, VECTOR i => `sign` must be LANE-MAJOR [W][N].",
+    "runner_bug": "run_e2e.py (and the stale isoscan/kernels/e2e/harness.py and sift_jitter_eval/sift_harness.py it was derived from) built sign_g = per_pe(d['sign']) = d['sign'].reshape(P*P, N*W) = VECTOR-MAJOR [N][W]. Mismatch => every PE's popcount rawi wrong (plausible magnitudes, right per-PE block ranges) => wrong global top-k.",
+    "why_sim_looked_fine": "The VALIDATED sim harnesses (/home/caesar/.tmp/e2e_cascade_eval/harness_opt.py, sift_scale_eval/e2e/harness_opt.py, e2e_cascade_eval/sift_harness_opt.py) DO transpose: sign_g = d['sign'].reshape(P*P,N,W).transpose(0,2,1).reshape(P*P,N*W). The real-hw runner was cloned from a NON-opt harness and inherited the vector-major upload. So sim==correct-harness, silicon==buggy-harness; nothing to do with sim-vs-appliance memcpy semantics or the 19-version skew.",
+    "not_version_skew": "disable_version_check path is fine; scatter + all h2d land correctly on silicon (Probe1/Probe2). The bug reproduces deterministically and is fixed purely host-side."
+  },
+
+  "fix": {
+    "file": "/home/caesar/.tmp/realhw_debug/run_e2e_fixed.py (copy of run_e2e.py)",
+    "change": "sign_g = d['sign'].reshape(P*P, N, W).transpose(0, 2, 1).reshape(P*P, N*W)   # lane-major, was per_pe(d['sign'])",
+    "one_line": true,
+    "kernel_unchanged": "No kernel edit needed; only the host `sign` upload layout."
+  },
+
+  "VERIFICATION_4x4_e2e_silicon": {
+    "artifact": "/home/caesar/.tmp/realhw_run/e2e/compile_out/cs_89f0a569...tar.gz (kernel_opt2, P=4 N=256 M=8, real SIFT1M q0)",
+    "PASS": true, "ids_set_ok": true, "dists_close": true, "id_sequence_ok": true,
+    "rawi_PE00_bit_exact": true, "per_PE_topS_ids_ok": "16 of 16",
+    "d0_PE00_maxabsdiff": 3.05e-05,
+    "dev_top_equals_ref_top": true,
+    "dev_top3": [[282.1087, 1710], [285.8782, 2837], [287.0665, 2436]],
+    "ref_top3_numpy": [[282.1087, 1710], [285.8782, 2837], [287.0665, 2436]],
+    "on_wafer_cycles_pipeline": 32146,
+    "sim_baseline_cyc": 33386,
+    "silicon_vs_sim_pct": -3.71,
+    "breakdown_cyc": {"multicast_fill": 215, "per_PE_cascade": 28953, "row_merge": 444, "col_merge_plus_drain": 2534},
+    "us_at_measured_753p8MHz": 42.65,
+    "us_at_850MHz": 37.82,
+    "note": "32,146 cyc on silicon is ~3.7% UNDER the cycle-accurate sim's 33,386 -- consistent with the Stage-1 finding that silicon runs the scalar/memory tail slightly faster than the (slightly pessimistic) sim. Correctness verified BEFORE trusting the cycle number."
+  },
+
+  "cluster_citizenship": {
+    "wafer_executes": "Probe1 (silicon, ~60s), Probe2 (silicon, ~80s), fixed e2e (silicon, ~70s). One at a time, all tiny.",
+    "appliance_sim_attempt": "One appliance simulator=True run produced no PROBE output (silently unproductive, ~5min compile job); abandoned in favor of driving silicon in the foreground.",
+    "jobs_left_running": 0,
+    "cleanup_verified": "csctl get jobs => CLEAN: no caesar jobs."
+  },
+
+  "deliverable_summary": "Bug localized by measurement (not guessing): Probe1 proved the scatter is correct on silicon; Probe2 proved all h2d land correctly and compute doesn't stomp memory, but rawi is wrong from correct inputs; offline numpy pinned it to a lane-major vs vector-major `sign` upload mismatch. One-line host fix (transpose sign to lane-major). 4x4 e2e now BIT-EXACT vs numpy on real WSE-3 silicon at 32,146 cycles."
+}

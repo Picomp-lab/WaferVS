@@ -1,0 +1,46 @@
+{
+    "compile_jobs": [
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-mfsuqlous4nluaasp3sxg6",
+            "workflow_id": "wflow-cyh4e3x7pjbabhkrwo2z347tmq",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-mfsuqlous4nluaasp3sxg6",
+            "start_time": "2026-07-28T21:51:53Z"
+        },
+        {
+            "namespace": "job-operator",
+            "id": "wsjob-clq35o7fuvrglwk8kaizkh",
+            "workflow_id": "wflow-hnoa4jacbreitmynpeqzi42zpy",
+            "log_path": "/n1/wsjob/workdir/job-operator/wsjob-clq35o7fuvrglwk8kaizkh",
+            "start_time": "2026-07-28T22:13:13Z",
+            "scheduled_time": "2026-07-28T22:13:33Z",
+            "software_versions": {
+                "appliance-client": "2.10.0",
+                "cbcore": "2.10.0-202602281136-11-32008fd8",
+                "cluster-server": "3.2.1-202605191112-863-addb76f2+addb76f210",
+                "job-operator": "3.2.1-202605191112-863-addb76f2+addb76f210"
+            },
+            "systems": [
+                "cer-anl-wse001-cs-sy02",
+                "cer-anl-wse001-cs-sy01",
+                "cer-anl-wse002-cs-sy01",
+                "cer-anl-wse002-cs-sy02"
+            ],
+            "system_versions": {
+                "cer-anl-wse001-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse001-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy01": {
+                    "execmode": "WEIGHT_STREAMING"
+                },
+                "cer-anl-wse002-cs-sy02": {
+                    "execmode": "WEIGHT_STREAMING"
+                }
+            },
+            "coordinator_ip_port": "10.125.8.109:9000"
+        }
+    ]
+}

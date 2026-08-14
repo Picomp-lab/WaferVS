@@ -1,0 +1,26 @@
+// L0 scan microbenchmark: single PE, N_pe resident 128-bit sign vectors,
+// 4 register-resident 128-bit query bit-planes. Core op = 128-bit AND + 128-bit
+// popcount per (vector, plane), amortized over all vectors via a broadcast DSD.
+param N: i16;     // N_pe: number of resident vectors
+param REP: i16;   // repeat the whole 4-plane scan REP times
+param MODE: i16;  // 0 full, 1 and-only, 2 popcnt-only (to amortize launch overhead)
+
+const memcpy = @import_module("<memcpy/get_params>", .{ .width = 1, .height = 1 });
+
+layout {
+  @set_rectangle(1, 1);
+  @set_tile_code(0, 0, "pe.csl", .{
+    .memcpy_params = memcpy.get_params(0),
+    .N = N, .REP = REP, .MODE = MODE,
+  });
+  @export_name("acc",  [*]u16, true);   // 4*N*8 popcount accumulators
+  @export_name("sign", [*]u16, true);   // N*8 sign words (host writes)
+  @export_name("qp",   [*]u16, true);   // 32 query words (host writes)
+  @export_name("core_start", [*]u16, true);
+  @export_name("core_finish",[*]u16, true);
+  @export_name("tail_start", [*]u16, true);
+  @export_name("tail_finish",[*]u16, true);
+  @export_name("dist", [*]u16, true);   // per-vector L0 weighted distance (tail)
+  @export_name("dsum", [*]f16, true);   // fp16 affine checksum
+  @export_name("compute", fn()void);
+}

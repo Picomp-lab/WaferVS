@@ -1,0 +1,64 @@
+{
+  "measurement": "WSE-3 L0 vector-search scan inner-op cost (popcount loop)",
+  "arch": "wse3",
+  "sdk": "Cerebras-SDK-1.4.0-202505230211",
+  "sim": "cycle-accurate (cer-usn-01, singularity SIF)",
+  "compile_flags": "--arch=wse3 --memcpy --channels=1 --width-west-buf=0 --width-east-buf=0",
+  "op_definition": "per (vector, plane): 128-bit AND + 128-bit popcount. 128 bits = 8x u16 lanes. Amortized over all N vectors via one long DSD op per plane, query broadcast with a 2D (mem4d) stride-0 tensor_access. 4 per-plane popcount accumulators; (1<<b) weighting + lane-reduce done in a separate tail.",
+
+  "native_popcount": {
+    "exists": true,
+    "builtin": "@popcnt",
+    "form": "vectorized SIMD-DSD, 2-operand @popcnt(dest_dsd, src_dsd); per-lane 16-bit population count",
+    "verified": "probe: @popcnt of {0xFF00,0x0F0F,0x1234,0x00AA} -> {8,8,5,4} exact",
+    "also_present": ["@and16","@or16","@xor16","@sar16 (shift-arith-right)","@slr16 (shift-LOGICAL-RIGHT)","@add16","@sub16","@clz","@ctz","@mov16","@mov32"],
+    "no_left_shift": "NO integer left-shift builtin exists (only right shifts). The (1<<b) plane weight must be folded outside the SIMD inner loop (scalar combine at the end).",
+    "simd_width_16bit": "and16/or16/xor16/add16 run at 4x u16 lanes/cycle (64-bit datapath). @popcnt runs at only 1x u16 lane/cycle (NOT on the wide path)."
+  },
+
+  "measured_cyc_per_vector_plane": {
+    "full_L0_and16_plus_popcnt": {"slope_cyc_per_op": 10.0, "intercept_cyc": 113, "R2": 1.0},
+    "and16_only":  {"slope_cyc_per_op": 2.0, "intercept_cyc": 61, "R2": 1.0, "note": "0.25 cyc/16b-lane = 4 lanes/cyc = PEAK"},
+    "popcnt_only": {"slope_cyc_per_op": 8.0, "intercept_cyc": 69, "R2": 1.0, "note": "1.0 cyc/16b-lane = 1 lane/cyc = 4x slower than and16; this is the bottleneck"},
+    "method": "linear fit of CORE cycles vs ops=N*4 over N in {56,112,224,448}; all fits exactly linear (consecutive-point slopes identical)."
+  },
+
+  "raw_core_cycles": {
+    "full_MODE0":  {"N56_ops224": 2353, "N112_ops448": 4593, "N224_ops896": 9073, "N448_ops1792": 18033, "verify": "PASS all (dist==numpy weighted popcount)"},
+    "and_MODE1":   {"N56": 509, "N112": 957, "N224": 1853, "N448": 3645},
+    "popcnt_MODE2":{"N56": 1861, "N112": 3653, "N224": 7237, "N448": 14405}
+  },
+
+  "headline": {
+    "cyc_per_vector_plane": 10.06,
+    "total_L0_core_cyc_N448_B4": 18033,
+    "ops": 1792,
+    "design_assumed_cyc_per_op": 2.0,
+    "over_budget_factor_vs_assumption": 5.03
+  },
+
+  "tail_reduce_affine": {
+    "note": "per-vector 8-lane horizontal reduce + (1<<b) weighted combine + 2 fp16 affine ops, implemented as a SCALAR loop (naive).",
+    "measured_scalar_cyc_N448": 120984,
+    "caveat": "This naive scalar reduction is NOT representative and is itself budget-breaking; it can be vectorized with strided DSD reductions, but even a vectorized tail is > 0 and stacks ON TOP of the 18033 core. Core alone already blows the budget."
+  },
+
+  "fallback_lut": {
+    "needed": false,
+    "reason": "native @popcnt exists. A 16-entry nibble-LUT is NOT competitive on SIMD: the CSL builtin set has NO gather/shuffle op, so a SIMD table lookup is not expressible; a scalar per-nibble LUT runs at scalar-loop rates (~like the 121k tail). SWAR popcount (shift+mask+add) needs ~11 SIMD ops (~22 cyc/vec*plane) vs native 8. So native @popcnt at 1 lane/cyc is already the best available popcount primitive."
+  },
+
+  "clock": {
+    "sdk_states_frequency": false,
+    "note": "SDK/docs give no clock; hardware_specs.json explicitly treats cycle counts as clock-INDEPENDENT. Design assumes ~1 GHz. Cycle numbers here are clock-independent; at 1 GHz, 1 cyc = 1 ns."
+  },
+
+  "end_to_end": {
+    "formula": "fabric 5534 + L0_core + ~500",
+    "L0_core_measured": 18033,
+    "total_cyc": 24067,
+    "us_at_1GHz": 24.07,
+    "budget_us": 10.0,
+    "verdict": "BUDGET BLOWN: L0 core alone is 18,033 cyc (~18 us @1GHz) vs the 3,584 cyc the <10us claim needed. End-to-end ~24 us, 2.4x over. The 2 cyc/op assumption is BELOW the ISA floor: 128-bit AND + 128-bit popcount = 16 u16 lane-ops; even at peak 4 lanes/cyc the floor is ~4 cyc/op, and @popcnt only does 1 lane/cyc so the real floor is 10 cyc/op."
+  }
+}

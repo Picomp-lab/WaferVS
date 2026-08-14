@@ -1,0 +1,146 @@
+// Kernel A: single-PE L0 path of the precision cascade (design §5.1-5.3), WSE-3.
+//   L0 scan  : per (vector,plane) 128-bit AND + popcount, VECTORIZED lane-reduce
+//              + (1<<b) weight -> integer rawi[i] (exact weighted-popcount L0 dist).
+//   affine   : rawi -> d0[i] = norm^2 - 2*qnorm*norm*inv_ip*(A*rawi + C)   (fp32)
+//   top-t    : streaming top-t (t smallest d0), data-dependent (honest scalar).
+// L0 core cyc isolated via DO_REDUCE=0 (reduce+weight gated off). No chunking:
+// no int4 co-resident here, so acc_s spans all N (matches the L0 microbench).
+param memcpy_params: comptime_struct;
+param N: i16;
+param DO_REDUCE: i16;   // 1 = full L0->d0->topt; 0 = and16+popcnt only (L0 core)
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const tsc = @import_module("<time>");
+
+const W: i16 = 8;
+const T: i16 = 8;
+const A_AFF: f32 = 0.015625;   // 1/64  (RaBitQ affine placeholder; [VERIFY])
+const C_AFF: f32 = -1.0;
+const MAGIC_HI: u16 = 0x4B00;  // high half of 0x4B000000 = 8388608.0f
+const MAGIC_F:  f32 = 8388608.0;
+// OPT 2: fold magic-subtract into the affine fmac.  A*(dbf - MAGIC) + C == A*dbf + C2.
+const C_AFF2: f32 = C_AFF - A_AFF * MAGIC_F;   // -1 - (1/64)*2^23 = -131073.0
+var caff2: [1]f32 = @constants([1]f32, C_AFF2);
+
+var abits: [2*N]u16 = @constants([2*N]u16, 0);  // interleaved f32 halves for magic convert
+var sign: [N*W]u16 = @constants([N*W]u16, 0);
+var qp:   [4*W]u16 = @constants([4*W]u16, 0);
+var gvec:  [N]f32  = @constants([N]f32, 0.0);       // norm*inv_ip (query-independent)
+var norm2: [N]f32  = @constants([N]f32, 0.0);       // norm^2       (query-independent)
+var scal:  [4]f32  = @constants([4]f32, 0.0);       // {K=2*qnorm, _, _, _}
+
+var acc_s: [N*W]u16 = @constants([N*W]u16, 0);
+var red:   [N]u16   = @constants([N]u16, 0);
+var rawi:  [N]i16   = @constants([N]i16, 0);
+var d0:    [N]f32   = @constants([N]f32, 0.0);
+
+var cand_d:[T]f32   = @constants([T]f32, 0.0);
+var cand_i:[T]i16   = @constants([T]i16, 0);
+
+var t0:[3]u16; var t1:[3]u16; var t2:[3]u16; var t3:[3]u16;
+
+var p_sign:[*]u16=&sign; var p_qp:[*]u16=&qp; var p_g:[*]f32=&gvec;
+var p_n2:[*]f32=&norm2; var p_scal:[*]f32=&scal;
+var p_rawi:[*]i16=&rawi; var p_d0:[*]f32=&d0;
+var p_ci:[*]i16=&cand_i; var p_cd:[*]f32=&cand_d;
+var pt0:[*]u16=&t0; var pt1:[*]u16=&t1; var pt2:[*]u16=&t2; var pt3:[*]u16=&t3;
+
+// LANE-MAJOR reduce: acc_s / sign laid out [W lanes][N vectors]; lane j block = acc_s[j*N..].
+// red[i] = sum_j acc_s[j*N+i] is a CONTIGUOUS tree of 7 mem1d @add16s (peak 4 lanes/cyc),
+// vs the old stride-8 4d DSDs (below peak). Then rawi += (1<<pw)*red (exact).
+fn reduce_weight(pw: i16) void {
+  const d0b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[0*N + i] });
+  const d1b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[1*N + i] });
+  const d2b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[2*N + i] });
+  const d3b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[3*N + i] });
+  const d4b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[4*N + i] });
+  const d5b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[5*N + i] });
+  const d6b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[6*N + i] });
+  const d7b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[7*N + i] });
+  @add16(d0b, d0b, d4b);
+  @add16(d1b, d1b, d5b);
+  @add16(d2b, d2b, d6b);
+  @add16(d3b, d3b, d7b);
+  @add16(d0b, d0b, d2b);
+  @add16(d1b, d1b, d3b);
+  const dred = @get_dsd(mem1d_dsd, .{ .base_address = &red, .extent = N });
+  @add16(dred, d0b, d1b);
+  var b: i16 = 0;
+  while (b < pw) : (b += 1) { @add16(dred, dred, dred); }
+  const draw = @get_dsd(mem1d_dsd, .{ .base_address = &rawi, .extent = N });
+  @add16(draw, draw, dred);
+}
+
+fn plane(comptime p: i16) void {
+  // acc_s / sign are LANE-MAJOR [W][N]: element [lane j][vector i] at index j*N+i.
+  // AND stays contiguous mem1d; qp[p*W+j] broadcasts over the N inner vectors.
+  const dacc = @get_dsd(mem1d_dsd, .{ .base_address = &acc_s, .extent = N*W });
+  const dsign = @get_dsd(mem1d_dsd, .{ .base_address = &sign, .extent = N*W });
+  const dq = @get_dsd(mem4d_dsd, .{ .tensor_access = |j,i|{W,N} -> qp[p*W + j] });
+  @and16(dacc, dsign, dq); @popcnt(dacc, dacc);
+  if (DO_REDUCE != 0) { reduce_weight(p); }
+}
+
+fn compute() void {
+  tsc.enable_tsc();
+
+  // OPT 1: high u16 halves of abits are ALWAYS 0x4B00 (query-independent).
+  // Write them ONCE here, OUTSIDE the timed affine window; per query only the
+  // low-half stride-2 write (@mov16 to even lanes) touches abits, never the odds.
+  const dhi_init = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> abits[2*i+1] });
+  @mov16(dhi_init, MAGIC_HI);
+
+  tsc.get_timestamp(&t0);
+  plane(0); plane(1); plane(2); plane(3);
+  tsc.get_timestamp(&t1);
+
+  // vectorized fp32 affine:  d0 = norm2 - K * g * (A*rawf + C)
+  const K: f32 = scal[0];
+  const drawi = @get_dsd(mem1d_dsd, .{ .base_address = &rawi, .extent = N });
+  const dd0   = @get_dsd(mem1d_dsd, .{ .base_address = &d0,   .extent = N });
+  const dg    = @get_dsd(mem1d_dsd, .{ .base_address = &gvec, .extent = N });
+  const dn2   = @get_dsd(mem1d_dsd, .{ .base_address = &norm2,.extent = N });
+  // VECTORIZED int->float via magic-number bitcast (replaces the scalar loop).
+  // rawi in [0, ~1920] fits the low 16 bits: f32 = bitcast(0x4B000000 | rawi) - 2^23.
+  const dlo = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> abits[2*i] });
+  const dc2 = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> caff2[0] });  // broadcast C2
+  const draw_u = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]u16, &rawi), .extent = N });
+  @mov16(dlo, draw_u);         // low half = rawi (high halves preset at init, OPT 1)
+  const dbf = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]f32, &abits), .extent = N });
+  @fmacs(dd0, dc2, dbf, A_AFF);// d0 = C2 + A*dbf = A*rawf + C = ip  (OPT 2: 1 pass vs 3)
+  @fmuls(dd0, dd0, dg);        // d0 = g * ip           (vector*vector)
+  @fmuls(dd0, dd0, K);         // d0 = K * g * ip
+  @fsubs(dd0, dn2, dd0);       // d0 = norm2 - K*g*ip
+  tsc.get_timestamp(&t2);
+
+  var thr: f32 = 3.0e38;
+  var kk: i16 = 0;
+  while (kk < T) : (kk += 1) { cand_d[kk] = 3.0e38; cand_i[kk] = -1; }
+  var ii: i16 = 0;
+  while (ii < N) : (ii += 1) {
+    const dv: f32 = d0[ii];
+    if (dv < thr) {
+      var k: i16 = T - 1;
+      while (k > 0) {
+        if (cand_d[k-1] > dv) { cand_d[k] = cand_d[k-1]; cand_i[k] = cand_i[k-1]; k -= 1; }
+        else { break; }
+      }
+      cand_d[k] = dv; cand_i[k] = ii;
+      thr = cand_d[T-1];
+    }
+  }
+  tsc.get_timestamp(&t3);
+
+  sys_mod.unblock_cmd_stream();
+}
+
+comptime {
+  @export_symbol(p_sign, "sign");   @export_symbol(p_qp, "qp");
+  @export_symbol(p_g, "gvec");      @export_symbol(p_n2, "norm2");
+  @export_symbol(p_scal, "scal");
+  @export_symbol(p_rawi, "rawi");   @export_symbol(p_d0, "d0");
+  @export_symbol(p_ci, "cand_i");   @export_symbol(p_cd, "cand_d");
+  @export_symbol(pt0,"t0"); @export_symbol(pt1,"t1");
+  @export_symbol(pt2,"t2"); @export_symbol(pt3,"t3");
+  @export_symbol(compute);
+}

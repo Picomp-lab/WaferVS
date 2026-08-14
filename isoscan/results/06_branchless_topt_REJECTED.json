@@ -1,0 +1,52 @@
+{
+  "task": "Branchless constant-time top-t for IsoScan cascade L0 path (WSE-3, single-PE, N=448, T=8)",
+  "kernel_baseline": "/home/caesar/.tmp/cascade_eval/cascade_magic3/src/pe.csl (streaming data-dependent insert)",
+  "kernel_branchless": "/home/caesar/.tmp/cascade_eval/cascade_magic4/src/pe.csl (sign-bit-mask conditional-swap bubble insert)",
+
+  "native_select_probe": {
+    "has_native_select_or_cmov": false,
+    "builtins_available": "Full CSL builtin list checked (csl.vim syntax + SDK grep). NO @select/@cmov/@fcmp/@mux. NO @fmins. Only @fmaxs/@fmaxh (float MAX; min must be done via negation: -max(-a,-b)). Integer @and/@or/@xor and shift operator >> exist; @sar is NOT a real builtin (listed in vim but rejected by cslc).",
+    "branchless_idiom_used": "Arithmetic sign-bit mask: mask = @bitcast(i32, carry-slot) >> 31  (all-ones iff carry<slot). Then XOR conditional-swap on f32 bit-pattern (value) and i16 (index) sharing the same mask. Fully branch-free, constant work = exactly T=8 compare-swaps per element."
+  },
+
+  "correctness_bit_exact": {
+    "status": "PASS",
+    "gen_deterministic": {"topt_set": true, "rawi_exact": true, "device_topt": [29,37,118,142,162,273,362,416], "ref_topt": [29,37,118,142,162,273,362,416]},
+    "real_queries_all_pass": true,
+    "note": "topt_set==True and device_topt==ref_topt (numpy argsort stable) on gen() AND all 5 real SIFT1M queries. Tie-break matches baseline (strict <, equal->+0.0->no swap->lower index kept)."
+  },
+
+  "speed_top_t_cyc": {
+    "baseline_gen": 10725,
+    "branchless_gen": 65906,
+    "regression_factor": 6.14,
+    "per_element": {"baseline_cyc_per_elem": 23.9, "branchless_cyc_per_elem": 147.1, "branchless_cyc_per_slot": 18.4},
+    "note": "Latency-bound: 8 serially-dependent compare-swaps per element on a single-issue scalar CE. Tried register-resident manual unroll (c0..c7/j0..j7) -> 70839 (WORSE, spills); the @for-loop version (65906) is best. No native predication to accelerate it."
+  },
+
+  "jitter_real_queries_top_t_cyc": {
+    "queries": [0,1,2,3,4],
+    "baseline": {"q0":12257,"q1":11906,"q2":10608,"q3":12046,"q4":10980,
+                 "min":10608,"max":12257,"spread_max_minus_min":1649,"mean":11559.4,"jitter_pct_of_mean":14.3},
+    "branchless": {"q0":65906,"q1":65906,"q2":65906,"q3":65906,"q4":65906,
+                   "min":65906,"max":65906,"spread_max_minus_min":0,"jitter_pct_of_mean":0.0},
+    "finding": "Baseline per-query top-t jitter on REAL SIFT1M queries is ~14% (1649 cyc), materially larger than the ~1-2% previously assumed. Branchless version is PERFECTLY constant: 0 cyc spread across all queries."
+  },
+
+  "cascade_total_cyc": {
+    "baseline_cascade": 41540,
+    "branchless_cascade_est": 96721,
+    "delta": 55181,
+    "factor": 2.33,
+    "derivation": "41540 - 10725 (baseline top_t) + 65906 (branchless top_t). Branchless top_t becomes the single dominant term (> L0_scan 22425)."
+  },
+
+  "verdict": {
+    "class": "SPEED-FOR-JITTER TRADEOFF (design choice), NOT a net win",
+    "recommendation": "KEEP the data-dependent baseline for throughput. Adopt branchless ONLY if deterministic per-query latency (jitter=0) is a HARD product requirement (latency SLA / constant-time security).",
+    "rationale": "Branchless delivers exactly what it promises: bit-exact results and 0-cycle jitter. But the cost is 6.1x on the top-t stage and 2.33x on the whole cascade, to remove only ~1649 cyc (14%) of jitter. On this scalar ISA there is no native select/predication, so every element must pay T=8 full compare-swaps with no cheap-skip path -> the trade is steeply unfavorable unless determinism is mandatory.",
+    "honest_note": "The task asked to measure BOTH sides and not assume branchless is faster. It is NOT faster; it is 6x slower. The value it buys is determinism, and the baseline's real jitter (14%) is bigger than believed."
+  },
+
+  "skills_used": ["csl-assistant retrieve_skill (top-k/reduction)", "csl-assistant retrieve_examples (select/min-max/@fmaxs)", "csl-performance-optimization (stop criterion / measure both sides)", "verification-before-completion (bit-exact gate before trusting cycles)", "systematic-debugging (@sar->>> fix, undefined->0 fix)"]
+}

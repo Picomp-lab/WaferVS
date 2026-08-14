@@ -1,0 +1,38 @@
+{
+  "mode": "SIMULATOR_CALIBRATED_ESTIMATE",
+  "kernel": "replicated_optimized_dimension_cascade_radix_streaming_merge",
+  "dataset": "sift",
+  "D": 128,
+  "P": 62,
+  "N_pe": 264,
+  "M": 100,
+  "fabric_dimensions": {
+    "width": 762,
+    "height": 1172,
+    "application_width": 755,
+    "application_height": 1170
+  },
+  "replica_grid": {
+    "columns": 12,
+    "rows": 18,
+    "engine_count": 216
+  },
+  "cycles": {
+    "cascade_real_hardware_anchor": 22652,
+    "merge_simulator_calibrated_midpoint": 27298,
+    "serial_query_total": 49950
+  },
+  "latency_us_at_850MHz": 58.76470588235294,
+  "single_engine_pipelined_qps_at_850MHz": 31137.812293940948,
+  "full_wafer_qps_at_850MHz": 6725767.455491245,
+  "full_wafer_execution_measured": false,
+  "validation": {
+    "two_replica_real_hardware": "results/50_replicated_sift1m_p63_rx2_realhw.json",
+    "four_replica_cycle_simulator": "results/53_replicated_sift_p4_rx4_bulk_load_sim.json",
+    "merge_measurement_and_calibration": "results/33_merge_combined_MEASURED.json",
+    "tree2d_cycle_simulator": "results/39_tree2d_p63_m100_sim.json",
+    "tree2d_real_hardware": "results/43_tree2d_p63_m100_realhw.json",
+    "tree2d_simulator_over_hardware_percent": 9.701241321270771
+  },
+  "note": "The 216-engine rate is a simulator-calibrated full-wafer estimate, not a full-die silicon measurement. Real hardware validates two independent SIFT1M engines; the cycle simulator validates four independent engines and linear replica scaling."
+}

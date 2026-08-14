@@ -1,0 +1,71 @@
+{
+  "measurement": "Two micro-optimizations on the already-working vectorized magic-number int->float in the IsoScan cascade (Kernel A affine + Kernel B L1 int4 dequant), single-PE WSE-3 cycle-accurate sim, N_pe=448, D=128, t=8, s=2, seed 20260703. Compared against RESULTS_magic.json.",
+  "arch": "wse3",
+  "sdk": "Cerebras-SDK-1.4.0-202505230211",
+  "compile_flags": "--arch=wse3 --memcpy --channels=1 --width-west-buf=0 --width-east-buf=0 --fabric-dims=8,3 --fabric-offsets=4,1",
+  "kernel_dir": "/home/caesar/.tmp/cascade_eval/cascade_magic2 (src/=Kernel A OPT1+2, src_l1/=Kernel B OPT1; isolation variants src_o1/=OPT1-only, src_o2/=OPT2-only). Pristine baseline preserved at .../cascade_magic.",
+  "host": "cer-usn-01 (NFS-shared home, singularity SDK)",
+
+  "the_two_opts": {
+    "OPT1_hoist_constant_high_half": "The high u16 halves of the interleaved magic buffer are ALWAYS 0x4B00 (query-independent). Baseline rewrote them every query via @mov16(dhi, MAGIC_HI). Now written ONCE before the timed window; per query only the low-half stride-2 write @mov16(dlo, rawi) touches the buffer (even lanes only, never clobbers the odd/high lanes). Kills one of the two stride-2 writes per query.",
+    "OPT2_fold_subtract_into_fmac": "A*(dbf - MAGIC) + C == A*dbf + C2 with C2 = C - A*MAGIC precomputed at COMPILE TIME (C_AFF2 = -1 - (1/64)*2^23 = -131073.0, held in a 1-elem buffer read as a broadcast DSD). The 3 vector passes fsubs+fmuls+fadds collapse to a single @fmacs(dd0, dc2, dbf, A_AFF) => dd0 = C2 + dbf*A. @fmacs semantics confirmed from SDK gemv tutorial: @fmacs(dest, src0, src1, scalar) = src0 + src1*scalar.",
+    "reference_source": "/home/caesar/workspace/CompressWSE/.../compression_prefix.csl folds its scale into @fmacs (quantization_lorenzo) and keeps its magic contiguous."
+  },
+
+  "bit_exactness_argument_OPT2": "dbf = 2^23 + rawi is exact (rawi < 2^16, sum < 2^24). A=2^-6 so A*dbf is an exact exponent shift = 2^17 + rawi/64, exactly representable (ULP at 2^17 == 2^-6 == resolution of rawi/64). +C2 = -131073 gives exactly rawi/64 - 1, the SAME value the baseline fsubs->fmuls->fadds produced. Verified empirically: d0 device head and d0_maxabsdiff are IDENTICAL to baseline in every isolation run.",
+
+  "affine_stage_cyc": {
+    "baseline": 2556,
+    "opt1_only": 2436,
+    "opt2_only": 2435,
+    "opt1_plus_opt2": 2317,
+    "delta_opt1": -120,
+    "delta_opt2": -121,
+    "delta_both": -239,
+    "additive": true,
+    "note": "Each opt independently saves ~120 cyc and they are additive (120+121~=239). Neither is a wash. Savings per removed vector pass are ~120 (not ~448) because the affine DSD passes pipeline/overlap heavily -- a removed stride-2 mov16 or fused pass only saves its non-overlapped marginal, not a full traversal."
+  },
+
+  "l1_stage_cyc": {
+    "baseline": 5959,
+    "opt1_hoist": 5656,
+    "delta": -303,
+    "note": "OPT1 pattern DOES apply to Kernel B: cand_dot() wrote @mov16(chi, MAGIC_HI) on every one of the 8 candidate calls; hoisted to a single write before the timed loop. ~38 cyc saved per removed 128-elem stride-2 write x 8 candidates = 303. OPT2 (fmac fold) does NOT cleanly apply to L1: its convert feeds a vector*vector @fmuls(codesf, qrotpm) (no scalar/const add to absorb the -MAGIC into), so it was left alone to preserve bit-exactness."
+  },
+
+  "cascade_total_cyc": {
+    "convention": "L0(scan+reduce)=26617 + affine + top_t=11144 + L1  (L0 and top_t unchanged; measured L0=26619, top_t=11144 this run, within sim variance)",
+    "baseline_magic": 46276,
+    "opt": 45734,
+    "saved": 542,
+    "saved_from_affine": 239,
+    "saved_from_L1": 303,
+    "speedup_vs_original_scalar_73537": 1.608,
+    "speedup_vs_baseline_magic": 1.012,
+    "note": "Whole-cascade impact is small (~1.2%) because affine (5.5%) and L1 (12.9%) are minor slices; the dominators remain the popcount ISA floor L0 (~57%) and data-dependent top-t (~24%), neither an int->float problem. But every targeted stage improved and correctness is preserved."
+  },
+
+  "correctness": {
+    "status": "BIT-EXACT PRESERVED",
+    "rawi_exact": true,
+    "topt_set_exact": true,
+    "device_topt": [29, 37, 118, 142, 162, 273, 362, 416],
+    "ref_topt": [29, 37, 118, 142, 162, 273, 362, 416],
+    "d0_maxabsdiff_vs_fp32ref": 3.814697265625e-06,
+    "d0_maxabsdiff_note": "IDENTICAL to the baseline magic kernel (fp32 rounding in the g*K multiply chain, NOT the convert; convert itself is exact). d0 device head [-14.015,-20.475,-31.292,-13.905] matches baseline exactly.",
+    "l1_out_i": [162, 142], "l1_ref_out_i": [162, 142],
+    "l1_out_d": [61.7505, 62.2646], "l1_ref_out_d": [61.7505, 62.2646]
+  },
+
+  "convert_cyc_per_elem": {
+    "affine_whole_stage": {"baseline": 5.71, "opt": 5.17},
+    "convert_inclusive_portion_est": {"baseline": 4.59, "opt": 4.06,
+      "method": "affine minus the ~500-cyc fp32 g/K/norm2 arithmetic tail that predates the magic trick (same convention as RESULTS_magic's 4.6 estimate), /448."},
+    "honest_note": "The int->float 'convert' is no longer a cleanly separable cost after OPT2: the bias subtract is now FUSED into the affine's @fmacs (which also does the A-scale and C-bias), so it costs zero marginal passes. The only convert-specific vector op left is the single stride-2 low-half @mov16(dlo). We eliminated the 2nd stride-2 write (OPT1) and the standalone subtract pass (OPT2), moving toward the ~3 cyc/elem theoretical. Reaching exactly 3 would require storing rawi already interleaved into the f32 buffer (no stride-2 write at all) -- out of scope here.",
+    "baseline_ref": 4.6, "theoretical": 3.0
+  },
+
+  "opt_helped": {"OPT1_kernelA": true, "OPT2_kernelA": true, "OPT1_kernelB_L1": true, "OPT2_kernelB_L1": "not applicable (vector*vector, nothing to fuse)", "any_wash": false},
+
+  "PASS": true
+}

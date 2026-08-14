@@ -1,0 +1,182 @@
+{
+ "config": {
+  "N": 5000,
+  "D": 384,
+  "R": 32,
+  "metric": "sqeuclidean(L2)",
+  "k": 16,
+  "batch": 1,
+  "graph_source": "ours",
+  "dtype": [
+   "f16",
+   "f32"
+  ]
+ },
+ "env": {
+  "gpu_name": "NVIDIA H100",
+  "cuvs_version": "26.06.00",
+  "cupy_version": "14.1.1",
+  "cuda_runtime": 12090,
+  "cuda_driver": 13010
+ },
+ "points": [
+  {
+   "target_recall": 0.8125,
+   "target_tag": "low",
+   "dtype": "f16",
+   "graph_source": "ours",
+   "itopk_size": 32,
+   "search_width": 2,
+   "max_iterations": 0,
+   "algo": "multi_cta",
+   "recall16_measured": 0.8125,
+   "latency_us_p50_resident": 234.72000658512115,
+   "latency_us_p90_resident": 236.67199909687042,
+   "latency_us_with_transfer": 279.4312313199043,
+   "selected_by": "lowest_measured_latency_among_closest_recall",
+   "latency_by_algo_us": {
+    "multi_cta": 234.53,
+    "single_cta": 390.72
+   }
+  },
+  {
+   "target_recall": 0.9375,
+   "target_tag": "iso",
+   "dtype": "f16",
+   "graph_source": "ours",
+   "itopk_size": 96,
+   "search_width": 1,
+   "max_iterations": 0,
+   "algo": "multi_cta",
+   "recall16_measured": 0.9375,
+   "latency_us_p50_resident": 245.63199281692505,
+   "latency_us_p90_resident": 250.0160038471222,
+   "latency_us_with_transfer": 290.35937041044235,
+   "selected_by": "lowest_measured_latency_among_closest_recall",
+   "latency_by_algo_us": {
+    "multi_cta": 245.34,
+    "single_cta": 300.0
+   }
+  },
+  {
+   "target_recall": 1.0,
+   "target_tag": "high",
+   "dtype": "f16",
+   "graph_source": "ours",
+   "itopk_size": 256,
+   "search_width": 2,
+   "max_iterations": 0,
+   "algo": "multi_cta",
+   "recall16_measured": 1.0,
+   "latency_us_p50_resident": 263.96799087524414,
+   "latency_us_p90_resident": 267.90401339530945,
+   "latency_us_with_transfer": 307.3783591389656,
+   "selected_by": "lowest_measured_latency_among_closest_recall",
+   "latency_by_algo_us": {
+    "multi_cta": 263.9,
+    "single_cta": 564.26
+   }
+  },
+  {
+   "target_recall": 0.8125,
+   "target_tag": "low",
+   "dtype": "f32",
+   "graph_source": "ours",
+   "itopk_size": 48,
+   "search_width": 4,
+   "max_iterations": 0,
+   "algo": "single_cta",
+   "recall16_measured": 0.75,
+   "latency_us_p50_resident": 191.3599967956543,
+   "latency_us_p90_resident": 192.83199310302734,
+   "latency_us_with_transfer": 234.04695093631744,
+   "selected_by": "lowest_measured_latency_among_closest_recall",
+   "latency_by_algo_us": {
+    "single_cta": 191.33,
+    "multi_cta": 227.26
+   }
+  },
+  {
+   "target_recall": 0.9375,
+   "target_tag": "iso",
+   "dtype": "f32",
+   "graph_source": "ours",
+   "itopk_size": 96,
+   "search_width": 1,
+   "max_iterations": 0,
+   "algo": "multi_cta",
+   "recall16_measured": 0.9375,
+   "latency_us_p50_resident": 241.37599766254425,
+   "latency_us_p90_resident": 246.0480034351349,
+   "latency_us_with_transfer": 285.3143960237503,
+   "selected_by": "lowest_measured_latency_among_closest_recall",
+   "latency_by_algo_us": {
+    "multi_cta": 241.06,
+    "single_cta": 304.99
+   }
+  },
+  {
+   "target_recall": 1.0,
+   "target_tag": "high",
+   "dtype": "f32",
+   "graph_source": "ours",
+   "itopk_size": 192,
+   "search_width": 1,
+   "max_iterations": 0,
+   "algo": "multi_cta",
+   "recall16_measured": 1.0,
+   "latency_us_p50_resident": 258.8160037994385,
+   "latency_us_p90_resident": 263.90400528907776,
+   "latency_us_with_transfer": 302.1629527211189,
+   "selected_by": "lowest_measured_latency_among_closest_recall",
+   "latency_by_algo_us": {
+    "multi_cta": 258.56,
+    "single_cta": 567.74
+   }
+  }
+ ],
+ "nsys": {
+  "kernels_per_query": 3.0,
+  "fused": true,
+  "main_search_kernel": "search_multi_cta",
+  "main_search_kernel_us": 178.712,
+  "kernels": [
+   {
+    "name": "search_multi_cta",
+    "instances": 5,
+    "avg_us": 178.712
+   },
+   {
+    "name": "void cuvs::neighbors::cagra::detail::kern_topk_cta_11<(int)8, (int)2, (int)32, (int)32, unsigned int>(unsigned int, unsigned int, unsigned int, const unsigned int *, unsigned int, const T5 *, unsigned int, unsigned int *, unsigned int, T5 *, unsigned int, unsigned char *, unsigned int *, bool)",
+    "instances": 5,
+    "avg_us": 5.984
+   },
+   {
+    "name": "void cuvs::neighbors::cagra::detail::set_value_batch_kernel<unsigned int>(T1 *, unsigned long, T1, unsigned long, unsigned long)",
+    "instances": 5,
+    "avg_us": 1.05
+   }
+  ],
+  "note": "gather+distance FUSED inside search_multi_cta (178.7 us, 96% of kernel time); the other 2 kernel(s) are top-k selection + buffer init, NOT a separate gather -- no exposed gather step like WSE"
+ },
+ "ncu": {
+  "kernel": null,
+  "duration_us": null,
+  "sm_throughput_pct": null,
+  "mem_throughput_pct": null,
+  "dram_read_bytes": null,
+  "occupancy_pct": null,
+  "bound": null,
+  "note": "ncu output absent (ncu unavailable or failed) -- see run log"
+ },
+ "comparison": {
+  "wse_isorecall_us": 326.5,
+  "gpu_isorecall_us": 245.63199281692505,
+  "gpu_isorecall_kernel_us": 178.712,
+  "wse_over_gpu_ratio": 1.33,
+  "wse_over_gpu_ratio_kernel_only": 1.83,
+  "gpu_gather_exposed": false,
+  "gpu_gather_memfraction_measured": false,
+  "one_line_finding": "GPU CAGRA iso-recall (recall@16=0.9375, f16) = 245.6 us device-resident (search kernel itself 178.7 us; note this kernel is ~corpus-size-insensitive -- a fixed multi_cta batch-1 floor, ~the same as N=1M), vs WSE 326.5 us => 1.3x faster end-to-end (1.8x kernel-only). The neighbor gather is fused/hidden inside the warp/CTA-per-query search kernel (no separate exposed gather step, unlike WSE's 82-83%); the memory-vs-compute %% WITHIN the kernel is UNMEASURED (ncu counters unavailable here)."
+ }
+}

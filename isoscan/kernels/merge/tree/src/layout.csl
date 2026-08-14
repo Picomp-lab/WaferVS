@@ -1,0 +1,87 @@
+// TREE (recursive-halving) top-M merge along a row of width P (height 1).
+// log2(P) merge LEVELS instead of P sequential systolic nodes. Root = px=0.
+// Round r (distance d=2^r), color cs[r]: receiver px%2d==0 (rx EAST, tx RAMP),
+//   sender px%2d==d (rx RAMP, tx WEST), passthrough 0<px%2d<d (rx EAST, tx WEST).
+// Each PE receives rounds 0..ctz(px)-1 then sends once (round ctz(px)); root px=0
+// receives all LOGP rounds. Data flows WEST toward px=0. Deadlock-free feed-forward
+// DAG: distinct color+queue+ut_id per concurrent async op (WSE-3 collective idiom).
+param P: i16;
+param LOGP: i16;
+param M: i16;
+
+const c0: color = @get_color(0);
+const c1: color = @get_color(1);
+const c2: color = @get_color(2);
+const c3: color = @get_color(3);
+const c4: color = @get_color(4);
+const c5: color = @get_color(5);
+const di0: color = @get_color(6);
+const di1: color = @get_color(7);
+const di2: color = @get_color(8);
+const di3: color = @get_color(9);
+const di4: color = @get_color(10);
+const di5: color = @get_color(11);
+const do_c: color = @get_color(12);
+
+const cs  = [6]color{ c0, c1, c2, c3, c4, c5 };
+const dis = [6]color{ di0, di1, di2, di3, di4, di5 };
+const pow2 = [6]i16{ 1, 2, 4, 8, 16, 32 };
+
+fn ctz_c(v: i16) i16 {
+  if (v == 0) { return 0; }
+  var n: i16 = 0; var x: i16 = v;
+  while (x % 2 == 0) { x = x / 2; n += 1; }
+  return n;
+}
+
+fn recv_levels_c(px: i16) i16 {
+  if (px == 0) { return LOGP; }
+  const limit = ctz_c(px);
+  var n: i16 = 0;
+  var d: i16 = 1;
+  while ((n < limit) and (px + d < P)) {
+    n += 1;
+    d *= 2;
+  }
+  return n;
+}
+
+const memcpy = @import_module("<memcpy/get_params>", .{ .width = P, .height = 1 });
+
+layout {
+  @set_rectangle(P, 1);
+  for (@range(i16, P)) |px| {
+    const nr = recv_levels_c(px);
+    @set_tile_code(px, 0, "pe.csl", .{
+      .memcpy_params = memcpy.get_params(px), .P = P, .LOGP = LOGP, .M = M, .px = px,
+      .fin0_c = if (0 < nr) cs[0] else dis[0],
+      .fin1_c = if (1 < nr) cs[1] else dis[1],
+      .fin2_c = if (2 < nr) cs[2] else dis[2],
+      .fin3_c = if (3 < nr) cs[3] else dis[3],
+      .fin4_c = if (4 < nr) cs[4] else dis[4],
+      .fin5_c = if (5 < nr) cs[5] else dis[5],
+      .send_c = if (px == 0) do_c else cs[ctz_c(px)],
+      .does_send = (px != 0),
+    });
+  }
+
+  const RX_E_TX_R = .{ .rx = .{EAST}, .tx = .{RAMP} };  // receiver
+  const RX_R_TX_W = .{ .rx = .{RAMP}, .tx = .{WEST} };  // sender
+  const RX_E_TX_W = .{ .rx = .{EAST}, .tx = .{WEST} };  // passthrough
+  for (@range(i16, LOGP)) |r| {
+    const d = pow2[r];
+    for (@range(i16, P)) |px| {
+      const m = px % (2 * d);
+      if (m == 0)      { @set_color_config(px, 0, cs[r], .{ .routes = RX_E_TX_R }); }
+      else if (m < d)  { @set_color_config(px, 0, cs[r], .{ .routes = RX_E_TX_W }); }
+      else if (m == d) { @set_color_config(px, 0, cs[r], .{ .routes = RX_R_TX_W }); }
+    }
+  }
+
+  @export_name("out_d",  [*]f32, true);
+  @export_name("out_id", [*]f32, true);
+  @export_name("rmbuf",  [*]f32, true);   // root px=0 holds row top-M
+  @export_name("ts0",    [*]u16, true);
+  @export_name("ts_root",[*]u16, true);
+  @export_name("compute", fn()void);
+}

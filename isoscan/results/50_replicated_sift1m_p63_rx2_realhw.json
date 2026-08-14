@@ -1,0 +1,55 @@
+{
+  "mode": "REAL_CS3",
+  "kernel": "replicated_optimized_dimension_cascade_serial_merge",
+  "dataset": "sift",
+  "D": 128,
+  "P": 63,
+  "N_pe": 252,
+  "M": 100,
+  "planes": 3,
+  "RX": 2,
+  "RY": 1,
+  "engine_count": 2,
+  "slots_per_engine": 1000188,
+  "valid_vectors_per_engine": 1000000,
+  "PASS": true,
+  "verified": [
+    {
+      "engine": 0,
+      "query_index": 0,
+      "ids_ok": true,
+      "dists_close": true
+    },
+    {
+      "engine": 1,
+      "query_index": 1,
+      "ids_ok": true,
+      "dists_close": true
+    }
+  ],
+  "engine_cycles": [
+    1008799,
+    1074297
+  ],
+  "makespan_cycles": 1074297,
+  "latency_us_at_850MHz": 1263.8788235294116,
+  "throughput_qps_at_850MHz": 1582.4301845765185,
+  "stage_cycles_per_engine": [
+    {
+      "multicast_fill": 240,
+      "per_PE_cascade": 21146,
+      "row_merge": 282013,
+      "col_merge_plus_drain": 705400
+    },
+    {
+      "multicast_fill": 240,
+      "per_PE_cascade": 21092,
+      "row_merge": 299434,
+      "col_merge_plus_drain": 753531
+    }
+  ],
+  "wall_clock_s": {
+    "preprocess_and_reference": 0.6882457733154297,
+    "runtime": 90.08549785614014
+  }
+}

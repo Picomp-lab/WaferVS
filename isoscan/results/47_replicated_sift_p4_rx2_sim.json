@@ -1,0 +1,55 @@
+{
+  "mode": "simulator",
+  "kernel": "replicated_optimized_dimension_cascade_serial_merge",
+  "dataset": "sift",
+  "D": 128,
+  "P": 4,
+  "N_pe": 20,
+  "M": 8,
+  "planes": 3,
+  "RX": 2,
+  "RY": 1,
+  "engine_count": 2,
+  "slots_per_engine": 320,
+  "valid_vectors_per_engine": 320,
+  "PASS": true,
+  "verified": [
+    {
+      "engine": 0,
+      "query_index": 0,
+      "ids_ok": true,
+      "dists_close": true
+    },
+    {
+      "engine": 1,
+      "query_index": 1,
+      "ids_ok": true,
+      "dists_close": true
+    }
+  ],
+  "engine_cycles": [
+    10292,
+    10493
+  ],
+  "makespan_cycles": 10493,
+  "latency_us_at_850MHz": 12.344705882352942,
+  "throughput_qps_at_850MHz": 162012.77041837416,
+  "stage_cycles_per_engine": [
+    {
+      "multicast_fill": 205,
+      "per_PE_cascade": 7628,
+      "row_merge": 623,
+      "col_merge_plus_drain": 1836
+    },
+    {
+      "multicast_fill": 205,
+      "per_PE_cascade": 7530,
+      "row_merge": 944,
+      "col_merge_plus_drain": 1814
+    }
+  ],
+  "wall_clock_s": {
+    "preprocess_and_reference": 0.007280111312866211,
+    "runtime": 40.06459403038025
+  }
+}

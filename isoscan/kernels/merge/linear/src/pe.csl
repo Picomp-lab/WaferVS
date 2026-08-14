@@ -1,0 +1,152 @@
+// ISOLATED linear systolic top-M merge — per-PE program (cascade stripped).
+//   compute(): ts0; start row merge directly from host-written local top-S.
+//   row merge: systolic EAST, insert local S into running sorted top-M, forward.
+//   col merge: systolic SOUTH along east edge, insert row top-M -> SE corner = global.
+// Feed-forward DAG, distinct .ut_id per async op => deadlock-free (same as e2e).
+param memcpy_params: comptime_struct;
+param P: i16;
+param M: i16;
+param px: i16;
+param py: i16;
+param c_send_east:  color;
+param c_recv_west:  color;
+param c_send_south: color;
+param c_recv_north: color;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const tsc = @import_module("<time>");
+
+const S: i16 = 2;
+const INF: f32 = 3.0e38;
+
+const first_px: bool = (px == 0);
+const last_px:  bool = (px == P - 1);
+const first_py: bool = (py == 0);
+const last_py:  bool = (py == P - 1);
+
+// ---- host-written local top-S candidates ----
+var out_d: [S]f32   = @constants([S]f32, 0.0);
+var out_id:[S]f32   = @constants([S]f32, 0.0);
+
+// ---- merge buffers: [0..M]=dist ascending, [M..2M]=id ----
+var rmbuf: [2*M]f32 = @constants([2*M]f32, 0.0);   // row-merge running top-M
+var cmbuf: [2*M]f32 = @constants([2*M]f32, 0.0);   // col-merge running top-M
+
+var ts0:[3]u16; var ts_row:[3]u16; var ts_col:[3]u16;
+
+var p_outd:[*]f32=&out_d; var p_outid:[*]f32=&out_id;
+var p_cmbuf:[*]f32=&cmbuf; var p_rmbuf:[*]f32=&rmbuf;
+var pts0:[*]u16=&ts0; var ptsr:[*]u16=&ts_row; var ptscol:[*]u16=&ts_col;
+
+const oq_re: output_queue = @get_output_queue(3);
+const iq_rw: input_queue   = @get_input_queue(3);
+const oq_cs: output_queue = @get_output_queue(4);
+const iq_cn: input_queue   = @get_input_queue(4);
+
+const ut_rr: ut_id = @get_ut_id(1);
+const ut_rs: ut_id = @get_ut_id(2);
+const ut_cr: ut_id = @get_ut_id(3);
+const ut_cs: ut_id = @get_ut_id(4);
+
+const t_rmerged:local_task_id = @get_local_task_id(10);
+const t_rdone:  local_task_id = @get_local_task_id(11);
+const t_cmerged:local_task_id = @get_local_task_id(12);
+const t_cdone:  local_task_id = @get_local_task_id(13);
+
+const rmbuf_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rmbuf, .extent = 2*M });
+const cmbuf_mem = @get_dsd(mem1d_dsd, .{ .base_address = &cmbuf, .extent = 2*M });
+const fab_re_out = @get_dsd(fabout_dsd, .{ .extent = 2*M, .fabric_color = c_send_east,  .output_queue = oq_re });
+const fab_rw_in  = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .fabric_color = c_recv_west,  .input_queue  = iq_rw });
+const fab_cs_out = @get_dsd(fabout_dsd, .{ .extent = 2*M, .fabric_color = c_send_south, .output_queue = oq_cs });
+const fab_cn_in  = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .fabric_color = c_recv_north, .input_queue  = iq_cn });
+
+// insert one (dist,id) into a top-M buffer (buf[0..M] dist asc, buf[M..2M] id)
+fn insert_into(buf: [*]f32, d: f32, g: f32) void {
+  if (d < buf[M-1]) {
+    var k: i16 = M - 1;
+    while (k > 0) {
+      if (buf[k-1] > d) { buf[k] = buf[k-1]; buf[M+k] = buf[M+k-1]; k -= 1; }
+      else { break; }
+    }
+    buf[k] = d; buf[M+k] = g;
+  }
+}
+
+fn init_rmbuf_local() void {
+  var i: i16 = 0;
+  while (i < M) : (i += 1) { rmbuf[i] = INF; rmbuf[M+i] = -1.0; }
+  insert_into(&rmbuf, out_d[0], out_id[0]);
+  insert_into(&rmbuf, out_d[1], out_id[1]);
+}
+
+fn start_col_merge() void {
+  if (first_py) {
+    var i: i16 = 0;
+    while (i < 2*M) : (i += 1) { cmbuf[i] = rmbuf[i]; }
+    @fmovs(fab_cs_out, cmbuf_mem, .{ .async = true, .ut_id = ut_cs, .activate = t_cdone });
+  } else {
+    @fmovs(cmbuf_mem, fab_cn_in, .{ .async = true, .ut_id = ut_cr, .activate = t_cmerged });
+  }
+}
+
+task f_cmerged() void {
+  var j: i16 = 0;
+  while (j < M) : (j += 1) { insert_into(&cmbuf, rmbuf[j], rmbuf[M+j]); }
+  if (last_py) {
+    tsc.get_timestamp(&ts_col);
+    sys_mod.unblock_cmd_stream();          // SE corner: global top-M ready
+  } else {
+    @fmovs(fab_cs_out, cmbuf_mem, .{ .async = true, .ut_id = ut_cs, .activate = t_cdone });
+  }
+}
+
+task f_cdone() void { sys_mod.unblock_cmd_stream(); }
+
+fn start_row_merge() void {
+  if (first_px) {
+    init_rmbuf_local();
+    @fmovs(fab_re_out, rmbuf_mem, .{ .async = true, .ut_id = ut_rs, .activate = t_rdone });
+  } else {
+    @fmovs(rmbuf_mem, fab_rw_in, .{ .async = true, .ut_id = ut_rr, .activate = t_rmerged });
+  }
+}
+
+task f_rmerged() void {
+  insert_into(&rmbuf, out_d[0], out_id[0]);
+  insert_into(&rmbuf, out_d[1], out_id[1]);
+  if (last_px) {
+    tsc.get_timestamp(&ts_row);
+    start_col_merge();
+  } else {
+    @fmovs(fab_re_out, rmbuf_mem, .{ .async = true, .ut_id = ut_rs, .activate = t_rdone });
+  }
+}
+
+task f_rdone() void { sys_mod.unblock_cmd_stream(); }
+
+fn compute() void {
+  tsc.enable_tsc();
+  tsc.get_timestamp(&ts0);
+  start_row_merge();
+}
+
+comptime {
+  @bind_local_task(f_rmerged,t_rmerged);
+  @bind_local_task(f_rdone,  t_rdone);
+  @bind_local_task(f_cmerged,t_cmerged);
+  @bind_local_task(f_cdone,  t_cdone);
+
+  @export_symbol(p_outd, "out_d");  @export_symbol(p_outid, "out_id");
+  @export_symbol(p_cmbuf, "cmbuf"); @export_symbol(p_rmbuf, "rmbuf");
+  @export_symbol(pts0, "ts0"); @export_symbol(ptsr, "ts_row"); @export_symbol(ptscol, "ts_col");
+  @export_symbol(compute);
+
+  if (@is_arch("wse3")) {
+    if (!last_px)  { @initialize_queue(oq_re, .{ .color = c_send_east }); }
+    if (!first_px) { @initialize_queue(iq_rw, .{ .color = c_recv_west }); }
+    if (last_px) {
+      if (!last_py)  { @initialize_queue(oq_cs, .{ .color = c_send_south }); }
+      if (!first_py) { @initialize_queue(iq_cn, .{ .color = c_recv_north }); }
+    }
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "title": "Figure-2 head-to-head: brute-force NN on WSE-3 vs IVF-PQ-on-wafer, D=384 N=5000 query54",
+  "dataset": {
+    "D": 384,
+    "N": 5000,
+    "query_source": "index.quantizer.reconstruct(54)  (QUERY_LIST_ID=54, IVF-PQ coarse centroid used as query)",
+    "base_source": "index.reconstruct_n(0,5000)  [IVF-PQ PQ-APPROX reconstruction; no raw fvecs/npz of the true vectors exists in-repo]",
+    "groundtruth": "exact numpy L2 over the 5000 reconstructed base vectors (self-consistent: flat-L2 brute force = 1.0 by construction)",
+    "gt_top5": [
+      373,
+      4880,
+      425,
+      108,
+      116
+    ],
+    "gt_top16": [
+      69,
+      70,
+      108,
+      116,
+      128,
+      191,
+      373,
+      392,
+      398,
+      425,
+      614,
+      1464,
+      3042,
+      3684,
+      3770,
+      4880
+    ],
+    "index": "MAESTRO data/ivf_pq_index.faiss (IndexIVFPQ ntotal=5000 d=384 nlist=100 PQ M=8 nbits=8)",
+    "rotation": "orthonormal QR(Gaussian) seed=1234 (L2-preserving); RaBitQ query B1=4 bit-planes"
+  },
+  "ivf_pq_on_wafer_baseline": {
+    "serial_cyc": 10075844,
+    "ideal_parallel_cyc": 3139055,
+    "note": "same query54; from Figure-2 spec"
+  },
+  "rabitq_cascade_brute": {
+    "method": "RaBitQ 1-bit popcount L0 proxy -> top-t(16) -> int4 L1 refine -> top-s(4) -> row/col systolic top-16 merge",
+    "compute_verified": "PE00 rawi BIT-EXACT vs numpy; global top-16 ids set-equal + dists close (rtol 3e-3) vs numpy replica of same arithmetic",
+    "points": {
+      "P8_64PE": {
+        "PEs": 64,
+        "N_pe": 79,
+        "one_query_cyc": 80022,
+        "recall5": 0.8,
+        "recall16": 0.875,
+        "PASS": true,
+        "breakdown": {
+          "multicast_fill": 522,
+          "per_PE_cascade": 54319,
+          "row_merge": 16069,
+          "col_merge_drain": 9112
+        },
+        "speedup": {
+          "vs_ivf_serial_10.08M": 125.9,
+          "vs_ivf_ideal_3.14M": 39.2
+        }
+      },
+      "P16_256PE": {
+        "PEs": 256,
+        "N_pe": 20,
+        "one_query_cyc": 75238,
+        "recall5": 0.8,
+        "recall16": 0.875,
+        "PASS": true,
+        "speedup": {
+          "vs_ivf_serial_10.08M": 133.9,
+          "vs_ivf_ideal_3.14M": 41.7
+        }
+      }
+    },
+    "primary_point": "P8_64PE (matches ~64-PE IVF-PQ scan region)"
+  },
+  "flat_L2_exact_brute": {
+    "method": "full f32 L2 over ALL 5000 vectors (no quantization) -> local top-16 -> row/col systolic top-16 merge",
+    "compute_verified": "global top-16 ids set-equal to numpy exact groundtruth; recall = 1.0 by construction",
+    "points": {
+      "P16_256PE": {
+        "PEs": 256,
+        "N_pe": 20,
+        "one_query_cyc": 77893,
+        "recall5": 1.0,
+        "recall16": 1.0,
+        "PASS": true,
+        "breakdown": {
+          "multicast_fill": 420,
+          "per_PE_distcompute": 45416,
+          "row_merge": 18137,
+          "col_merge_drain": 13920
+        },
+        "speedup": {
+          "vs_ivf_serial_10.08M": 129.4,
+          "vs_ivf_ideal_3.14M": 40.3
+        }
+      },
+      "P20_400PE": {
+        "PEs": 400,
+        "N_pe": 13,
+        "one_query_cyc": 74552,
+        "recall5": 1.0,
+        "recall16": 1.0,
+        "PASS": true,
+        "speedup": {
+          "vs_ivf_serial_10.08M": 135.2,
+          "vs_ivf_ideal_3.14M": 42.1
+        }
+      }
+    },
+    "memory_note": "exact f32 vectors = 1.5 KB/vector -> memory-bound: fits <=31 vec/PE (needs P>=13, >=169 PEs). 64 PEs (P=8, 79 vec/PE = 121 KB f32 / 60 KB f16) EXCEEDS the 48 KB/PE budget, so exact flat CANNOT run at the 64-PE point where the compressed RaBitQ fits."
+  },
+  "head_to_head_summary": {
+    "note": "one-query cycles; lower is better. Both brute-force variants beat IVF-PQ-on-wafer by ~40x (vs ideal-parallel 3.14M) to ~125-135x (vs serial 10.08M) at D=384/N=5000/query54.",
+    "table": [
+      [
+        "config",
+        "PEs",
+        "one_query_cyc",
+        "recall@5",
+        "recall@16",
+        "x vs IVF-serial(10.08M)",
+        "x vs IVF-ideal(3.14M)"
+      ],
+      [
+        "IVF-PQ serial",
+        "~64 scan",
+        10075844,
+        "-",
+        "-",
+        1.0,
+        0.31
+      ],
+      [
+        "IVF-PQ ideal-parallel",
+        "~64 scan",
+        3139055,
+        "-",
+        "-",
+        3.2,
+        1.0
+      ],
+      [
+        "RaBitQ-brute (primary)",
+        64,
+        80022,
+        0.8,
+        0.875,
+        125.9,
+        39.2
+      ],
+      [
+        "RaBitQ-brute",
+        256,
+        75238,
+        0.8,
+        0.875,
+        133.9,
+        41.7
+      ],
+      [
+        "flat-L2 exact",
+        256,
+        77893,
+        1.0,
+        1.0,
+        129.4,
+        40.3
+      ],
+      [
+        "flat-L2 exact",
+        400,
+        74552,
+        1.0,
+        1.0,
+        135.1,
+        42.1
+      ]
+    ]
+  },
+  "honest_notes": [
+    "PE-count fairness: brute-force uses ALL PEs every cycle (dense scan). IVF-PQ is heterogeneous (coarse/LUT/scan PEs, much idle); its 10.08M-serial / 3.14M-ideal figures already assume a ~64-PE scan region. The RaBitQ-brute PRIMARY point is 64 PEs; the flat-exact point needs 256 PEs because exact f32 vectors do not fit 64 PEs (memory-bound).",
+    "N=5000 is TINY: IVF-PQ's ~10M/query is dominated by fixed coarse+LUT-build overhead, not the 5000-vector scan. So this 40-135x ratio is an UPPER BOUND on brute-force's advantage; the real argument for IVF-PQ is the N-scaling crossover (brute is O(N/P), IVF sublinear). At N=5000 brute wins trivially; the crossover is where IVF's overhead amortizes.",
+    "Both brute variants are MERGE-bound at high PE counts (the O(N/P) distance compute shrinks with more PEs but the systolic top-16 row+col merge grows ~O(P)), so 64->256 PEs barely helps (RaBitQ 80k->75k, flat 78k->75k). The 64-PE RaBitQ point is the fair, memory-feasible operating point.",
+    "reconstruct-vs-true-vector caveat: base vectors are the IVF-PQ PQ-APPROX reconstructions (index.reconstruct_n), not the original raw vectors (none in-repo). Groundtruth is exact-L2 over those same reconstructions, so flat-L2 recall is 1.0 by construction and RaBitQ recall (0.80/0.875) is measured against a self-consistent target. The query is coarse centroid #54 (as the IVF-PQ verifier uses).",
+    "RaBitQ recall@16=0.875 misses GT ranks {70,3684} (near-ties, e.g. GT rank-5 id116 dist0.941 displaced by id3042 dist~0.95); recall@5=0.80 misses only id116. This is expected RaBitQ 1-bit+int4 approximation quality; raising t/s does not recover it (encoder-limited, not cascade-limited)."
+  ],
+  "paths": {
+    "work_dir": "/home/caesar/.tmp/ivfpq_figure2",
+    "foundation_numpy": "/home/caesar/.tmp/ivfpq_figure2/foundation.py",
+    "dataset_npz": "/home/caesar/.tmp/ivfpq_figure2/dataset.npz",
+    "rabitq_kernel": "/home/caesar/.tmp/ivfpq_figure2/rabitq/src/{pe,layout}.csl + harness.py",
+    "flat_kernel": "/home/caesar/.tmp/ivfpq_figure2/flat/src/{pe,layout}.csl + harness.py"
+  }
+}

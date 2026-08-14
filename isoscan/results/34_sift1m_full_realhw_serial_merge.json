@@ -1,0 +1,84 @@
+{
+  "mode": "REAL_CS3",
+  "P": 63,
+  "N_pe": 252,
+  "M": 100,
+  "qidx": 0,
+  "mesh": "63x63",
+  "Mtot_vectors": 1000188,
+  "valid_vectors": 1000000,
+  "padding_vectors": 188,
+  "PASS": true,
+  "ids_set_ok": true,
+  "dists_close": true,
+  "id_sequence_ok": true,
+  "on_wafer_cycles_pipeline": 1076725,
+  "on_wafer_breakdown_cyc": {
+    "multicast_fill": 217,
+    "per_PE_cascade": 68236,
+    "row_merge": 288709,
+    "col_merge_plus_drain": 719563
+  },
+  "wall_clock_s": {
+    "data_prep": 106.17787766456604,
+    "startup_load_s": 286.0528554916382,
+    "h2d_s": 2.4619088172912598,
+    "launch_call_s": 0.0010890960693359375,
+    "d2h_s": 0.01879596710205078,
+    "total_s": 290.0822169780731
+  },
+  "derived_us_at_850MHz": 1266.735294117647,
+  "assumed_clock_hz": 850000000.0,
+  "dev_top": [
+    [
+      237.4092,
+      934876
+    ],
+    [
+      249.7719,
+      236647
+    ],
+    [
+      251.8232,
+      727687
+    ],
+    [
+      252.9918,
+      932085
+    ],
+    [
+      256.938,
+      341626
+    ],
+    [
+      260.9468,
+      225116
+    ]
+  ],
+  "ref_top": [
+    [
+      237.4092,
+      934876
+    ],
+    [
+      249.7719,
+      236647
+    ],
+    [
+      251.8232,
+      727687
+    ],
+    [
+      252.9918,
+      932085
+    ],
+    [
+      256.938,
+      341626
+    ],
+    [
+      260.9468,
+      225116
+    ]
+  ]
+}

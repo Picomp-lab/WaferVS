@@ -1,0 +1,594 @@
+{
+  "Nq": 10000,
+  "P": 2233,
+  "Ppad": 4096,
+  "LEVELS": 12,
+  "S": 2,
+  "K": 100,
+  "baseline_exact": 0.846085,
+  "tree_keepall_recall": 0.846058,
+  "constant_M": [
+    {
+      "M": 100,
+      "recall": 0.846058,
+      "sum_M_levels": 824,
+      "cost_factor_vs_klogp": 0.6866666666666666,
+      "carried_sizes": [
+        4,
+        8,
+        16,
+        32,
+        64,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "M": 64,
+      "recall": 0.61743,
+      "sum_M_levels": 572,
+      "cost_factor_vs_klogp": 0.4766666666666667,
+      "carried_sizes": [
+        4,
+        8,
+        16,
+        32,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "M": 48,
+      "recall": 0.474534,
+      "sum_M_levels": 444,
+      "cost_factor_vs_klogp": 0.37,
+      "carried_sizes": [
+        4,
+        8,
+        16,
+        32,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+      ]
+    },
+    {
+      "M": 32,
+      "recall": 0.319356,
+      "sum_M_levels": 316,
+      "cost_factor_vs_klogp": 0.2633333333333333,
+      "carried_sizes": [
+        4,
+        8,
+        16,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "M": 24,
+      "recall": 0.239854,
+      "sum_M_levels": 244,
+      "cost_factor_vs_klogp": 0.20333333333333334,
+      "carried_sizes": [
+        4,
+        8,
+        16,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "M": 16,
+      "recall": 0.159976,
+      "sum_M_levels": 172,
+      "cost_factor_vs_klogp": 0.14333333333333334,
+      "carried_sizes": [
+        4,
+        8,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "level_dependent_M": [
+    {
+      "margin": 1.0,
+      "recall": 0.739791,
+      "M_per_step": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        7,
+        13,
+        25,
+        50,
+        100
+      ],
+      "sum_M_levels": 211,
+      "carried_sizes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        7,
+        13,
+        25,
+        50,
+        100
+      ],
+      "cost_factor_vs_klogp": 0.17583333333333334,
+      "cost_factor_vs_constM100": 0.25606796116504854
+    },
+    {
+      "margin": 1.5,
+      "recall": 0.810262,
+      "M_per_step": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        5,
+        10,
+        19,
+        38,
+        75,
+        100
+      ],
+      "sum_M_levels": 260,
+      "carried_sizes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        5,
+        10,
+        19,
+        38,
+        75,
+        100
+      ],
+      "cost_factor_vs_klogp": 0.21666666666666667,
+      "cost_factor_vs_constM100": 0.3155339805825243
+    },
+    {
+      "margin": 2.0,
+      "recall": 0.821877,
+      "M_per_step": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        7,
+        13,
+        25,
+        50,
+        100,
+        100
+      ],
+      "sum_M_levels": 309,
+      "carried_sizes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        7,
+        13,
+        25,
+        50,
+        100,
+        100
+      ],
+      "cost_factor_vs_klogp": 0.2575,
+      "cost_factor_vs_constM100": 0.375
+    },
+    {
+      "margin": 3.0,
+      "recall": 0.83813,
+      "M_per_step": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        5,
+        10,
+        19,
+        38,
+        75,
+        100,
+        100
+      ],
+      "sum_M_levels": 358,
+      "carried_sizes": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        5,
+        10,
+        19,
+        38,
+        75,
+        100,
+        100
+      ],
+      "cost_factor_vs_klogp": 0.29833333333333334,
+      "cost_factor_vs_constM100": 0.4344660194174757
+    }
+  ],
+  "nominal_klogp_cost": 1200,
+  "constM100_realized_cost": 824,
+  "rich_sweep": [
+    {
+      "type": "add",
+      "param": 3,
+      "recall": 0.843572,
+      "sum_M_levels": 268,
+      "cost_factor_vs_klogp": 0.22333333333333333,
+      "cost_factor_vs_constM100": 0.32524271844660196,
+      "M_per_step": [
+        2,
+        2,
+        2,
+        3,
+        4,
+        6,
+        9,
+        14,
+        23,
+        38,
+        65,
+        100
+      ]
+    },
+    {
+      "type": "add",
+      "param": 4,
+      "recall": 0.843832,
+      "sum_M_levels": 287,
+      "cost_factor_vs_klogp": 0.23916666666666667,
+      "cost_factor_vs_constM100": 0.3483009708737864,
+      "M_per_step": [
+        2,
+        2,
+        2,
+        3,
+        5,
+        7,
+        11,
+        16,
+        26,
+        43,
+        70,
+        100
+      ]
+    },
+    {
+      "type": "add",
+      "param": 5,
+      "recall": 0.845412,
+      "sum_M_levels": 308,
+      "cost_factor_vs_klogp": 0.25666666666666665,
+      "cost_factor_vs_constM100": 0.3737864077669903,
+      "M_per_step": [
+        2,
+        2,
+        3,
+        4,
+        6,
+        8,
+        12,
+        19,
+        30,
+        47,
+        75,
+        100
+      ]
+    },
+    {
+      "type": "add",
+      "param": 6,
+      "recall": 0.845425,
+      "sum_M_levels": 328,
+      "cost_factor_vs_klogp": 0.2733333333333333,
+      "cost_factor_vs_constM100": 0.39805825242718446,
+      "M_per_step": [
+        2,
+        2,
+        3,
+        5,
+        7,
+        10,
+        14,
+        21,
+        33,
+        51,
+        80,
+        100
+      ]
+    },
+    {
+      "type": "add",
+      "param": 8,
+      "recall": 0.845879,
+      "sum_M_levels": 368,
+      "cost_factor_vs_klogp": 0.30666666666666664,
+      "cost_factor_vs_constM100": 0.44660194174757284,
+      "M_per_step": [
+        2,
+        3,
+        4,
+        6,
+        8,
+        12,
+        18,
+        26,
+        39,
+        60,
+        90,
+        100
+      ]
+    },
+    {
+      "type": "mult",
+      "param": 3.0,
+      "recall": 0.83813,
+      "sum_M_levels": 358,
+      "cost_factor_vs_klogp": 0.29833333333333334,
+      "cost_factor_vs_constM100": 0.4344660194174757,
+      "M_per_step": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        5,
+        10,
+        19,
+        38,
+        75,
+        100,
+        100
+      ]
+    },
+    {
+      "type": "mult",
+      "param": 4.0,
+      "recall": 0.839481,
+      "sum_M_levels": 407,
+      "cost_factor_vs_klogp": 0.33916666666666667,
+      "cost_factor_vs_constM100": 0.49393203883495146,
+      "M_per_step": [
+        2,
+        2,
+        2,
+        2,
+        4,
+        7,
+        13,
+        25,
+        50,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "type": "mult",
+      "param": 5.0,
+      "recall": 0.839485,
+      "sum_M_levels": 431,
+      "cost_factor_vs_klogp": 0.3591666666666667,
+      "cost_factor_vs_constM100": 0.5230582524271845,
+      "M_per_step": [
+        2,
+        2,
+        2,
+        2,
+        4,
+        8,
+        16,
+        32,
+        63,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "type": "mult",
+      "param": 6.0,
+      "recall": 0.843857,
+      "sum_M_levels": 456,
+      "cost_factor_vs_klogp": 0.38,
+      "cost_factor_vs_constM100": 0.5533980582524272,
+      "M_per_step": [
+        2,
+        2,
+        2,
+        3,
+        5,
+        10,
+        19,
+        38,
+        75,
+        100,
+        100,
+        100
+      ]
+    }
+  ],
+  "best_within_0.002": {
+    "type": "add",
+    "param": 5,
+    "recall": 0.845412,
+    "sum_M_levels": 308,
+    "cost_factor_vs_klogp": 0.25666666666666665,
+    "cost_factor_vs_constM100": 0.3737864077669903,
+    "M_per_step_root_to_leaf": [
+      100,
+      75,
+      47,
+      30,
+      19,
+      12,
+      8,
+      6,
+      4,
+      3,
+      2,
+      2
+    ]
+  },
+  "latency_projection_us": {
+    "model": "merge~179us at nominal O(k*logP)=1200 units (100*12); compute=36us; linear in sum(M_level)",
+    "per_unit_us": 0.1492,
+    "current_klogP": {
+      "merge_us": 179.0,
+      "total_us": 215.0,
+      "merge_speedup": 1.0,
+      "total_speedup": 1.0
+    },
+    "constM100_realized_824": {
+      "merge_us": 122.9,
+      "total_us": 158.9,
+      "merge_speedup": 1.46,
+      "total_speedup": 1.36
+    },
+    "schemes": {
+      "add_p3": {
+        "recall": 0.84357,
+        "sumM": 268,
+        "merge_us": 40.0,
+        "total_us": 76.0,
+        "merge_speedup": 4.48,
+        "total_speedup": 2.84
+      },
+      "add_p4": {
+        "recall": 0.84383,
+        "sumM": 287,
+        "merge_us": 42.8,
+        "total_us": 78.8,
+        "merge_speedup": 4.18,
+        "total_speedup": 2.74
+      },
+      "add_p5": {
+        "recall": 0.84541,
+        "sumM": 308,
+        "merge_us": 45.9,
+        "total_us": 81.9,
+        "merge_speedup": 3.9,
+        "total_speedup": 2.64
+      },
+      "add_p6": {
+        "recall": 0.84542,
+        "sumM": 328,
+        "merge_us": 48.9,
+        "total_us": 84.9,
+        "merge_speedup": 3.66,
+        "total_speedup": 2.54
+      },
+      "add_p8": {
+        "recall": 0.84588,
+        "sumM": 368,
+        "merge_us": 54.9,
+        "total_us": 90.9,
+        "merge_speedup": 3.26,
+        "total_speedup": 2.38
+      },
+      "mult_p3.0": {
+        "recall": 0.83813,
+        "sumM": 358,
+        "merge_us": 53.4,
+        "total_us": 89.4,
+        "merge_speedup": 3.35,
+        "total_speedup": 2.42
+      },
+      "mult_p4.0": {
+        "recall": 0.83948,
+        "sumM": 407,
+        "merge_us": 60.7,
+        "total_us": 96.7,
+        "merge_speedup": 2.95,
+        "total_speedup": 2.23
+      },
+      "mult_p5.0": {
+        "recall": 0.83949,
+        "sumM": 431,
+        "merge_us": 64.3,
+        "total_us": 100.3,
+        "merge_speedup": 2.78,
+        "total_speedup": 2.15
+      },
+      "mult_p6.0": {
+        "recall": 0.84386,
+        "sumM": 456,
+        "merge_us": 68.0,
+        "total_us": 104.0,
+        "merge_speedup": 2.63,
+        "total_speedup": 2.08
+      }
+    },
+    "BEST_add_z5": {
+      "merge_us": 45.9,
+      "total_us": 81.9,
+      "merge_speedup": 3.9,
+      "total_speedup": 2.64
+    }
+  }
+}

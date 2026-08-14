@@ -1,0 +1,239 @@
+// TREE (recursive-halving) top-M merge — per-PE program. Root = px=0.
+// Per-level merge is a VECTORIZED BITONIC merge (log2(2*MP) stages of strided
+// vectorized compare-exchange) using ONLY native f32 DSD ops (no @map, no shift,
+// no gather/scatter): dist & id are BOTH f32, operated in place on 4D strided DSDs.
+// Ascending compare-exchange per pair (lo,hi):
+//   swap iff (hi_d,hi_id) < (lo_d,lo_id) lexicographic.
+//   indicator sf in {0,1} built branchless from a COMBINED key
+//     y = (lo_d-hi_d)*HUGE + (lo_id-hi_id)      (dist dominates; id breaks exact ties)
+//     sf = clamp01(y>0) = min(max(y,0),1)       (positive y is always >=1 here)
+//   dist reorder via @fmaxs (+negation for min); id select via multiply-add:
+//     new_lo_id = lo_id + sf*(hi_id-lo_id);  new_hi_id = hi_id - sf*(hi_id-lo_id).
+// Two sorted top-M lists A,B merge as bitonic seq A ++ reverse(B); keep first M.
+param memcpy_params: comptime_struct;
+param P: i16;
+param LOGP: i16;
+param M: i16;
+param px: i16;
+param fin0_c: color;
+param fin1_c: color;
+param fin2_c: color;
+param fin3_c: color;
+param fin4_c: color;
+param send_c: color;
+param does_send: bool;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const tsc = @import_module("<time>");
+
+const S: i16 = 2;
+// tombstone padding; must dominate real dists (uniform<~1e3) yet PAD*HUGE must not
+// overflow f32 (3.4e38): 1e6 * 1e20 = 1e26 < 3.4e38.  Never enters top-M.
+const PAD:  f32 = 1.0e6;
+const HUGE: f32 = 1.0e20;   // dist weight: any nonzero dist gap dominates |id diff| (<~1e4)
+const ZERO: f32 = 0.0;
+const NEG1: f32 = -1.0;
+
+// ---- pad M up to power of two MP, NST = log2(2*MP) bitonic stages ----
+fn npow2(x: i16) i16 { var p: i16 = 1; while (p < x) { p = p * 2; } return p; }
+fn ilog2(x: i16) i16 { var n: i16 = 0; var v: i16 = x; while (v > 1) { v = v / 2; n += 1; } return n; }
+const MP:  i16 = npow2(M);
+const NST: i16 = ilog2(2 * MP);
+
+var out_d: [S]f32 = @constants([S]f32, 0.0);
+var out_id:[S]f32 = @constants([S]f32, 0.0);
+
+var rmbuf: [2*M]f32 = @constants([2*M]f32, 0.0);   // running local top-M ([0..M]=dist,[M..2M]=id)
+var rb0: [2*M]f32; var rb1: [2*M]f32; var rb2: [2*M]f32; var rb3: [2*M]f32; var rb4: [2*M]f32;
+
+// bitonic working buffers (length 2*MP): dist wd, id wg (both f32); flat scratch (MP)
+var wd: [2*MP]f32;  var wg: [2*MP]f32;
+var fx: [MP]f32; var fy: [MP]f32; var ft: [MP]f32; var fs: [MP]f32;
+
+var ts0:[3]u16; var ts_root:[3]u16;
+
+var p_outd:[*]f32=&out_d; var p_outid:[*]f32=&out_id; var p_rmbuf:[*]f32=&rmbuf;
+var pts0:[*]u16=&ts0; var ptsroot:[*]u16=&ts_root;
+
+const rb0_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb0, .extent = 2*M });
+const rb1_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb1, .extent = 2*M });
+const rb2_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb2, .extent = 2*M });
+const rb3_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb3, .extent = 2*M });
+const rb4_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb4, .extent = 2*M });
+const rmbuf_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rmbuf, .extent = 2*M });
+
+// flat 1D DSDs over scratch (extent MP), reused every stage
+const fxd = @get_dsd(mem1d_dsd, .{ .base_address = &fx, .extent = MP });
+const fyd = @get_dsd(mem1d_dsd, .{ .base_address = &fy, .extent = MP });
+const ftd = @get_dsd(mem1d_dsd, .{ .base_address = &ft, .extent = MP });
+const fsd = @get_dsd(mem1d_dsd, .{ .base_address = &fs, .extent = MP });
+
+const iq0: input_queue  = @get_input_queue(2);
+const iq1: input_queue  = @get_input_queue(3);
+const iq2: input_queue  = @get_input_queue(4);
+const iq3: input_queue  = @get_input_queue(5);
+const iq4: input_queue  = @get_input_queue(6);
+const oq:  output_queue = @get_output_queue(7);
+const ut_i0 = @get_ut_id(0);
+const ut_i1 = @get_ut_id(1);
+const ut_i2 = @get_ut_id(2);
+const ut_i3 = @get_ut_id(3);
+const ut_i4 = @get_ut_id(4);
+const ut_o  = @get_ut_id(5);
+
+const fin0 = @get_dsd(fabin_dsd,  .{ .fabric_color = fin0_c, .extent = 2*M, .input_queue  = iq0 });
+const fin1 = @get_dsd(fabin_dsd,  .{ .fabric_color = fin1_c, .extent = 2*M, .input_queue  = iq1 });
+const fin2 = @get_dsd(fabin_dsd,  .{ .fabric_color = fin2_c, .extent = 2*M, .input_queue  = iq2 });
+const fin3 = @get_dsd(fabin_dsd,  .{ .fabric_color = fin3_c, .extent = 2*M, .input_queue  = iq3 });
+const fin4 = @get_dsd(fabin_dsd,  .{ .fabric_color = fin4_c, .extent = 2*M, .input_queue  = iq4 });
+const fout = @get_dsd(fabout_dsd, .{ .fabric_color = send_c, .extent = 2*M, .output_queue = oq });
+
+const r0_id: local_task_id = @get_local_task_id(8);
+const r1_id: local_task_id = @get_local_task_id(9);
+const r2_id: local_task_id = @get_local_task_id(10);
+const r3_id: local_task_id = @get_local_task_id(11);
+const r4_id: local_task_id = @get_local_task_id(12);
+const sent_id: local_task_id = @get_local_task_id(13);
+
+var nrecv: i16 = 0;
+var cnt: i16 = 0;
+
+fn ctz(v: i16) i16 {
+  var n: i16 = 0; var x: i16 = v;
+  while (x % 2 == 0) { x = x / 2; n += 1; }
+  return n;
+}
+
+// build local sorted top-M from S candidates (PAD-padded)
+fn init_local() void {
+  var i: i16 = 0;
+  while (i < M) : (i += 1) { rmbuf[i] = PAD; rmbuf[M+i] = -1.0; }
+  var s: i16 = 0;
+  while (s < S) : (s += 1) {
+    const d: f32 = out_d[s]; const g: f32 = out_id[s];
+    if (d < rmbuf[M-1]) {
+      var k: i16 = M - 1;
+      while (k > 0) {
+        if (rmbuf[k-1] > d) { rmbuf[k] = rmbuf[k-1]; rmbuf[M+k] = rmbuf[M+k-1]; k -= 1; }
+        else { break; }
+      }
+      rmbuf[k] = d; rmbuf[M+k] = g;
+    }
+  }
+}
+
+// one bitonic stage, stride s (comptime power of two); ascending compare-exchange
+// over MP disjoint (low,high) pairs. low set = {b*2s + j : b in [0,MP/s), j in [0,s)}.
+fn stage(comptime s: i16) void {
+  const NB: i16 = MP / s;
+  const lo_d = @get_dsd(mem4d_dsd, .{ .tensor_access = |b,j|{NB, s} -> wd[b*(2*s) + j] });
+  const hi_d = @get_dsd(mem4d_dsd, .{ .tensor_access = |b,j|{NB, s} -> wd[b*(2*s) + j + s] });
+  const lo_g = @get_dsd(mem4d_dsd, .{ .tensor_access = |b,j|{NB, s} -> wg[b*(2*s) + j] });
+  const hi_g = @get_dsd(mem4d_dsd, .{ .tensor_access = |b,j|{NB, s} -> wg[b*(2*s) + j + s] });
+
+  // ---- swap indicator sf in {0,1} from combined (dist,id) key ----
+  @fsubs(fxd, lo_d, hi_d);          // x  = lo_d - hi_d
+  @fmuls(fxd, fxd, HUGE);           // x *= HUGE
+  @fsubs(fyd, lo_g, hi_g);          // idg = lo_id - hi_id
+  @fadds(fyd, fxd, fyd);            // y  = x*HUGE + idg   (>0 iff swap)
+  @fmaxs(fyd, fyd, ZERO);           // max(y,0) >= 0  (0 or >=1)
+  @fnegs(ftd, fyd);                 // -y'
+  @fmaxs(ftd, ftd, NEG1);           // max(-y',-1)
+  @fnegs(fsd, ftd);                 // sf = min(y',1) in {0,1}
+
+  // ---- dist ascending: low=min, high=max ----
+  @fmaxs(ftd, lo_d, hi_d);          // t = max
+  @fnegs(lo_d, lo_d);
+  @fnegs(hi_d, hi_d);
+  @fmaxs(lo_d, lo_d, hi_d);         // -min
+  @fnegs(lo_d, lo_d);               // lo_d = min
+  @fmovs(hi_d, ftd);                // hi_d = max
+
+  // ---- id select via multiply-add (sf carries id with its dist) ----
+  @fsubs(ftd, hi_g, lo_g);          // gdiff = hi_id - lo_id
+  @fmuls(ftd, ftd, fsd);            // sf*gdiff
+  @fadds(lo_g, lo_g, ftd);          // new lo_id = lo_id + sf*gdiff
+  @fsubs(hi_g, hi_g, ftd);          // new hi_id = hi_id - sf*gdiff
+}
+
+fn bitonic() void {
+  // stages s = MP, MP/2, ..., 1 (comptime-guarded; only s<=MP instantiate).
+  if (MP >= 128) { stage(128); }
+  if (MP >= 64)  { stage(64); }
+  if (MP >= 32)  { stage(32); }
+  if (MP >= 16)  { stage(16); }
+  if (MP >= 8)   { stage(8); }
+  if (MP >= 4)   { stage(4); }
+  if (MP >= 2)   { stage(2); }
+  stage(1);
+}
+
+// vectorized bitonic merge of rmbuf (M) and rb (M) -> top-M into rmbuf
+fn merge_two(rb: [*]f32) void {
+  // first half = A (rmbuf) padded to MP
+  var k: i16 = 0;
+  while (k < M)  : (k += 1) { wd[k] = rmbuf[k]; wg[k] = rmbuf[M+k]; }
+  while (k < MP) : (k += 1) { wd[k] = PAD; wg[k] = -1.0; }
+  // second half = reverse(B=rb padded to MP)
+  var j: i16 = 0;
+  while (j < MP) : (j += 1) {
+    const t: i16 = MP - 1 - j;
+    if (t < M) { wd[MP+j] = rb[t]; wg[MP+j] = rb[M+t]; }
+    else       { wd[MP+j] = PAD;  wg[MP+j] = -1.0; }
+  }
+  bitonic();
+  // keep top-M (already ascending)
+  var q: i16 = 0;
+  while (q < M) : (q += 1) { rmbuf[q] = wd[q]; rmbuf[M+q] = wg[q]; }
+}
+
+fn finalize() void {
+  if (does_send) { @fmovs(fout, rmbuf_mem, .{ .async = true, .ut_id = ut_o, .activate = sent_id }); }
+  else { tsc.get_timestamp(&ts_root); sys_mod.unblock_cmd_stream(); }
+}
+
+fn one_done() void { cnt += 1; if (cnt == nrecv) finalize(); }
+
+task on_r0() void { merge_two(&rb0); one_done(); }
+task on_r1() void { merge_two(&rb1); one_done(); }
+task on_r2() void { merge_two(&rb2); one_done(); }
+task on_r3() void { merge_two(&rb3); one_done(); }
+task on_r4() void { merge_two(&rb4); one_done(); }
+task on_sent() void { sys_mod.unblock_cmd_stream(); }
+
+fn compute() void {
+  tsc.enable_tsc();
+  tsc.get_timestamp(&ts0);
+  cnt = 0;
+  nrecv = if (px == 0) LOGP else ctz(px);
+  init_local();
+  if (nrecv == 0) { finalize(); return; }
+  if (0 < nrecv) { @fmovs(rb0_mem, fin0, .{ .async = true, .ut_id = ut_i0, .activate = r0_id }); }
+  if (1 < nrecv) { @fmovs(rb1_mem, fin1, .{ .async = true, .ut_id = ut_i1, .activate = r1_id }); }
+  if (2 < nrecv) { @fmovs(rb2_mem, fin2, .{ .async = true, .ut_id = ut_i2, .activate = r2_id }); }
+  if (3 < nrecv) { @fmovs(rb3_mem, fin3, .{ .async = true, .ut_id = ut_i3, .activate = r3_id }); }
+  if (4 < nrecv) { @fmovs(rb4_mem, fin4, .{ .async = true, .ut_id = ut_i4, .activate = r4_id }); }
+}
+
+comptime {
+  @bind_local_task(on_r0, r0_id);
+  @bind_local_task(on_r1, r1_id);
+  @bind_local_task(on_r2, r2_id);
+  @bind_local_task(on_r3, r3_id);
+  @bind_local_task(on_r4, r4_id);
+  @bind_local_task(on_sent, sent_id);
+
+  @export_symbol(p_outd, "out_d"); @export_symbol(p_outid, "out_id");
+  @export_symbol(p_rmbuf, "rmbuf");
+  @export_symbol(pts0, "ts0"); @export_symbol(ptsroot, "ts_root");
+  @export_symbol(compute);
+
+  if (@is_arch("wse3")) {
+    @initialize_queue(iq0, .{ .color = fin0_c });
+    @initialize_queue(iq1, .{ .color = fin1_c });
+    @initialize_queue(iq2, .{ .color = fin2_c });
+    @initialize_queue(iq3, .{ .color = fin3_c });
+    @initialize_queue(iq4, .{ .color = fin4_c });
+    if (does_send) { @initialize_queue(oq, .{ .color = send_c }); }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "task": "Systematically optimize the L0 popcount (ISA-floor bottleneck of the IsoScan cascade)",
+  "arch": "wse3",
+  "sdk": "Cerebras-SDK-1.4.0-202505230211",
+  "sim": "cycle-accurate (cer-usn-01, singularity SIF)",
+  "compile_flags": "--arch=wse3 --memcpy --channels=1 --width-west-buf=0 --width-east-buf=0",
+  "N": 448, "B1_baseline": 4, "W_words_per_vec": 8, "bits_per_vec": 128,
+
+  "baseline_anchor": {
+    "Acore_and_plus_popcnt_cyc": 17974,
+    "Afull_and_popcnt_reduce_rawi_cyc": 26617,
+    "reduce_delta_cyc": 8643,
+    "rawi_bit_exact": true,
+    "decomposition": {"popcnt_cyc": 14336, "and_cyc": 3584, "overhead_cyc": 54,
+      "note": "Acore = N*4planes*8words popcnt @1cyc/word + N*4*8/4 and @4lanes/cyc; measured 17974 vs 17920 pure-lane floor => 0.3% dispatch overhead, already at the lane floor."}
+  },
+
+  "EXP1_wider_popcount_lane": {
+    "question": "Does @popcnt on u32 give better BIT throughput than u16?",
+    "u32_accepted": true,
+    "semantics": "@popcnt on a u32 DSD packs TWO 16-bit popcounts: out = pc(low16) | (pc(high16)<<16). Verified bit-exact on the produced lanes.",
+    "throughput_measured_u16popcnt_per_cyc": {
+      "u16_EXT896": 0.9939, "u16_EXT1792": 0.9969,
+      "u32_EXT896": 0.9904, "u32_EXT1792": 0.9952
+    },
+    "key_finding": "A u32 @popcnt of extent E takes ~E cycles but only produces E/2 CORRECT packed outputs (E u16-popcounts); lanes E/2..E-1 are left ZERO (uncomputed). Net = exactly 1 correct u16-popcount per cycle in ALL cases (u16 or u32).",
+    "verdict": "NO WIN. Hardware @popcnt is fundamentally 16-bit-wide at 1 lane/cycle = 16 bits/cyc. The u32 form is NOT a 2x. The ~14,336-cyc popcount floor for N=448,B1=4 is confirmed hard.",
+    "cyc": {"u16_EXT1792_per_rep": 1797.5, "u32_EXT1792_per_rep": 1800.7}
+  },
+
+  "EXP2_isa_scan": {
+    "question": "Any other bit-count / wide / fused primitive in the ISA?",
+    "full_builtin_integer_set": ["@and16","@or16","@xor16","@add16","@addc16","@sub16","@popcnt","@clz","@ctz","@sar16","@slr16","@mov16","@mov32","@random16"],
+    "population_count_ops": ["@popcnt (only)"],
+    "no_fused_popcount_accumulate": true,
+    "no_wide_or_alt_width_popcount": true,
+    "no_integer_multiply": "no @mul16 => multiply-based popcount (SWAR *0x0101 byte-sum) not expressible",
+    "no_gather_shuffle": "confirms no SIMD nibble-LUT (as prior)",
+    "clz_ctz": "count-leading/trailing-zeros exist but are 1-lane and not a population count",
+    "verdict": "Nothing beats @popcnt. No fused, wider, or reduction bit-tally primitive exists."
+  },
+
+  "EXP3_overlap_and_popcnt_reduce": {
+    "question": "Can wide-path @and16 (or @add16 reduce) overlap the narrow-path @popcnt via async/microthreads?",
+    "resident_async_rejected": "cslc error: \"'async' requires at least one fabric or DSR operand\" (pure mem->mem @and16 async is illegal)",
+    "dsr_async_form": "compiles & runs (operands preloaded via @load_to_dsr, @and16(dsr,dsr,dsr,.{.async=true,.activate=...}))",
+    "measured_cyc_per_rep": {"serial_MODE0": 4491.6, "async_MODE1": 4491.6},
+    "key_finding": "IDENTICAL cycles serial vs async => ZERO overlap. and(896)+popcnt(3584) stays additive. The single CE ALU serializes all compute-DSD ops; async only hides FABRIC I/O latency, never ALU-vs-ALU throughput.",
+    "verdict": "NO overlap possible. The 3584-cyc AND (and the 8643-cyc reduce) cannot hide behind popcnt on a single PE."
+  },
+
+  "EXP4_B1_3_drop_one_plane": {
+    "question": "Speed at B1=3 vs B1=4 (known -0.24pt recall tradeoff)",
+    "Acore_and_popcnt": {"B1_4": 17974, "B1_3": 13483, "delta_pct": -25.0},
+    "Afull_rawi": {"B1_4": 26617, "B1_3": 19780, "delta_pct": -25.7},
+    "rawi_bit_exact_vs_3plane_ref": true,
+    "recall_cost_pt": -0.24,
+    "verdict": "B1=3 removes exactly one of four planes => ~25% less popcount+AND+reduce. 4491 cyc off Acore, 6837 off Afull."
+  },
+
+  "final_verdict": {
+    "popcount_pure_floor_cyc_N448_B4": 14336,
+    "best_bitexact_no_recall_L0core_Acore_cyc": 17974,
+    "best_bitexact_no_recall_L0core_Afull_rawi_cyc": 26617,
+    "is_18k_popcount_floor_reducible_bitexact_no_recall": "NO. Reduction factor = 1.0x.",
+    "why": [
+      "EXP1: no wider popcount lane exists (u32 is still 16 bits/cyc).",
+      "EXP2: no better/fused/alt-width bit-tally primitive in the ISA.",
+      "EXP3: AND cannot overlap popcnt (single CE ALU serializes; async only hides fabric).",
+      "Op-fusion is worthless: Acore is already at 0.3% above the pure-lane floor."
+    ],
+    "only_lever_that_moves_it": {
+      "B1_3": "17974 -> 13483 Acore (-25%), 26617 -> 19780 Afull (-25.7%), at -0.24pt recall (NOT free)."
+    },
+    "secondary_bitexact_lever_not_popcount": {
+      "target": "the reduce step (8643 cyc in Afull) uses stride-8 4d add16 DSDs below peak; a contiguous-layout tree reduce could reclaim ~2-3k cyc, lowering Afull toward ~23-24k. This does NOT move the popcount floor.",
+      "status": "identified, not implemented (out of popcount scope)"
+    }
+  }
+}

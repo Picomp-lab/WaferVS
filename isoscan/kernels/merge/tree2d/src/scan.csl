@@ -1,0 +1,215 @@
+// Scan-region row-tree PE. Two host-provided candidates stand in for the
+// PE-local cascade output.
+param memcpy_params;
+param P: i16;
+param M: i16;
+param px: i16;
+param py: i16;
+param fin0_c: color;
+param fin1_c: color;
+param fin2_c: color;
+param fin3_c: color;
+param fin4_c: color;
+param fin5_c: color;
+param send_c: color;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const S: i16 = 2;
+const INF: f32 = 3.0e38;
+
+var out_d: [S]f32 = @constants([S]f32, 0.0);
+var out_id: [S]f32 = @constants([S]f32, 0.0);
+var rmbuf: [2*M]f32 = @constants([2*M]f32, 0.0);
+var scratch: [2*M]f32 = @constants([2*M]f32, 0.0);
+var rb0: [2*M]f32;
+var rb1: [2*M]f32;
+var rb2: [2*M]f32;
+var rb3: [2*M]f32;
+var rb4: [2*M]f32;
+var rb5: [2*M]f32;
+var ts0: [3]u16;
+var ts_root: [3]u16;
+
+var p_out_d: [*]f32 = &out_d;
+var p_out_id: [*]f32 = &out_id;
+var p_rmbuf: [*]f32 = &rmbuf;
+var p_ts0: [*]u16 = &ts0;
+var p_ts_root: [*]u16 = &ts_root;
+
+const iq0 = @get_input_queue(2);
+const iq1 = @get_input_queue(3);
+const iq2 = @get_input_queue(4);
+const iq3 = @get_input_queue(5);
+const iq4 = @get_input_queue(6);
+const iq5 = @get_input_queue(7);
+const oq = @get_output_queue(7);
+const ut0 = @get_ut_id(0);
+const ut1 = @get_ut_id(1);
+const ut2 = @get_ut_id(2);
+const ut3 = @get_ut_id(3);
+const ut4 = @get_ut_id(4);
+const ut5 = @get_ut_id(5);
+const uto = @get_ut_id(6);
+
+const m0 = @get_dsd(mem1d_dsd, .{ .base_address=&rb0, .extent=2*M });
+const m1 = @get_dsd(mem1d_dsd, .{ .base_address=&rb1, .extent=2*M });
+const m2 = @get_dsd(mem1d_dsd, .{ .base_address=&rb2, .extent=2*M });
+const m3 = @get_dsd(mem1d_dsd, .{ .base_address=&rb3, .extent=2*M });
+const m4 = @get_dsd(mem1d_dsd, .{ .base_address=&rb4, .extent=2*M });
+const m5 = @get_dsd(mem1d_dsd, .{ .base_address=&rb5, .extent=2*M });
+const mr = @get_dsd(mem1d_dsd, .{ .base_address=&rmbuf, .extent=2*M });
+const fi0 = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin0_c, .input_queue=iq0 });
+const fi1 = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin1_c, .input_queue=iq1 });
+const fi2 = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin2_c, .input_queue=iq2 });
+const fi3 = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin3_c, .input_queue=iq3 });
+const fi4 = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin4_c, .input_queue=iq4 });
+const fi5 = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin5_c, .input_queue=iq5 });
+const fo = @get_dsd(fabout_dsd, .{ .extent=2*M, .fabric_color=send_c, .output_queue=oq });
+
+const t0 = @get_local_task_id(8);
+const t1 = @get_local_task_id(9);
+const t2 = @get_local_task_id(10);
+const t3 = @get_local_task_id(11);
+const t4 = @get_local_task_id(12);
+const t5 = @get_local_task_id(13);
+const ts = @get_local_task_id(14);
+
+var count: i16 = 0;
+var needed: i16 = 0;
+
+fn ctz(v: i16) i16 {
+  var n: i16 = 0;
+  var x: i16 = v;
+  while (x % 2 == 0) {
+    x = x / 2;
+    n += 1;
+  }
+  return n;
+}
+
+fn recv_levels(v: i16) i16 {
+  if (v == 0) {
+    var levels: i16 = 0;
+    var size: i16 = 1;
+    while (size < P) {
+      size *= 2;
+      levels += 1;
+    }
+    return levels;
+  }
+  const limit = ctz(v);
+  var n: i16 = 0;
+  var d: i16 = 1;
+  while ((n < limit) and (v + d < P)) {
+    n += 1;
+    d *= 2;
+  }
+  return n;
+}
+
+fn init_local() void {
+  var i: i16 = 0;
+  while (i < M) : (i += 1) {
+    rmbuf[i] = INF;
+    rmbuf[M+i] = -1.0;
+  }
+  var s: i16 = 0;
+  while (s < S) : (s += 1) {
+    const d = out_d[s];
+    if (d < rmbuf[M-1]) {
+      var k = M - 1;
+      while (k > 0) {
+        if (rmbuf[k-1] > d) {
+          rmbuf[k] = rmbuf[k-1];
+          rmbuf[M+k] = rmbuf[M+k-1];
+          k -= 1;
+        } else {
+          break;
+        }
+      }
+      rmbuf[k] = d;
+      rmbuf[M+k] = out_id[s];
+    }
+  }
+}
+
+fn merge_two(other: [*]f32) void {
+  var a: i16 = 0;
+  var b: i16 = 0;
+  var o: i16 = 0;
+  while (o < M) : (o += 1) {
+    if (rmbuf[a] <= other[b]) {
+      scratch[o] = rmbuf[a];
+      scratch[M+o] = rmbuf[M+a];
+      a += 1;
+    } else {
+      scratch[o] = other[b];
+      scratch[M+o] = other[M+b];
+      b += 1;
+    }
+  }
+  o = 0;
+  while (o < 2*M) : (o += 1) {
+    rmbuf[o] = scratch[o];
+  }
+}
+
+fn finish() void {
+  @fmovs(fo, mr, .{ .async=true, .ut_id=uto, .activate=ts });
+}
+
+fn received() void {
+  count += 1;
+  if (count == needed) {
+    finish();
+  }
+}
+
+task on0() void { merge_two(&rb0); received(); }
+task on1() void { merge_two(&rb1); received(); }
+task on2() void { merge_two(&rb2); received(); }
+task on3() void { merge_two(&rb3); received(); }
+task on4() void { merge_two(&rb4); received(); }
+task on5() void { merge_two(&rb5); received(); }
+task on_sent() void { sys_mod.unblock_cmd_stream(); }
+
+fn compute() void {
+  count = 0;
+  needed = recv_levels(px);
+  init_local();
+  if (needed == 0) {
+    finish();
+    return;
+  }
+  if (needed > 0) { @fmovs(m0, fi0, .{ .async=true, .ut_id=ut0, .activate=t0 }); }
+  if (needed > 1) { @fmovs(m1, fi1, .{ .async=true, .ut_id=ut1, .activate=t1 }); }
+  if (needed > 2) { @fmovs(m2, fi2, .{ .async=true, .ut_id=ut2, .activate=t2 }); }
+  if (needed > 3) { @fmovs(m3, fi3, .{ .async=true, .ut_id=ut3, .activate=t3 }); }
+  if (needed > 4) { @fmovs(m4, fi4, .{ .async=true, .ut_id=ut4, .activate=t4 }); }
+  if (needed > 5) { @fmovs(m5, fi5, .{ .async=true, .ut_id=ut5, .activate=t5 }); }
+}
+
+comptime {
+  @bind_local_task(on0, t0);
+  @bind_local_task(on1, t1);
+  @bind_local_task(on2, t2);
+  @bind_local_task(on3, t3);
+  @bind_local_task(on4, t4);
+  @bind_local_task(on5, t5);
+  @bind_local_task(on_sent, ts);
+  @export_symbol(p_out_d, "out_d");
+  @export_symbol(p_out_id, "out_id");
+  @export_symbol(p_rmbuf, "rmbuf");
+  @export_symbol(p_ts0, "ts0");
+  @export_symbol(p_ts_root, "ts_root");
+  @export_symbol(compute);
+  if (@is_arch("wse3")) {
+    @initialize_queue(iq0, .{ .color=fin0_c });
+    @initialize_queue(iq1, .{ .color=fin1_c });
+    @initialize_queue(iq2, .{ .color=fin2_c });
+    @initialize_queue(iq3, .{ .color=fin3_c });
+    @initialize_queue(iq4, .{ .color=fin4_c });
+    @initialize_queue(iq5, .{ .color=fin5_c });
+    @initialize_queue(oq, .{ .color=send_c });
+  }
+}

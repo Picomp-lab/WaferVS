@@ -1,0 +1,67 @@
+{
+  "measurement": "REAL end-to-end multi-PE precision-cascade (IsoScan) vector search, single query, cycle-accurate WSE-3 sim. This run (kernel_opt2) FOLDS the already-proven VECTORIZED int4 L1 dot-product (from cascade_magic3/src_l1) into the e2e kernel's L1 refine stage, replacing the scalar per-nibble i2f dot. Everything else (multicast fabric, systolic merge, L0/affine/top-t opts) is UNCHANGED from kernel_opt.",
+  "arch": "wse3",
+  "sdk": "Cerebras-SDK-1.4.0-202505230211 (cer-usn-01 singularity SIF)",
+  "clock": "Cycles clock-independent. REAL clock = 850 MHz => us = cyc / 850.",
+  "kernel_dir": "/home/caesar/.tmp/e2e_cascade_eval/kernel_opt2 (COPY; kernel_opt left intact). Build: build.sh <P> 256 8 <kdir>. Synthetic+substage: harness_opt.py. Real SIFT1M: sift_harness_opt.py.",
+  "N_pe": 256, "M_topm": 8, "s": 2, "t": 8, "D": 128,
+
+  "the_fold": {
+    "what": "L1 refine dot vs the t=8 top-t candidates was a SCALAR loop: 32 words x 4 nibbles, each nibble through scalar magic i2f() (ipair write + ptrcast + f32 subtract) then scalar f32 mul + running-sum accumulate = ~1024 scalar ops/candidate. Replaced with the cascade_magic3 VECTORIZED idiom.",
+    "vectorized_idiom": "Per candidate base b=ci*32 (DATA-DEPENDENT index from top-t, handled EXACTLY like cascade_magic3 = runtime .base_address=&int4[b] in the DSD, no separate gather): (1) 4x nib_plane -> codes[128] plane-major nibbles via @slr16(4k)+@and16(0xF) over 32-word mem1d DSDs; (2) VECTORIZED magic int->float: @mov16 writes 128 low u16 halves of cbits (interleaved), high halves preset ONCE to 0x4B00 at launch, @fsubs(-2^23) -> codesf[128]; (3) @fmuls(codesf, qrotpm) -> prod[128]; (4) 7-step f32 tree-reduce (@fadds 64,32,16,8,4,2,1) -> prod[0] = dot.",
+    "q_rot_layout": "q_rot changed from [128]f16 to PLANE-MAJOR qrotpm[128]f32 (qrotpm[k*32+w]=q_rot[4*w+k]) so it aligns with the plane-major nibble codes. Built ON-DEVICE in unpack_query from the linearly-packed qpkt (roundtrip through f16 to keep the exact f16 precision the numpy ref uses). HOST PACKING + MULTICAST FABRIC UNCHANGED -> both harnesses reuse the same binary with zero host edits.",
+    "gotcha_avoided": "Used the interleaved-u16-PAIR magic construction (correct), NOT the full-word integer-OR form @bitcast(f32,0x4B000000|n)-2^23 which the fold agent proved WRONG on device."
+  },
+
+  "correctness": {
+    "gate": "Verified BEFORE trusting cycles. rawi BIT-EXACT vs numpy; d0 maxabsdiff 3.8e-6 (f32 rounding only); global top-M ids EXACT + dists match numpy ref.",
+    "synthetic_full_range": {
+      "P4x4": {"PASS": true, "ids_set_ok": true, "id_sequence_ok": true, "dists_close": true, "PE00_rawi_exact": true, "PE00_d0_maxabsdiff": 3.8e-06},
+      "P8x8": {"PASS": true, "ids_set_ok": true, "id_sequence_ok": true, "dists_close": true, "PE00_rawi_exact": true, "PE00_d0_maxabsdiff": 3.8e-06}
+    },
+    "real_SIFT1M": {
+      "P4x4_qidx_0_1_2": {"PASS": [true, true, true], "ids_set_ok": [true, true, true], "id_sequence_ok": [true, true, true], "dists_close": [true, true, true],
+                          "q0_dev_top3": [[282.1087,1710],[285.8782,2837],[287.0665,2436]], "q0_ref_top3": [[282.1087,1710],[285.8782,2837],[287.0665,2436]]},
+      "P8x8_qidx_0_1": {"PASS": [true, true], "ids_set_ok": [true, true], "id_sequence_ok": [true, true], "dists_close": [true, true],
+                        "q0_dev_top3": [[277.8779,5231],[281.1594,11859],[282.1087,1710]], "q0_ref_top3": [[277.8779,5231],[281.1594,11859],[282.1087,1710]]}
+    }
+  },
+
+  "pipeline_latency_cyc": {
+    "note": "Corner PE (critical-path sink) 48-bit timestamps; substage split from a mid PE (0,0). 'before' = kernel_opt (RESULTS_opt.json); 'after' = kernel_opt2 (this fold).",
+    "P4x4_16PE": {
+      "before": {"pipeline": 49221, "per_PE_cascade": 46629, "multicast_fill": 196, "row_merge": 399, "col_merge_plus_drain": 1997,
+                 "cascade_substage": {"L0_and_popcnt_reduce": 16326, "affine": 1092, "top_t": 7936, "L1_refine_top_s": 20203}},
+      "after":  {"pipeline": 33386, "per_PE_cascade": 30690, "multicast_fill": 195, "row_merge": 380, "col_merge_plus_drain": 2121,
+                 "cascade_substage": {"L0_and_popcnt_reduce": 16140, "affine": 1122, "top_t": 7938, "L1_refine_top_s": 5639}},
+      "L1_speedup": "3.58x (20203 -> 5639)", "cascade_speedup": "1.52x (46629 -> 30690)", "pipeline_speedup": "1.47x (49221 -> 33386)"
+    },
+    "P8x8_64PE": {
+      "before": {"pipeline": 50788, "per_PE_cascade": 46118, "multicast_fill": 196, "row_merge": 1341, "col_merge_plus_drain": 3133,
+                 "cascade_substage": {"L0_and_popcnt_reduce": 16326, "affine": 1092, "top_t": 7361, "L1_refine_top_s": 20202}},
+      "after":  {"pipeline": 34838, "per_PE_cascade": 30177, "multicast_fill": 195, "row_merge": 1324, "col_merge_plus_drain": 3142,
+                 "cascade_substage": {"L0_and_popcnt_reduce": 16140, "affine": 1122, "top_t": 7363, "L1_refine_top_s": 5637}},
+      "L1_speedup": "3.58x (20202 -> 5637)", "cascade_speedup": "1.53x (46118 -> 30177)", "pipeline_speedup": "1.46x (50788 -> 34838)"
+    }
+  },
+
+  "microseconds_at_850MHz": {
+    "P4x4": {"pipeline_before_us": 57.91, "pipeline_after_us": 39.28, "cascade_after_us": 36.11},
+    "P8x8": {"pipeline_before_us": 59.75, "pipeline_after_us": 40.99, "cascade_after_us": 35.50},
+    "vs_original_unopt_baseline": {"P4x4_pipeline": "68.99us(58641cyc) -> 39.28us(33386cyc) = 1.76x", "P8x8_pipeline": "70.65us(60055cyc) -> 40.99us(34838cyc) = 1.72x"}
+  },
+
+  "dominant_stage": {
+    "flipped_back_to_L0": true,
+    "within_cascade_after": "L0_and_popcnt_reduce 16140 (DOMINANT, ~53%) > top_t ~7.4-7.9k > L1_refine 5639/5637 > affine 1122. The L1 fold (20.2k -> 5.6k, 3.58x) collapsed the sub-stage that previously edged out L0; L0 popcount is now the clear top sub-stage at N_pe=256, matching the single-PE N=448 finding. L0 scales with N_pe while L1/top-t/affine do not, so L0 dominance widens further at larger N_pe.",
+    "fabric": "unchanged and cheap: multicast 195 cyc, merges ~0.4-3.7k pipelined."
+  },
+
+  "verdict": {
+    "headline": "Vectorized-L1 fold: e2e single-query 33,386 cyc (4x4) / 34,838 cyc (8x8) = 39.3 / 41.0 us @ 850 MHz, down from 49,221 / 50,788 cyc (57.9 / 59.8 us). L1 sub-stage 20.2k -> 5.6k (3.58x, MET the ~6k target); per-PE cascade 46.6k -> 30.7k (MET ~32-33k); pipeline 49.2k -> 33.4k (MET ~35k). ~1.47x pipeline / ~1.52x cascade over kernel_opt; ~1.76x over the original unoptimized e2e.",
+    "correctness": "BIT-EXACT L0 + EXACT global top-M ids/dists vs numpy at 4x4 AND 8x8 on full-range synthetic AND real SIFT1M (3 queries P4, 2 queries P8). Verified before trusting cycles.",
+    "targets": "L1 ~6k: MET (5.6k). cascade ~32-33k: MET/BEAT (30.2-30.7k). pipeline ~35k: MET/BEAT (33.4-34.8k). Dominant flips to L0 popcount: CONFIRMED."
+  },
+
+  "host_recipe": "ssh cer-usn-01 'bash /home/caesar/.tmp/e2e_cascade_eval/build.sh <P> 256 8 /home/caesar/.tmp/e2e_cascade_eval/kernel_opt2'; then cs_python harness_opt.py --P <P> --N 256 --M 8 --name kernel_opt2/out_p<P>_N256_M8 (synthetic+substage) or sift_harness_opt.py --P <P> --N 256 --M 8 --qidx <q> --name kernel_opt2/out_p<P>_N256_M8 (real SIFT1M)."
+}

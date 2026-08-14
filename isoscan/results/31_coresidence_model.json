@@ -1,0 +1,18 @@
+{
+  "title": "Modeled co-residence: WaferLLM Llama-8B + IsoScan on one WSE-3 (HPCA C5 resource-sharing)",
+  "wse3": {"pes": 900000, "sram_per_pe_KB": 47.7, "total_GB": 44},
+  "model_footprint": {
+    "llama8B_f16_KB_per_pe": 17.4, "pct_sram": 36,
+    "kv_bsz1_seq4096_KB_per_pe": 0.58,
+    "llama70B_KB_per_pe": 151.9, "qwen72B_KB_per_pe": 156.2,
+    "note": "70B/72B OVERFLOW 48KB/PE (318/327%) -> no co-residence headroom; 8B-class fits with room"
+  },
+  "free_after_llama8B_KB_per_pe": 21.5,
+  "co_resident_corpus": {
+    "int4_88B": {"vec_per_pe": 250, "corpus": "225M", "recall": 0.86},
+    "int6_120B": {"vec_per_pe": 183, "corpus": "165M", "recall": 0.96},
+    "int8_152B": {"vec_per_pe": 144, "corpus": "130M", "recall": 0.98}
+  },
+  "compute_overlap": "decode/token is memory-bound (weight streaming) -> large CE-idle budget; IsoScan query O(1e4-1e5) cyc << decode/token -> retrieval hidden under decode idle. NEEDS WaferLLM per-token cyc + idle-fraction to nail (bounded for now).",
+  "architectural_insight": "On-chip SRAM partition between model and index sets the co-resident corpus size. Llama-8B + a DEEP100M-scale corpus fit on ONE wafer with zero extra hardware, retrieval on idle decode cycles, no PCIe. 70B-class needs multi-wafer -> co-residence headroom vanishes. This is the resource-sharing Pareto = HPCA C5 payload, MODELED (no full integration build needed)."
+}

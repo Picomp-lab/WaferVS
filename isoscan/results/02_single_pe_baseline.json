@@ -1,0 +1,59 @@
+{
+  "measurement": "Full single-PE precision-cascade vector search (design wse_precision_cascade_design.md §5), one query, N_pe=448, D=128, B1=4, t=8, s=2. Cycle-accurate WSE-3 sim.",
+  "arch": "wse3",
+  "sdk": "Cerebras-SDK-1.4.0-202505230211",
+  "sim": "cycle-accurate (cer-usn-01, singularity SIF, single PE 1x1 rectangle)",
+  "compile_flags": "--arch=wse3 --memcpy --channels=1 --width-west-buf=0 --width-east-buf=0 --fabric-dims=8,3 --fabric-offsets=4,1",
+  "clock_note": "Cycle counts are clock-independent; at the design's assumed 1 GHz, 1 cyc = 1 ns. Budget target <10 us = <10000 cyc.",
+  "kernel_dir": "/home/caesar/.tmp/cascade_eval/cascade (src/=L0 path 'kernel A', src_l1/=L1 path 'kernel B', harness.py, run.sh)",
+
+  "why_two_kernels": {
+    "finding": "The FULL cascade with L0 + L1 state BOTH resident on one PE does NOT fit 48 KB once the vectorized-L0 scratch and SDK/program overhead are counted. Confirmed: `ld.lld: ran out of PE memory` at N_pe=448 (also at CH=56 chunking).",
+    "budget_reality": "Resident state ~= design's 40.2 KB (sign 7168 + int4 28672 + norm/inv_ip/sq_norm/scale f16 3584 + query ~400). But the design assumed the L0 score temp is '<=128 B streaming'. The VECTORIZED L0 tail needs a per-plane popcount scratch acc_s (N*W u16 = 7168 B, or a chunk of it) + rawi(896) + d0(1792). That scratch + program/memcpy/task-table overhead pushes total over 48 KB.",
+    "resolution": "Split into kernel A (L0 scan + reduce + affine + top-t; no int4) and kernel B (L1 int4-dot + top-s; candidates fed in). Stages are sequential, so end-to-end single-PE compute = sum of stage cycles. Both verified vs numpy on the SAME deterministic data (seed 20260703).",
+    "implication": "At N_pe=448 the design's single-PE memory budget is too optimistic by the size of the vectorized-L0 scratch; either N_pe must drop, acc_s must be chunked small (costing launch overhead), or the L0 tail stays scalar (121k cyc, far worse)."
+  },
+
+  "stage_breakdown_cyc": {
+    "L0_core":         {"cyc": 17976, "what": "4 planes x (128-bit @and16 + 128-bit @popcnt) over 448 vectors. Isolated via DO_REDUCE=0.", "note": "Matches the standalone L0 microbench (18033). popcount is 1 u16-lane/cyc = the floor."},
+    "L0_tail_reduce":  {"cyc": 8640,  "what": "VECTORIZED lane-reduce (8->1 per vector, mem4d tree) + (1<<b) weight-accumulate -> integer rawi[i] (exact weighted popcount).", "note": "THE #1 DELIVERABLE. Replaces the naive scalar horizontal reduce. Fully SIMD (@add16). = full-scan(26616) - core(17976)."},
+    "affine":          {"cyc": 11127, "what": "d0[i] = norm^2 - 2*qnorm*norm*inv_ip*(A*rawi + C), fp32.", "note": "Arithmetic is fully vectorized (@fmuls vec*vec, @fadds, @fsubs, ~500 cyc). The residual ~10.6k is a SCALAR int->float convert of rawi: WSE has NO SIMD int->float builtin (@fmovs/@fmovh reinterpret a 16-bit source as f16). Vectorizable via a magic-number bitcast (est ~1-2k) -> headroom."},
+    "top_t":           {"cyc": 10279, "what": "streaming top-t=8 (t smallest d0): threshold-reject + 8-elem insertion. Data-dependent (design §5.2).", "note": "~23 cyc/vector; dominated by the per-element scalar f32 compare + loop. Genuinely hard to vectorize (data-dependent); honest cost."},
+    "L1_refine_plus_top_s": {"cyc": 25515, "what": "for the 8 candidates: unpack int4 (4 nibbles/u16) + fp32 dot(128) with q_rot, d1 = sq_norm + q_sq_norm - 2*scale*q_scale*dot; then top-s=2.", "note": "LARGEST stage. ~3189 cyc/candidate: fully SCALAR (per-nibble shift/mask + int->float convert + FMA over 1024 dims). top-s itself is negligible (~tens of cyc, folded in). Vectorizable (it is a dot product) to est ~2-3k total -> big headroom, but bounded by the same missing SIMD int->float."}
+  },
+  "total_single_pe_compute_cyc": 73537,
+  "total_single_pe_compute_us_at_1GHz": 73.54,
+
+  "correctness": {
+    "method": "numpy reference on identical deterministic data; assert exact/close.",
+    "rawi_exact":  true,
+    "top_t_set_exact": true,
+    "out_ids_exact": true,
+    "out_dists_close": true,
+    "d0_maxabsdiff_vs_fp32_ref": 3.8e-06,
+    "emitted": {"device_out_i": [162, 142], "ref_out_i": [162, 142], "device_out_d": [61.7505, 62.2646], "ref_out_d": [61.7505, 62.2646]},
+    "PASS": true
+  },
+
+  "verdict": {
+    "budget_cyc_end_to_end": 10000,
+    "compute_budget_after_query_in_and_merge_cyc": "~6000-7500 (10000 - ~1000 query-in - ~1500-2000 merge)",
+    "measured_single_pe_compute_cyc": 73537,
+    "over_compute_budget_factor": "~10-12x",
+    "over_full_10us_budget_factor": "~7.4x (compute alone is 73.5 us vs 10 us total)",
+    "L0_core_alone": "17976 cyc ~= 18 us: by ITSELF exceeds the entire 10 us end-to-end budget (1.8x) and the compute budget (~3x). This is the ISA floor, not an implementation deficiency: 128b AND + 128b popcount = 16 u16 lane-ops, and @popcnt runs at 1 lane/cyc, so the floor is ~10 cyc/(vector*plane); design assumed 2.",
+    "dominant_stage": "L1_refine (25515, 35%) as-measured (scalar, optimizable), then L0_core (17976, 24%, at the hard floor).",
+    "optimization_headroom_estimate": "Vectorizing affine-convert (~1.5k) and the L1 dot (~2.5k) would cut the total to ~40k cyc (~40 us). STILL ~4x over the full 10 us budget and ~6x over the compute budget. top_t (10k, data-dependent) and L0_core (18k, at floor) are the hard floors.",
+    "conclusion": "<10 us DOES NOT HOLD for a single-PE full cascade at N_pe=448. Not close: measured 73.5 us; even best-case vectorization of every scalar stage lands ~40 us. The binding constraints are (1) the popcount ISA floor (L0 core ~18 us alone) and (2) no SIMD int->float on WSE (inflates every dequant/affine step). Two independent walls each exceed the budget; the design's <10 us rested on a 2 cyc/op L0 assumption that is 5x below the measured ISA floor.",
+    "also": "Single-PE state for the full L0+L1 cascade at N_pe=448 does not fit 48 KB with vectorized-L0 scratch (see why_two_kernels) -- a second, independent problem for the design as specified."
+  },
+
+  "host_recipe": "ssh cer-usn-01; bash /home/caesar/.tmp/cascade_eval/cascade/run.sh  (compiles A_full[DO_REDUCE=1], A_core[DO_REDUCE=0], B; runs each in its own process -- sim allows one SdkRuntime/process; prints RESULT json per stage). Seed 20260703 makes A and B share data.",
+  "isa_facts_confirmed_here": [
+    "vector*vector @fmuls (3 DSD operands) works; @fadds/@fsubs/@fmuls-scalar/@fmovs all valid fp32 SIMD.",
+    "NO SIMD integer->float convert: @fmovs(f32_dsd, i16/u16_dsd) REINTERPRETS the 16-bit source as f16 (bug caught via d0 mismatch), it does not convert. Scalar @as(f32,int) is ~23 cyc/elem.",
+    "mem4d DSD works as a WRITE destination (used for the lane-reduce tree).",
+    "comptime fn params work (plane(comptime p) for the query-broadcast tensor_access literal).",
+    "@increment_dsd_offset offset arg wants i16 for runtime values (i32 only for comptime-const offsets)."
+  ]
+}

@@ -1,0 +1,337 @@
+// End-to-end multi-PE precision-cascade — per-PE program (clean-room).
+// Phases (strict feed-forward, gated by fabric completion => deadlock-free):
+//   compute(): ts0; start query multicast.
+//   query:  px==0 injects qpkt EAST; px>0 recvs qpkt from fabric (router fan-out).
+//   cascade: L0 (and16+popcnt) -> vectorized reduce -> fp32 affine -> top-t
+//            -> L1 int4 refine -> top-s.  Emits s=2 (dist, GLOBAL id) local candidates.
+//   row merge: systolic EAST, keep sorted top-M (dist,id).  East PE holds row top-M.
+//   col merge: systolic SOUTH along east edge, keep sorted top-M -> SE corner = global.
+param memcpy_params;
+param P: i16;
+param N: i16;
+param M: i16;
+param px: i16;
+param py: i16;
+param cQ: color;
+param c_send_east:  color;
+param c_recv_west:  color;
+param c_send_south: color;
+param c_recv_north: color;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const tsc = @import_module("<time>");
+
+const W: i16 = 8;
+const T: i16 = 8;
+const S: i16 = 2;
+const QW: i16 = 164;                 // 32 qp + 4 scal + 128 qrot
+const A_AFF: f32 = 0.015625;         // RaBitQ affine placeholder (matches numpy ref)
+const C_AFF: f32 = -1.0;
+const INF: f32 = 3.0e38;
+const ID_BASE: i32 = (@as(i32, py) * @as(i32, P) + @as(i32, px)) * @as(i32, N);
+
+const first_px: bool = (px == 0);
+const last_px:  bool = (px == P - 1);
+const first_py: bool = (py == 0);
+const last_py:  bool = (py == P - 1);
+
+// ---- resident (host-written) ----
+var sign:   [N*W]u16  = @constants([N*W]u16, 0);
+var gvec:   [N]f32    = @constants([N]f32, 0.0);   // norm*inv_ip
+var norm2:  [N]f32    = @constants([N]f32, 0.0);   // norm^2
+var int4:   [N*32]u16 = @constants([N*32]u16, 0);
+var sq_norm:[N]f16    = @constants([N]f16, 0.0);
+var scale:  [N]f16    = @constants([N]f16, 0.0);
+var qpkt:   [QW]f32   = @constants([QW]f32, 0.0);  // packed query (host writes col 0)
+
+// ---- unpacked query ----
+var qp:    [4*W]u16 = @constants([4*W]u16, 0);
+var scal:  [4]f32   = @constants([4]f32, 0.0);     // {2*qnorm, q_scale, q_sq_norm, _}
+var q_rot: [128]f16 = @constants([128]f16, 0.0);
+
+// ---- cascade scratch ----
+var acc_s: [N*W]u16 = @constants([N*W]u16, 0);
+var red:   [N]u16   = @constants([N]u16, 0);
+var rawi:  [N]i16   = @constants([N]i16, 0);
+const zero_i16 = [1]i16{ 0 };
+var d0:    [N]f32   = @constants([N]f32, 0.0);
+var cand_d:[T]f32   = @constants([T]f32, 0.0);
+var cand_i:[T]i16   = @constants([T]i16, 0);
+var out_d: [S]f32   = @constants([S]f32, 0.0);
+var out_id:[S]f32   = @constants([S]f32, 0.0);     // GLOBAL id as f32
+
+// ---- merge buffers: [0..M]=dist ascending, [M..2M]=id ----
+var rmbuf: [2*M]f32 = @constants([2*M]f32, 0.0);   // row-merge running top-M
+var cmbuf: [2*M]f32 = @constants([2*M]f32, 0.0);   // col-merge running top-M
+
+// ---- timers ----
+var ts0:[3]u16; var ts_q:[3]u16; var ts_casc:[3]u16; var ts_row:[3]u16; var ts_col:[3]u16;
+
+// ---- export ptrs ----
+var p_sign:[*]u16=&sign; var p_g:[*]f32=&gvec; var p_n2:[*]f32=&norm2;
+var p_int4:[*]u16=&int4; var p_sqn:[*]f16=&sq_norm; var p_scale:[*]f16=&scale;
+var p_qpkt:[*]f32=&qpkt; var p_cmbuf:[*]f32=&cmbuf;
+var p_rmbuf:[*]f32=&rmbuf; var p_outd:[*]f32=&out_d; var p_outid:[*]f32=&out_id;
+var p_rawi:[*]i16=&rawi; var p_d0dbg:[*]f32=&d0; var p_candi:[*]i16=&cand_i;
+var pts0:[*]u16=&ts0; var ptsq:[*]u16=&ts_q; var ptsc:[*]u16=&ts_casc;
+var ptsr:[*]u16=&ts_row; var ptscol:[*]u16=&ts_col;
+
+// ---- queues (input/output id spaces are separate) ----
+const oq_q:  output_queue = @get_output_queue(2);
+const iq_q:  input_queue   = @get_input_queue(2);
+const oq_re: output_queue = @get_output_queue(3);
+const iq_rw: input_queue   = @get_input_queue(3);
+const oq_cs: output_queue = @get_output_queue(4);
+const iq_cn: input_queue   = @get_input_queue(4);
+
+const ut_q:  ut_id = @get_ut_id(0);
+const ut_rr: ut_id = @get_ut_id(1);
+const ut_rs: ut_id = @get_ut_id(2);
+const ut_cr: ut_id = @get_ut_id(3);
+const ut_cs: ut_id = @get_ut_id(4);
+
+// ---- task ids ----
+const t_qdone:  local_task_id = @get_local_task_id(9);
+const t_rmerged:local_task_id = @get_local_task_id(10);
+const t_rdone:  local_task_id = @get_local_task_id(11);
+const t_cmerged:local_task_id = @get_local_task_id(12);
+const t_cdone:  local_task_id = @get_local_task_id(13);
+
+// ---- fabric DSDs ----
+const qpkt_mem = @get_dsd(mem1d_dsd, .{ .base_address = &qpkt, .extent = QW });
+const fab_q_out = @get_dsd(fabout_dsd, .{ .extent = QW, .output_queue = oq_q });
+const fab_q_in  = @get_dsd(fabin_dsd,  .{ .extent = QW, .input_queue  = iq_q });
+
+const rmbuf_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rmbuf, .extent = 2*M });
+const cmbuf_mem = @get_dsd(mem1d_dsd, .{ .base_address = &cmbuf, .extent = 2*M });
+const fab_re_out = @get_dsd(fabout_dsd, .{ .extent = 2*M, .output_queue = oq_re });
+const fab_rw_in  = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .input_queue  = iq_rw });
+const fab_cs_out = @get_dsd(fabout_dsd, .{ .extent = 2*M, .output_queue = oq_cs });
+const fab_cn_in  = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .input_queue  = iq_cn });
+
+// =================== CASCADE ===================
+fn reduce_weight(pw: i16) void {
+  // sum the W=8 per-vector popcount words (strided) into `red`, avoiding
+  // register-heavy mem4d strided DSDs (wse3 backend SS-register limit).
+  var col = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[i*W] });
+  const dred = @get_dsd(mem1d_dsd, .{ .base_address = &red, .extent = N });
+  @mov16(dred, col);
+  var jj: i16 = 1;
+  while (jj < W) : (jj += 1) {
+    col = @increment_dsd_offset(col, 1, u16);
+    @add16(dred, dred, col);
+  }
+  var b: i16 = 0;
+  while (b < pw) : (b += 1) { @add16(dred, dred, dred); }
+  const draw = @get_dsd(mem1d_dsd, .{ .base_address = &rawi, .extent = N });
+  @add16(draw, draw, dred);
+}
+
+fn plane(comptime p: i16) void {
+  const dacc = @get_dsd(mem1d_dsd, .{ .base_address = &acc_s, .extent = N*W });
+  const dsign = @get_dsd(mem1d_dsd, .{ .base_address = &sign, .extent = N*W });
+  const dq = @get_dsd(mem4d_dsd, .{ .tensor_access = |g,j|{N,W} -> qp[p*W + j] });
+  @and16(dacc, dsign, dq); @popcnt(dacc, dacc);
+  reduce_weight(p);
+}
+
+fn run_cascade() void {
+  // rawi := 0 then accumulate weighted popcount over 4 planes
+  const draw0 = @get_dsd(mem1d_dsd, .{ .base_address = &rawi, .extent = N });
+  const dzero = @get_dsd(mem1d_dsd, .{
+    .tensor_access = |i|{N} -> zero_i16[0],
+  });
+  @mov16(draw0, dzero);
+  plane(0); plane(1); plane(2); plane(3);
+
+  // vectorized fp32 affine: d0 = norm2 - K*g*(A*rawf + C)
+  const K: f32 = scal[0];
+  const dd0 = @get_dsd(mem1d_dsd, .{ .base_address = &d0,   .extent = N });
+  const dg  = @get_dsd(mem1d_dsd, .{ .base_address = &gvec, .extent = N });
+  const dn2 = @get_dsd(mem1d_dsd, .{ .base_address = &norm2,.extent = N });
+  var ic: i16 = 0;
+  while (ic < N) : (ic += 1) { d0[ic] = @as(f32, rawi[ic]); }   // scalar int->float
+  @fmuls(dd0, dd0, A_AFF);
+  @fadds(dd0, dd0, C_AFF);
+  @fmuls(dd0, dd0, dg);
+  @fmuls(dd0, dd0, K);
+  @fsubs(dd0, dn2, dd0);
+
+  // streaming top-t (t smallest d0)
+  var thr: f32 = INF;
+  var kk: i16 = 0;
+  while (kk < T) : (kk += 1) { cand_d[kk] = INF; cand_i[kk] = -1; }
+  var ii: i16 = 0;
+  while (ii < N) : (ii += 1) {
+    const dv: f32 = d0[ii];
+    if (dv < thr) {
+      var k: i16 = T - 1;
+      while (k > 0) {
+        if (cand_d[k-1] > dv) { cand_d[k] = cand_d[k-1]; cand_i[k] = cand_i[k-1]; k -= 1; }
+        else { break; }
+      }
+      cand_d[k] = dv; cand_i[k] = ii;
+      thr = cand_d[T-1];
+    }
+  }
+
+  // L1 refine for the t candidates + top-s
+  const qsc: f32 = scal[1];
+  const qsq: f32 = scal[2];
+  var os0d: f32 = INF; var os1d: f32 = INF;
+  var os0i: i16 = -1;  var os1i: i16 = -1;
+  var kc: i16 = 0;
+  while (kc < T) : (kc += 1) {
+    const ci: i16 = cand_i[kc];
+    const b: i16 = ci * 32;
+    var dot: f32 = 0.0;
+    var w: i16 = 0;
+    while (w < 32) : (w += 1) {
+      const word: u16 = int4[b + w];
+      const n0: u16 = word & 0xF;
+      const n1: u16 = (word >> 4) & 0xF;
+      const n2: u16 = (word >> 8) & 0xF;
+      const n3: u16 = (word >> 12) & 0xF;
+      const qb: i16 = 4 * w;
+      dot += @as(f32, n0) * @as(f32, q_rot[qb])
+           + @as(f32, n1) * @as(f32, q_rot[qb+1])
+           + @as(f32, n2) * @as(f32, q_rot[qb+2])
+           + @as(f32, n3) * @as(f32, q_rot[qb+3]);
+    }
+    const d1: f32 = @as(f32, sq_norm[ci]) + qsq - 2.0 * @as(f32, scale[ci]) * qsc * dot;
+    if (d1 < os0d) { os1d = os0d; os1i = os0i; os0d = d1; os0i = ci; }
+    else { if (d1 < os1d) { os1d = d1; os1i = ci; } }
+  }
+  out_d[0] = os0d; out_d[1] = os1d;
+  out_id[0] = @as(f32, ID_BASE + @as(i32, os0i));
+  out_id[1] = @as(f32, ID_BASE + @as(i32, os1i));
+}
+
+// insert one (dist,id) into a top-M buffer (buf[0..M] dist asc, buf[M..2M] id)
+fn insert_into(buf: [*]f32, d: f32, g: f32) void {
+  if (d < buf[M-1]) {
+    var k: i16 = M - 1;
+    while (k > 0) {
+      if (buf[k-1] > d) { buf[k] = buf[k-1]; buf[M+k] = buf[M+k-1]; k -= 1; }
+      else { break; }
+    }
+    buf[k] = d; buf[M+k] = g;
+  }
+}
+
+fn init_rmbuf_local() void {
+  var i: i16 = 0;
+  while (i < M) : (i += 1) { rmbuf[i] = INF; rmbuf[M+i] = -1.0; }
+  insert_into(&rmbuf, out_d[0], out_id[0]);
+  insert_into(&rmbuf, out_d[1], out_id[1]);
+}
+
+// =================== PHASE DRIVERS ===================
+fn start_col_merge() void {
+  // rmbuf holds this row's top-M (final for the row)
+  if (first_py) {
+    var i: i16 = 0;
+    while (i < 2*M) : (i += 1) { cmbuf[i] = rmbuf[i]; }
+    @fmovs(fab_cs_out, cmbuf_mem, .{ .async = true, .ut_id = ut_cs, .activate = t_cdone });
+  } else {
+    @fmovs(cmbuf_mem, fab_cn_in, .{ .async = true, .ut_id = ut_cr, .activate = t_cmerged });
+  }
+}
+
+task f_cmerged() void {
+  // merge this row's top-M (rmbuf) into upstream accumulation (cmbuf)
+  var j: i16 = 0;
+  while (j < M) : (j += 1) { insert_into(&cmbuf, rmbuf[j], rmbuf[M+j]); }
+  if (last_py) {
+    tsc.get_timestamp(&ts_col);
+    sys_mod.unblock_cmd_stream();          // SE corner: global top-M ready
+  } else {
+    @fmovs(fab_cs_out, cmbuf_mem, .{ .async = true, .ut_id = ut_cs, .activate = t_cdone });
+  }
+}
+
+task f_cdone() void {
+  sys_mod.unblock_cmd_stream();            // east-col, not corner: done after send south
+}
+
+fn start_row_merge() void {
+  if (first_px) {
+    init_rmbuf_local();
+    @fmovs(fab_re_out, rmbuf_mem, .{ .async = true, .ut_id = ut_rs, .activate = t_rdone });
+  } else {
+    @fmovs(rmbuf_mem, fab_rw_in, .{ .async = true, .ut_id = ut_rr, .activate = t_rmerged });
+  }
+}
+
+task f_rmerged() void {
+  // rmbuf = upstream top-M (just received); insert local s=2
+  insert_into(&rmbuf, out_d[0], out_id[0]);
+  insert_into(&rmbuf, out_d[1], out_id[1]);
+  if (last_px) {
+    tsc.get_timestamp(&ts_row);
+    start_col_merge();
+  } else {
+    @fmovs(fab_re_out, rmbuf_mem, .{ .async = true, .ut_id = ut_rs, .activate = t_rdone });
+  }
+}
+
+task f_rdone() void {
+  sys_mod.unblock_cmd_stream();            // interior/west: done after send east
+}
+
+fn unpack_query() void {
+  var i: i16 = 0;
+  while (i < 32) : (i += 1) { qp[i] = @as(u16, @as(i32, qpkt[i])); }
+  scal[0] = qpkt[32]; scal[1] = qpkt[33]; scal[2] = qpkt[34]; scal[3] = qpkt[35];
+  var j: i16 = 0;
+  while (j < 128) : (j += 1) { q_rot[j] = @as(f16, qpkt[36 + j]); }
+}
+
+task f_qdone() void {
+  tsc.get_timestamp(&ts_q);
+  unpack_query();
+  run_cascade();
+  tsc.get_timestamp(&ts_casc);
+  start_row_merge();
+}
+
+fn compute() void {
+  tsc.enable_tsc();
+  tsc.get_timestamp(&ts0);
+  if (first_px) {
+    @fmovs(fab_q_out, qpkt_mem, .{ .async = true, .ut_id = ut_q, .activate = t_qdone });
+  } else {
+    @fmovs(qpkt_mem, fab_q_in, .{ .async = true, .ut_id = ut_q, .activate = t_qdone });
+  }
+}
+
+comptime {
+  @bind_local_task(f_qdone,  t_qdone);
+  @bind_local_task(f_rmerged,t_rmerged);
+  @bind_local_task(f_rdone,  t_rdone);
+  @bind_local_task(f_cmerged,t_cmerged);
+  @bind_local_task(f_cdone,  t_cdone);
+
+  @export_symbol(p_sign, "sign");   @export_symbol(p_g, "gvec");
+  @export_symbol(p_n2, "norm2");    @export_symbol(p_int4, "int4");
+  @export_symbol(p_sqn, "sq_norm"); @export_symbol(p_scale, "scale");
+  @export_symbol(p_qpkt, "qpkt");   @export_symbol(p_cmbuf, "cmbuf");
+  @export_symbol(p_outd, "out_d");  @export_symbol(p_outid, "out_id");
+  @export_symbol(p_rmbuf, "rmbuf");
+  @export_symbol(p_rawi, "rawi"); @export_symbol(p_d0dbg, "d0"); @export_symbol(p_candi, "cand_i");
+  @export_symbol(pts0, "ts0");      @export_symbol(ptsq, "ts_q");
+  @export_symbol(ptsc, "ts_casc");  @export_symbol(ptsr, "ts_row");
+  @export_symbol(ptscol, "ts_col");
+  @export_symbol(compute);
+
+  if (@is_arch("wse3")) {
+    if (first_px) { @initialize_queue(oq_q, .{ .color = cQ }); }
+    else          { @initialize_queue(iq_q, .{ .color = cQ }); }
+    if (!last_px)  { @initialize_queue(oq_re, .{ .color = c_send_east }); }
+    if (!first_px) { @initialize_queue(iq_rw, .{ .color = c_recv_west }); }
+    if (last_px) {
+      if (!last_py)  { @initialize_queue(oq_cs, .{ .color = c_send_south }); }
+      if (!first_py) { @initialize_queue(iq_cn, .{ .color = c_recv_north }); }
+    }
+  }
+}

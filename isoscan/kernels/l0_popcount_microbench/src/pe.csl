@@ -1,0 +1,108 @@
+// L0 scan core: per (vector, plane): 128-bit AND (@and16 x8 lanes) + 128-bit
+// popcount (@popcnt x8 lanes), broadcast over all N vectors in one long DSD op.
+// Then a tail: per-vector horizontal lane-reduce + (1<<b) weighted combine + fp16 affine.
+param memcpy_params: comptime_struct;
+param N: i16;      // N_pe resident vectors
+param REP: i16;    // repeat whole scan REP times
+param MODE: i16;   // 0 = and16+popcnt (full), 1 = and16 only, 2 = popcnt only
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const tsc = @import_module("<time>");
+
+const NMAX: i16 = 448;
+const W: i16 = 8;              // 8 u16 = 128 bits per vector / plane
+
+// Resident state
+var sign: [NMAX*W]u16 = @constants([NMAX*W]u16, 0);   // host-written sign bits (SoA)
+var qp:   [4*W]u16    = @constants([4*W]u16, 0);       // 4 query planes x 8 u16
+var acc:  [4*NMAX*W]u16 = @constants([4*NMAX*W]u16, 0);// per-plane popcount accumulators
+var dist: [NMAX]u16   = @constants([NMAX]u16, 0);      // per-vector weighted L0 distance
+var dsum: [1]f16      = @constants([1]f16, 0.0);       // fp16 affine checksum (prevents elimination)
+
+var ptr_dsum: [*]f16 = &dsum;
+var ptr_acc:  [*]u16 = &acc;
+var ptr_sign: [*]u16 = &sign;
+var ptr_qp:   [*]u16 = &qp;
+var ptr_dist: [*]u16 = &dist;
+
+var core_start:  [3]u16;  var core_finish:  [3]u16;
+var tail_start:  [3]u16;  var tail_finish:  [3]u16;
+var ptr_cs: [*]u16 = &core_start;  var ptr_cf: [*]u16 = &core_finish;
+var ptr_ts: [*]u16 = &tail_start;  var ptr_tf: [*]u16 = &tail_finish;
+
+fn compute() void {
+  tsc.enable_tsc();
+
+  const ext: u16 = @as(u16, N) * @as(u16, W);
+
+  // sign accessed linearly over N*8 elements
+  const dsign = @get_dsd(mem1d_dsd, .{ .base_address = &sign, .extent = ext });
+
+  tsc.get_timestamp(&core_start);
+
+  var r: i16 = 0;
+  while (r < REP) : (r += 1) {
+    // Plane 0
+    var da0 = @get_dsd(mem1d_dsd, .{ .base_address = &acc, .extent = ext });
+    const dq0 = @get_dsd(mem4d_dsd, .{ .tensor_access = |g,j|{N, W} -> qp[0*W + j] });
+    if (MODE != 2) { @and16(da0, dsign, dq0); }
+    if (MODE != 1) { @popcnt(da0, da0); }
+    // Plane 1
+    var da1 = @get_dsd(mem1d_dsd, .{ .base_address = &acc, .extent = ext });
+    da1 = @increment_dsd_offset(da1, @as(i32, N) * @as(i32, W), u16);
+    const dq1 = @get_dsd(mem4d_dsd, .{ .tensor_access = |g,j|{N, W} -> qp[1*W + j] });
+    if (MODE != 2) { @and16(da1, dsign, dq1); }
+    if (MODE != 1) { @popcnt(da1, da1); }
+    // Plane 2
+    var da2 = @get_dsd(mem1d_dsd, .{ .base_address = &acc, .extent = ext });
+    da2 = @increment_dsd_offset(da2, @as(i32, 2) * @as(i32, N) * @as(i32, W), u16);
+    const dq2 = @get_dsd(mem4d_dsd, .{ .tensor_access = |g,j|{N, W} -> qp[2*W + j] });
+    if (MODE != 2) { @and16(da2, dsign, dq2); }
+    if (MODE != 1) { @popcnt(da2, da2); }
+    // Plane 3
+    var da3 = @get_dsd(mem1d_dsd, .{ .base_address = &acc, .extent = ext });
+    da3 = @increment_dsd_offset(da3, @as(i32, 3) * @as(i32, N) * @as(i32, W), u16);
+    const dq3 = @get_dsd(mem4d_dsd, .{ .tensor_access = |g,j|{N, W} -> qp[3*W + j] });
+    if (MODE != 2) { @and16(da3, dsign, dq3); }
+    if (MODE != 1) { @popcnt(da3, da3); }
+  }
+
+  tsc.get_timestamp(&core_finish);
+
+  // ---- TAIL: per-vector lane-reduce + (1<<b) weighted combine + fp16 affine ----
+  const nw: i16 = @as(i16, N) * W;
+  tsc.get_timestamp(&tail_start);
+  var i: i16 = 0;
+  while (i < N) : (i += 1) {
+    const base: i16 = i * W;
+    var s0: u16 = 0; var s1: u16 = 0; var s2: u16 = 0; var s3: u16 = 0;
+    var j: i16 = 0;
+    while (j < W) : (j += 1) {
+      s0 += acc[base + j];
+      s1 += acc[nw + base + j];
+      s2 += acc[2*nw + base + j];
+      s3 += acc[3*nw + base + j];
+    }
+    const wsum: u16 = s0 + (s1 << 1) + (s2 << 2) + (s3 << 3);
+    dist[i] = wsum;  // integer weighted L0 distance (correctness-checkable)
+    // fp16 affine: df = wsum * scale - bias  (a couple fp16 ops); accumulate so it's live
+    const df: f16 = @as(f16, wsum) * @as(f16, 0.0078125) - @as(f16, 0.5);
+    dsum[0] = dsum[0] + df;
+  }
+  tsc.get_timestamp(&tail_finish);
+
+  sys_mod.unblock_cmd_stream();
+}
+
+comptime {
+  @export_symbol(ptr_acc,  "acc");
+  @export_symbol(ptr_sign, "sign");
+  @export_symbol(ptr_qp,   "qp");
+  @export_symbol(ptr_dist, "dist");
+  @export_symbol(ptr_dsum, "dsum");
+  @export_symbol(ptr_cs, "core_start");
+  @export_symbol(ptr_cf, "core_finish");
+  @export_symbol(ptr_ts, "tail_start");
+  @export_symbol(ptr_tf, "tail_finish");
+  @export_symbol(compute);
+}

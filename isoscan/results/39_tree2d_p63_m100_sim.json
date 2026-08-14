@@ -1,0 +1,28 @@
+{
+  "mode": "cycle_simulator",
+  "kernel": "tree_two_dimensional_grouped",
+  "P": 63,
+  "M": 100,
+  "input": "deterministic_synthetic_distances",
+  "candidate_count": 7938,
+  "PASS": true,
+  "id_sequence_ok": true,
+  "dists_close": true,
+  "tree_2d_cycles": 156423,
+  "dev_top6": [
+    [0.1955, 1142],
+    [0.421, 3841],
+    [0.7228, 558],
+    [0.7349, 3497],
+    [0.9366, 4869],
+    [0.9446, 3618]
+  ],
+  "ref_top6": [
+    [0.1955, 1142],
+    [0.421, 3841],
+    [0.7228, 558],
+    [0.7349, 3497],
+    [0.9366, 4869],
+    [0.9446, 3618]
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "note": "Approach B threshold-count selection, MEASURED WSE-3 sim P=4/8/16, extrapolated.",
+  "clk_hz": 850000000.0,
+  "per_round_fit": {
+    "form": "A*ceil(log2 P) + B*P + C  (1D, per-round all-reduce)",
+    "A_per_level": 50.74,
+    "B_per_PE_diameter": 4.182,
+    "C": 92.19,
+    "meas_1d": {
+      "4": 210.4,
+      "8": 277.87,
+      "16": 362.07
+    }
+  },
+  "boot_ratio_to_per_round": 1.729,
+  "rounds_used": 24,
+  "measured_sweep": {
+    "P4_M8": {
+      "PASS": true,
+      "boot": 345,
+      "per_round": 210.4,
+      "search": 6312,
+      "gather_tree": 1229,
+      "total": 7886,
+      "kk": 8
+    },
+    "P4_M32": {
+      "PASS": true,
+      "boot": 350,
+      "per_round": 210.87,
+      "search": 6326,
+      "gather_tree": 10400,
+      "total": 17076,
+      "kk": 8
+    },
+    "P4_M100": {
+      "PASS": true,
+      "boot": 351,
+      "per_round": 210.87,
+      "search": 6326,
+      "gather_tree": 31546,
+      "total": 38223,
+      "kk": 8
+    },
+    "P8_M8": {
+      "PASS": true,
+      "boot": 479,
+      "per_round": 277.87,
+      "search": 8336,
+      "gather_tree": 1368,
+      "total": 10183,
+      "kk": 8
+    },
+    "P8_M32": {
+      "PASS": true,
+      "boot": 480,
+      "per_round": 278.87,
+      "search": 8366,
+      "gather_tree": 18752,
+      "total": 27598,
+      "kk": 16
+    },
+    "P8_M100": {
+      "PASS": true,
+      "boot": 483,
+      "per_round": 278.87,
+      "search": 8366,
+      "gather_tree": 59405,
+      "total": 68254,
+      "kk": 16
+    },
+    "P16_M8": {
+      "PASS": true,
+      "boot": 660,
+      "per_round": 362.07,
+      "search": 10862,
+      "gather_tree": 1601,
+      "total": 13123,
+      "kk": 8
+    },
+    "P16_M32": {
+      "PASS": true,
+      "boot": 659,
+      "per_round": 362.47,
+      "search": 10874,
+      "gather_tree": 33534,
+      "total": 45067,
+      "kk": 32
+    },
+    "P16_M100": {
+      "PASS": true,
+      "boot": 656,
+      "per_round": 362.87,
+      "search": 10886,
+      "gather_tree": 112296,
+      "total": 123838,
+      "kk": 32
+    }
+  },
+  "extrapolation": {
+    "SIFT1M_P62_M100": {
+      "per_round_1d": 656,
+      "per_round_2d": 1312,
+      "roofline_per_round_ref": 1192,
+      "boot_2d": 2268,
+      "search_2d": 31485,
+      "search_plus_boot": 33753,
+      "us_at_850": 39.7,
+      "roofline_floor_24340": 24340.0,
+      "x_over_floor": 1.39,
+      "tree_baseline": 152860.0,
+      "speedup_vs_tree_search_plus_boot": 4.53
+    },
+    "FULL_P880_M100": {
+      "per_round_2d": 8560,
+      "roofline_per_round_diam_ref": 10852,
+      "search_plus_boot": 220248,
+      "us_at_850": 259.1,
+      "tree_baseline": 237519.0,
+      "speedup_vs_tree": 1.08,
+      "collapse_confirmed": true
+    }
+  },
+  "gather_analysis": {
+    "impl": "log-depth TREE gather (reuse recursive-halving reduce routing), append survivor lists (<=2/PE, <=M total), root insertion-sorts the <=M.",
+    "measured_tree_gather_cyc": {
+      "P4_M8": 1229,
+      "P4_M32": 10400,
+      "P4_M100": 31546,
+      "P8_M8": 1368,
+      "P8_M32": 18752,
+      "P8_M100": 59405,
+      "P16_M8": 1601,
+      "P16_M32": 33534,
+      "P16_M100": 112296
+    },
+    "finding": "gather is DIAMETER-BOUND O(M*P) word-hops, NOT O(M log P): on a 1D line the top tree level still physically traverses ~P/2 hops carrying the M-word buffer. Cheap for small k (P16,M8=1601 cyc) but DOMINATES at large M (P16,M100=112296). The roofline assumed gather ~negligible -> REFUTED for store-and-forward. A pipelined/streaming gather (forward words as they arrive; runtime-length payload) could approach the ingest floor (~M/0.993 + diameter latency ~ few hundred cyc) but was not implemented. For the k=8 regime B is fully measured-cheap."
+  },
+  "notes": {
+    "correctness": "P=4/8/16 x M=8/32/100 ALL bit-exact. TWO validations pass: (a) SELECTION {dist<=threshold} id-set == numpy top-min(M,total); (b) GATHER: px=0 sorted ids == numpy top-M ids. threshold replicated identically on every PE.",
+    "actual_rounds": "R=30 run; measured convergence ~24 (P4/M8 count hits kk at round 24). log2(range 1000 / gap ~1e-4) = 23.3 => ~24 matches. count_trace records the MIDPOINT tau count (oscillates at kk-1/kk once bracket < boundary gap) so it under-reads; the final threshold=hi gives the exact top-M (selection PASSES).",
+    "per_round_validates_roofline": "measured per_round_2d(SIFT1M)=1312 vs roofline-assumed 1192 (+10%): the log-depth all-reduce model HOLDS.",
+    "why_4.5x_not_6.3x": "roofline used 20 rounds & 1192/round; measured 24 rounds & 1312/round => search+boot 33,753 (1.39x the 24,340 floor) => 4.53x over tree (not 6.3x).",
+    "full_wafer_collapse": "CONFIRMED: per_round grows ~O(P) (diameter term B*P dominates) -> P=880 search+boot 220,248 vs tree 237,519 = 1.08x (roofline predicted 1.1x).",
+    "tie_edge_case": "distinct f32 dists assumed (synthetic arange*1e-4 tie-break). Exact dist ties make {dist<=tau} ambiguous at the boundary (count can jump past M); v1 does not handle ties (id tie-break would be needed, as in the tree merge).",
+    "verdict": "Approach B SEARCH restores near-compute-bound merge (4.5x over tree at SIFT1M, near the 24,340 floor) and CONFIRMS the wafer-scale collapse; but the GATHER, not the search, is Approach B's weak point at large k and must be pipelined to realize it."
+  }
+}

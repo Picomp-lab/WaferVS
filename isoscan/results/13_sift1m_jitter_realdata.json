@@ -1,0 +1,59 @@
+{
+  "measurement": "Zero-jitter + real-data-correctness proof for the measured end-to-end WSE-3 precision-cascade vector-search kernel. The ALREADY-COMPILED kernel binaries (out_p4_N256_M8, out_p8_N256_M8 in /home/caesar/.tmp/e2e_cascade_eval/kernel) were reused UNCHANGED; only the DATA was swapped from RNG to real SIFT1M-derived codes. Cycle-accurate WSE-3 sim on cer-usn-01.",
+  "arch": "wse3",
+  "sdk": "Cerebras-SDK-1.4.0-202505230211 (cer-usn-01 singularity SIF)",
+  "what_was_swapped": "harness.gen() (RNG) -> gen_real(): first P*P*N real SIFT1M base vectors rotated by the SAME seed-1234 orthonormal R as pcvs_ref.py, then RaBitQ 1-bit sign codes (L0), B1=4 query bit-planes, per-vector int4 refine codes (L1), real norms/cvec/step/sq_norm; a real SIFT1M query (indices 0..4) packed into the 164-f32 query packet. Global scale 1/32 keeps all f16 codes in range. numpy_ref MIRRORS the kernel arithmetic (same affine A=1/64,C=-1, same int4 dot, same top-t/top-s, stable argsort), so correctness = (kernel global top-M == numpy_ref top-M) on the real slice.",
+  "files": {
+    "harness": "/home/caesar/.tmp/sift_jitter_eval/sift_harness.py",
+    "runner": "/home/caesar/.tmp/sift_jitter_eval/run_sift.sh (cd /home/caesar/.tmp so SDK container binds both artifact + staged data)",
+    "staged_data": "base16384.npy (first 16384 real SIFT1M base vecs), query.npy (all 10000 SIFT1M queries) -- pre-extracted because the SDK container does NOT bind /home/caesar/workspace, only cwd under /home/caesar/.tmp",
+    "logs": "p4.log, p4_determ.log, p8.log"
+  },
+
+  "correctness_on_real_SIFT1M": {
+    "verdict": "PASS on ALL 5 real queries at BOTH 4x4 and 8x8",
+    "criteria": "kernel corner global top-8 ids match numpy_ref exactly (id_sequence_ok) AND dists close (rtol=2e-3, atol=1e-2)",
+    "P4x4": {"queries_tested": [0,1,2,3,4], "PASS": [true,true,true,true,true], "ids_set_ok": true, "id_sequence_ok": true, "dists_close": true},
+    "P8x8": {"queries_tested": [0,1,2,3,4], "PASS": [true,true,true,true,true], "ids_set_ok": true, "id_sequence_ok": true, "dists_close": true},
+    "note": "Every real query's device top-8 (id + dist) matches the numpy reference of the same cascade on the same real slice, e.g. 4x4 q0 dev [[282.1086,1710],[285.8782,2837],...] == ref, 8x8 q0 pulls winners from ids up to 12733 across the 16384-vector slice. The random-baseline correctness generalizes to real data."
+  },
+
+  "cycle_counts_real_vs_random": {
+    "random_baseline_cyc": {"P4x4_e2e": 58641, "P4x4_cascade": 55877, "P8x8_e2e": 60055, "P8x8_cascade": 55367},
+    "real_pipeline_latency_cyc": {
+      "P4x4_per_query": {"q0": 58652, "q1": 58455, "q2": 58144, "q3": 58548, "q4": 57943},
+      "P8x8_per_query": {"q0": 60161, "q1": 60135, "q2": 59617, "q3": 60413, "q4": 59573}
+    },
+    "real_vs_random_identical": false,
+    "real_straddles_random": "YES -- the random baseline (58641 @4x4, 60055 @8x8) sits INSIDE the real-query band (57943-58652 @4x4, 59573-60413 @8x8). Random data is statistically indistinguishable from a real query, but real is NOT bit-identical to random."
+  },
+
+  "jitter_spread_across_real_queries": {
+    "definition": "spread = max-min cycles over 5 different real SIFT1M queries (different data-dependent streaming-top-t insertion patterns).",
+    "P4x4_pipeline_latency": {"vals": [58652,58455,58144,58548,57943], "min": 57943, "max": 58652, "spread_cyc": 709, "spread_pct": 1.22},
+    "P8x8_pipeline_latency": {"vals": [60161,60135,59617,60413,59573], "min": 59573, "max": 60413, "spread_cyc": 840, "spread_pct": 1.40},
+    "isolated_per_PE_cascade_PE00": {
+      "note": "Cleanest jitter probe: SAME PE (0,0), SAME 256 real vectors, only the QUERY changes. Removes pipeline/merge confound. IDENTICAL at P4 and P8 (PE00 owns the same first-256 vectors) -> confirms determinism.",
+      "vals": [56236,55937,54938,56141,55250], "min": 54938, "max": 56236, "spread_cyc": 1298, "spread_pct": 2.33
+    },
+    "corner_per_PE_cascade": {"P4x4": {"vals":[55530,55617,55752,55387,56099],"spread_cyc":712}, "P8x8": {"vals":[55918,56096,56013,56060,55905],"spread_cyc":191}}
+  },
+
+  "determinism_check": {
+    "method": "Re-ran 4x4 q0 and q2 in a separate job.",
+    "result": "BYTE-IDENTICAL cycle counts (q0: 58652 e2e / 55530 cascade / 2536 col; q2: 58144 / 55752 / 2018). Cross-check: PE00 cascade sequence [56236,55937,54938,56141,55250] is identical between the P4 and P8 runs.",
+    "conclusion": "The simulator is fully deterministic; the cross-query spread is GENUINE data-dependent jitter, not sim/measurement noise."
+  },
+
+  "jitter_root_cause": {
+    "source": "The streaming top-t insertion in run_cascade() is the ONLY data-dependent branch on the cascade critical path: `if (dv < thr)` gate + a variable-length shift loop (up to T-1=7 shifts). Everything else is fixed-length: the outer top-t scan is always N=256 iters, the 4 L0 planes (@and16+@popcnt) and reduce_weight and the fp32 affine are constant-length vectorized DSD ops, the scalar int->float loop is fixed N, and the L1 refine is a fixed T=8 x 32-word dot. The merge insert_into adds a tiny secondary data-dependent term (row/col spread a few hundred cyc).",
+    "why_small": "The design's tombstone-filled / branchless structure makes ~97-98% of the workload static; only the O(number-of-record-breaking-inserts x shift-distance) portion of top-t floats, ~= 1300 cyc out of ~55700 per-PE cascade."
+  },
+
+  "verdict": {
+    "strong_ZERO_jitter_claim": "FALSIFIED. The workload is NOT bit-for-bit data-independent. Deterministic, reproducible, data-dependent jitter EXISTS: ~1298 cyc (2.3%) at the isolated per-PE cascade level, ~709-840 cyc (1.2-1.4%) at the full pipeline-latency level, across 5 real SIFT1M queries. Real-data cycles are NOT identical to the random baseline.",
+    "weak_near-zero_claim": "SUPPORTED. Jitter is small (~1-2%) and the random baseline lies inside the real-query band, so the design's 'near-data-independent static workload' characterization holds to ~98%. The residual jitter is fully attributable to the single data-dependent branch (streaming top-t insertion), exactly the mechanism flagged as the risk.",
+    "correctness": "PASS -- the kernel is correct on REAL SIFT1M data (not just RNG): all 5 real queries match the numpy reference exactly, at 4x4 and 8x8.",
+    "headline": "On real SIFT1M data the kernel is CORRECT and NEAR-data-independent (~1-2% jitter), but the exact ZERO-jitter claim is falsified: the streaming top-t insertion introduces a small, real, deterministic per-query variation (max-min = 709 cyc @4x4 / 840 cyc @8x8 pipeline; 1298 cyc @ isolated per-PE cascade)."
+  }
+}

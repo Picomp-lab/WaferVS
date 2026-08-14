@@ -1,0 +1,105 @@
+// Final PE receives one or two staging-group lists and merges them.
+param memcpy_params;
+param M: i16;
+param py: i16;
+param groups: i16;
+param f0: color;
+param f1: color;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const tsc = @import_module("<time>");
+const INF: f32 = 3.0e38;
+
+var out_d: [2]f32;
+var out_id: [2]f32;
+var rmbuf: [2*M]f32;
+var scratch: [2*M]f32;
+var rb0: [2*M]f32;
+var rb1: [2*M]f32;
+var ts0: [3]u16;
+var ts_root: [3]u16;
+
+var p_out_d: [*]f32 = &out_d;
+var p_out_id: [*]f32 = &out_id;
+var p_rmbuf: [*]f32 = &rmbuf;
+var p_ts0: [*]u16 = &ts0;
+var p_ts_root: [*]u16 = &ts_root;
+
+const q0 = @get_input_queue(2);
+const q1 = @get_input_queue(3);
+const ut0 = @get_ut_id(0);
+const ut1 = @get_ut_id(1);
+const m0 = @get_dsd(mem1d_dsd, .{ .base_address=&rb0, .extent=2*M });
+const m1 = @get_dsd(mem1d_dsd, .{ .base_address=&rb1, .extent=2*M });
+const fi0 = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=f0, .input_queue=q0 });
+const fi1 = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=f1, .input_queue=q1 });
+const t0 = @get_local_task_id(8);
+const t1 = @get_local_task_id(9);
+
+var count: i16 = 0;
+
+fn merge_two(other: [*]f32) void {
+  var a: i16 = 0;
+  var b: i16 = 0;
+  var o: i16 = 0;
+  while (o < M) : (o += 1) {
+    if (rmbuf[a] <= other[b]) {
+      scratch[o] = rmbuf[a];
+      scratch[M+o] = rmbuf[M+a];
+      a += 1;
+    } else {
+      scratch[o] = other[b];
+      scratch[M+o] = other[M+b];
+      b += 1;
+    }
+  }
+  o = 0;
+  while (o < 2*M) : (o += 1) {
+    rmbuf[o] = scratch[o];
+  }
+}
+
+fn received() void {
+  count += 1;
+  if (count == groups) {
+    tsc.get_timestamp(&ts_root);
+    sys_mod.unblock_cmd_stream();
+  }
+}
+
+task on0() void { merge_two(&rb0); received(); }
+task on1() void { merge_two(&rb1); received(); }
+
+fn compute() void {
+  if (py != 0) {
+    sys_mod.unblock_cmd_stream();
+    return;
+  }
+  tsc.enable_tsc();
+  tsc.get_timestamp(&ts0);
+  count = 0;
+  var i: i16 = 0;
+  while (i < M) : (i += 1) {
+    rmbuf[i] = INF;
+    rmbuf[M+i] = -1.0;
+  }
+  @fmovs(m0, fi0, .{ .async=true, .ut_id=ut0, .activate=t0 });
+  if (groups == 2) {
+    @fmovs(m1, fi1, .{ .async=true, .ut_id=ut1, .activate=t1 });
+  }
+}
+
+comptime {
+  @bind_local_task(on0, t0);
+  @bind_local_task(on1, t1);
+  @export_symbol(p_out_d, "out_d");
+  @export_symbol(p_out_id, "out_id");
+  @export_symbol(p_rmbuf, "rmbuf");
+  @export_symbol(p_ts0, "ts0");
+  @export_symbol(p_ts_root, "ts_root");
+  @export_symbol(compute);
+  if (@is_arch("wse3") and (py == 0)) {
+    @initialize_queue(q0, .{ .color=f0 });
+    @initialize_queue(q1, .{ .color=f1 });
+  }
+}

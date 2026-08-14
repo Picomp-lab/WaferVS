@@ -1,0 +1,180 @@
+// TREE (recursive-halving) top-M merge — per-PE program. Root = px=0.
+// Local top-M built from S=2 host-written candidates; each level 2-pointer-merges
+// a partner's sorted top-M (O(M), data-independent) into the running top-M.
+// Receives (commutative) posted up front on distinct queues/colors/ut_ids; finish on count.
+param memcpy_params;
+param P: i16;
+param LOGP: i16;
+param M: i16;
+param px: i16;
+param fin0_c: color;
+param fin1_c: color;
+param fin2_c: color;
+param fin3_c: color;
+param fin4_c: color;
+param fin5_c: color;
+param send_c: color;
+param does_send: bool;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const tsc = @import_module("<time>");
+
+const S: i16 = 2;
+const INF: f32 = 3.0e38;
+
+var out_d: [S]f32 = @constants([S]f32, 0.0);
+var out_id:[S]f32 = @constants([S]f32, 0.0);
+
+var rmbuf: [2*M]f32 = @constants([2*M]f32, 0.0);   // running local top-M ([0..M]=dist,[M..2M]=id)
+var mg:    [2*M]f32 = @constants([2*M]f32, 0.0);   // merge scratch
+var rb0: [2*M]f32; var rb1: [2*M]f32; var rb2: [2*M]f32;
+var rb3: [2*M]f32; var rb4: [2*M]f32; var rb5: [2*M]f32;
+
+var ts0:[3]u16; var ts_root:[3]u16;
+
+var p_outd:[*]f32=&out_d; var p_outid:[*]f32=&out_id; var p_rmbuf:[*]f32=&rmbuf;
+var pts0:[*]u16=&ts0; var ptsroot:[*]u16=&ts_root;
+
+const rb0_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb0, .extent = 2*M });
+const rb1_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb1, .extent = 2*M });
+const rb2_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb2, .extent = 2*M });
+const rb3_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb3, .extent = 2*M });
+const rb4_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb4, .extent = 2*M });
+const rb5_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rb5, .extent = 2*M });
+const rmbuf_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rmbuf, .extent = 2*M });
+
+const iq0: input_queue  = @get_input_queue(2);
+const iq1: input_queue  = @get_input_queue(3);
+const iq2: input_queue  = @get_input_queue(4);
+const iq3: input_queue  = @get_input_queue(5);
+const iq4: input_queue  = @get_input_queue(6);
+const iq5: input_queue  = @get_input_queue(7);
+const oq:  output_queue = @get_output_queue(7);
+const ut_i0 = @get_ut_id(0);
+const ut_i1 = @get_ut_id(1);
+const ut_i2 = @get_ut_id(2);
+const ut_i3 = @get_ut_id(3);
+const ut_i4 = @get_ut_id(4);
+const ut_i5 = @get_ut_id(5);
+const ut_o  = @get_ut_id(6);
+
+const fin0 = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .input_queue  = iq0 });
+const fin1 = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .input_queue  = iq1 });
+const fin2 = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .input_queue  = iq2 });
+const fin3 = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .input_queue  = iq3 });
+const fin4 = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .input_queue  = iq4 });
+const fin5 = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .input_queue  = iq5 });
+const fout = @get_dsd(fabout_dsd, .{ .extent = 2*M, .output_queue = oq });
+
+const r0_id: local_task_id = @get_local_task_id(8);
+const r1_id: local_task_id = @get_local_task_id(9);
+const r2_id: local_task_id = @get_local_task_id(10);
+const r3_id: local_task_id = @get_local_task_id(11);
+const r4_id: local_task_id = @get_local_task_id(12);
+const r5_id: local_task_id = @get_local_task_id(13);
+const sent_id: local_task_id = @get_local_task_id(14);
+
+var nrecv: i16 = 0;
+var cnt: i16 = 0;
+
+fn ctz(v: i16) i16 {
+  var n: i16 = 0; var x: i16 = v;
+  while (x % 2 == 0) { x = x / 2; n += 1; }
+  return n;
+}
+
+fn recv_levels(v: i16) i16 {
+  if (v == 0) { return LOGP; }
+  const limit = ctz(v);
+  var n: i16 = 0;
+  var d: i16 = 1;
+  while ((n < limit) and (v + d < P)) {
+    n += 1;
+    d *= 2;
+  }
+  return n;
+}
+
+// build local sorted top-M from S candidates (INF-padded)
+fn init_local() void {
+  var i: i16 = 0;
+  while (i < M) : (i += 1) { rmbuf[i] = INF; rmbuf[M+i] = -1.0; }
+  var s: i16 = 0;
+  while (s < S) : (s += 1) {
+    const d: f32 = out_d[s]; const g: f32 = out_id[s];
+    if (d < rmbuf[M-1]) {
+      var k: i16 = M - 1;
+      while (k > 0) {
+        if (rmbuf[k-1] > d) { rmbuf[k] = rmbuf[k-1]; rmbuf[M+k] = rmbuf[M+k-1]; k -= 1; }
+        else { break; }
+      }
+      rmbuf[k] = d; rmbuf[M+k] = g;
+    }
+  }
+}
+
+// 2-pointer merge of rmbuf (M) and rb (M) -> top-M into rmbuf (both INF-padded, sorted)
+fn merge_two(rb: [*]f32) void {
+  var i: i16 = 0; var j: i16 = 0; var o: i16 = 0;
+  while (o < M) : (o += 1) {
+    const da: f32 = rmbuf[i]; const db: f32 = rb[j];
+    if (da <= db) { mg[o] = da; mg[M+o] = rmbuf[M+i]; i += 1; }
+    else          { mg[o] = db; mg[M+o] = rb[M+j];    j += 1; }
+  }
+  var q: i16 = 0; while (q < 2*M) : (q += 1) { rmbuf[q] = mg[q]; }
+}
+
+fn finalize() void {
+  if (does_send) { @fmovs(fout, rmbuf_mem, .{ .async = true, .ut_id = ut_o, .activate = sent_id }); }
+  else { tsc.get_timestamp(&ts_root); sys_mod.unblock_cmd_stream(); }
+}
+
+fn one_done() void { cnt += 1; if (cnt == nrecv) finalize(); }
+
+task on_r0() void { merge_two(&rb0); one_done(); }
+task on_r1() void { merge_two(&rb1); one_done(); }
+task on_r2() void { merge_two(&rb2); one_done(); }
+task on_r3() void { merge_two(&rb3); one_done(); }
+task on_r4() void { merge_two(&rb4); one_done(); }
+task on_r5() void { merge_two(&rb5); one_done(); }
+task on_sent() void { sys_mod.unblock_cmd_stream(); }
+
+fn compute() void {
+  tsc.enable_tsc();
+  tsc.get_timestamp(&ts0);
+  cnt = 0;
+  nrecv = recv_levels(px);
+  init_local();
+  if (nrecv == 0) { finalize(); return; }
+  if (0 < nrecv) { @fmovs(rb0_mem, fin0, .{ .async = true, .ut_id = ut_i0, .activate = r0_id }); }
+  if (1 < nrecv) { @fmovs(rb1_mem, fin1, .{ .async = true, .ut_id = ut_i1, .activate = r1_id }); }
+  if (2 < nrecv) { @fmovs(rb2_mem, fin2, .{ .async = true, .ut_id = ut_i2, .activate = r2_id }); }
+  if (3 < nrecv) { @fmovs(rb3_mem, fin3, .{ .async = true, .ut_id = ut_i3, .activate = r3_id }); }
+  if (4 < nrecv) { @fmovs(rb4_mem, fin4, .{ .async = true, .ut_id = ut_i4, .activate = r4_id }); }
+  if (5 < nrecv) { @fmovs(rb5_mem, fin5, .{ .async = true, .ut_id = ut_i5, .activate = r5_id }); }
+}
+
+comptime {
+  @bind_local_task(on_r0, r0_id);
+  @bind_local_task(on_r1, r1_id);
+  @bind_local_task(on_r2, r2_id);
+  @bind_local_task(on_r3, r3_id);
+  @bind_local_task(on_r4, r4_id);
+  @bind_local_task(on_r5, r5_id);
+  @bind_local_task(on_sent, sent_id);
+
+  @export_symbol(p_outd, "out_d"); @export_symbol(p_outid, "out_id");
+  @export_symbol(p_rmbuf, "rmbuf");
+  @export_symbol(pts0, "ts0"); @export_symbol(ptsroot, "ts_root");
+  @export_symbol(compute);
+
+  if (@is_arch("wse3")) {
+    @initialize_queue(iq0, .{ .color = fin0_c });
+    @initialize_queue(iq1, .{ .color = fin1_c });
+    @initialize_queue(iq2, .{ .color = fin2_c });
+    @initialize_queue(iq3, .{ .color = fin3_c });
+    @initialize_queue(iq4, .{ .color = fin4_c });
+    @initialize_queue(iq5, .{ .color = fin5_c });
+    if (does_send) { @initialize_queue(oq, .{ .color = send_c }); }
+  }
+}

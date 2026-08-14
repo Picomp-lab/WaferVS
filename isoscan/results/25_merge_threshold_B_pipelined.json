@@ -1,0 +1,182 @@
+{
+  "note": "Approach B v2 (PIPELINED GATHER: prefix-sum + sparse-M SUM reduce). MEASURED WSE-3 sim P=4/8/16 x M=8/32/100 ALL bit-exact; extrapolated to SIFT1M(P=62) & full wafer(P=880).",
+  "clk_hz": 850000000.0,
+  "per_round_fit": {
+    "form": "A*ceil(log2 P)+B*P+C",
+    "A": 50.74,
+    "B": 4.182,
+    "C": 89.12,
+    "meas_1d": {
+      "4": 207.33,
+      "8": 274.8,
+      "16": 359.0
+    }
+  },
+  "boot_ratio_to_per_round": 1.741,
+  "gather_fit": {
+    "form": "gather_1d = gM*M + gP*P + gC (least-squares, 9 pts)",
+    "gM": 86.771,
+    "gP": 39.333,
+    "gC": 36.66,
+    "resid_max": 182.7
+  },
+  "rounds_used": 24,
+  "measured_sweep": {
+    "P4_M8": {
+      "PASS": true,
+      "boot": 343,
+      "per_round": 207.33,
+      "search": 6220,
+      "gather_v2": 936,
+      "gather_v1_treeSF": 1229,
+      "gather_speedup_vs_v1": 1.31,
+      "total": 7499,
+      "kk": 8
+    },
+    "P4_M32": {
+      "PASS": true,
+      "boot": 348,
+      "per_round": 207.8,
+      "search": 6234,
+      "gather_v2": 2973,
+      "gather_v1_treeSF": 10400,
+      "gather_speedup_vs_v1": 3.5,
+      "total": 9555,
+      "kk": 8
+    },
+    "P4_M100": {
+      "PASS": true,
+      "boot": 349,
+      "per_round": 207.8,
+      "search": 6234,
+      "gather_v2": 8753,
+      "gather_v1_treeSF": 31546,
+      "gather_speedup_vs_v1": 3.6,
+      "total": 15336,
+      "kk": 8
+    },
+    "P8_M8": {
+      "PASS": true,
+      "boot": 477,
+      "per_round": 274.8,
+      "search": 8244,
+      "gather_v2": 1096,
+      "gather_v1_treeSF": 1368,
+      "gather_speedup_vs_v1": 1.25,
+      "total": 9817,
+      "kk": 8
+    },
+    "P8_M32": {
+      "PASS": true,
+      "boot": 478,
+      "per_round": 275.8,
+      "search": 8274,
+      "gather_v2": 3112,
+      "gather_v1_treeSF": 18752,
+      "gather_speedup_vs_v1": 6.03,
+      "total": 11864,
+      "kk": 16
+    },
+    "P8_M100": {
+      "PASS": true,
+      "boot": 481,
+      "per_round": 275.8,
+      "search": 8274,
+      "gather_v2": 9096,
+      "gather_v1_treeSF": 59405,
+      "gather_speedup_vs_v1": 6.53,
+      "total": 17851,
+      "kk": 16
+    },
+    "P16_M8": {
+      "PASS": true,
+      "boot": 658,
+      "per_round": 359.0,
+      "search": 10770,
+      "gather_v2": 1407,
+      "gather_v1_treeSF": 1601,
+      "gather_speedup_vs_v1": 1.14,
+      "total": 12835,
+      "kk": 8
+    },
+    "P16_M32": {
+      "PASS": true,
+      "boot": 657,
+      "per_round": 359.4,
+      "search": 10782,
+      "gather_v2": 3260,
+      "gather_v1_treeSF": 33534,
+      "gather_speedup_vs_v1": 10.29,
+      "total": 14699,
+      "kk": 32
+    },
+    "P16_M100": {
+      "PASS": true,
+      "boot": 654,
+      "per_round": 359.8,
+      "search": 10794,
+      "gather_v2": 9445,
+      "gather_v1_treeSF": 112296,
+      "gather_speedup_vs_v1": 11.89,
+      "total": 20893,
+      "kk": 32
+    }
+  },
+  "gather_scaling_check": {
+    "finding": "v1 was O(M*P): at M=100 doubled with P (P4 31546 -> P16 112296 = 3.6x). v2 is O(M + diameter): at M=100 nearly FLAT in P (P4 8753 -> P16 9445 = +8%); and ~LINEAR in M at fixed P (O(M)). => v2 gather is O(M + logP*diam), NOT O(M*P).",
+    "M100_vs_P_v2": {
+      "4": 8753,
+      "8": 9096,
+      "16": 9445
+    },
+    "M100_vs_P_v1": {
+      "4": 31546,
+      "8": 59405,
+      "16": 112296
+    },
+    "M_scaling_at_P16_v2": {
+      "8": 1407,
+      "32": 3260,
+      "100": 9445
+    }
+  },
+  "extrapolation": {
+    "SIFT1M_P62_M100": {
+      "per_round_2d": 1306,
+      "boot_2d": 2273,
+      "search_2d": 31338,
+      "search_plus_boot": 33611,
+      "gather_2d": 22305,
+      "gather_2d_noscan_proj": 17428,
+      "total_2d": 55916,
+      "total_2d_noscan_proj": 51039,
+      "us_at_850": 65.8,
+      "roofline_floor_24340": 24340.0,
+      "x_over_floor_search": 1.38,
+      "tree_baseline": 152860.0,
+      "speedup_search_only_vs_tree": 4.55,
+      "speedup_END_TO_END_vs_tree": 2.73,
+      "speedup_END_TO_END_noscan_proj": 2.99
+    },
+    "FULL_P880_M100": {
+      "per_round_2d": 8554,
+      "search_plus_boot": 220195,
+      "gather_2d": 86654,
+      "gather_2d_noscan_proj": 17428,
+      "total_2d": 306849,
+      "total_2d_noscan_proj": 237622,
+      "us_at_850": 361.0,
+      "tree_baseline": 237519.0,
+      "speedup_END_TO_END_vs_tree": 0.77,
+      "speedup_END_TO_END_noscan_proj": 1.0,
+      "collapse_note": "as-implemented O(P) serial scan dominates gather at P=880 (nominally 0.77x); with an O(logP) tree-scan the gather is subdominant and total ~= search-bound collapse (~1.0x). Either way the collapse cause is the SEARCH (round x diameter), NOT the gather.",
+      "collapse_confirmed": true
+    }
+  },
+  "verdict": {
+    "gather_fixed": "YES. v1 gather was O(M*P) (P16,M100=112296, doubling with P) and DOMINATED B (as costly as the whole tree). v2 = prefix-sum slot assignment + sparse-M SUM reduce is O(M + diameter): flat in P at fixed M (P4->P16 M100: 8753->9445, +8%), linear in M. At P16,M100 gather 112296 -> 9445 = 11.9x faster. Hard requirement (O(M+diam)/O(M*logP)-cheap-op, NOT O(M*P)) MET; bit-exact P4/8/16 x M8/32/100.",
+    "end_to_end_SIFT1M": "B now BEATS the tree END-TO-END: total 55916 cyc (65.8us) = 2.73x tree 152860 (with an O(logP) tree-scan instead of the O(P) serial scan: ~51037 = 3.0x). v1 did NOT win end-to-end (gather 2D ~=265k >> tree). Search+boot alone is 4.55x (near the 24340 floor, 1.38x over).",
+    "why_not_4.4x": "The ~4.4x target assumed gather ~= free. It is not: the tree-SUM reduce re-sends the M-word (2M=dist+id) payload logP times, so at SIFT1M 2D the reduce floor is ~17k cyc (2*gM*M) -- fundamental to any tree reduce, independent of the scan. To reach 4.4x (gather ~ few k) needs a STREAMING-COMPACTION gather that moves each survivor across the bisection ONCE (~M words total, not M*logP) -- the true Approach-A streaming primitive, a larger build. de-O(M*P)-ing the gather restores the end-to-end WIN (2.7-3.0x) but the last ~1.5x to the compute floor needs it.",
+    "full_wafer": "Collapse persists and is SEARCH-bound (round x diameter): search+boot 220195 ~= tree 237519 (~1.08x). The gather does NOT cause the collapse (with O(logP) scan it stays ~17k << search). As-implemented O(P) serial scan is a full-wafer artifact."
+  }
+}

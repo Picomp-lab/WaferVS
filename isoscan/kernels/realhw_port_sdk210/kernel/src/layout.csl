@@ -1,0 +1,101 @@
+// End-to-end multi-PE precision-cascade vector search — layout (clean-room).
+// P x P mesh. Feed-forward DAG (no cycles => deadlock-free):
+//   (1) query multicast IN: west PE of each row injects a 164-f32 query packet on
+//       color cQ; router fans it out (tx={RAMP,EAST}) so every PE in the row taps
+//       and forwards it in one pass (hardware broadcast, no store-and-forward code).
+//   (2) per-PE cascade: L0 popcount->reduce->affine->top-t + L1 int4 refine->top-s.
+//   (3) row systolic top-m merge EASTWARD (even/odd 2-color, store-and-merge-forward).
+//   (4) column top-m merge SOUTHWARD along the east edge -> global top-m at SE corner.
+// Merge payload per hop is CONSTANT = 2*M f32 (M dists + M ids) — the design's point.
+
+param P: i16;   // mesh is P x P
+param N: i16;   // N_pe resident vectors / PE
+param M: i16;   // top-m carried on the merge streams (>= k)
+
+const cQ:   color = @get_color(0);  // query broadcast (W->E, fan-out to RAMP)
+const cME0: color = @get_color(1);  // row-merge east, parity A
+const cME1: color = @get_color(2);  // row-merge east, parity B
+const cMS0: color = @get_color(3);  // col-merge south, parity A
+const cMS1: color = @get_color(4);  // col-merge south, parity B
+
+const memcpy = @import_module("<memcpy/get_params>", .{ .width = P, .height = P });
+
+layout {
+  @set_rectangle(P, P);
+
+  for (@range(i16, P)) |px| {
+    for (@range(i16, P)) |py| {
+      const even_x = (px % 2 == 0);
+      const even_y = (py % 2 == 0);
+      @set_tile_code(px, py, "pe.csl", .{
+        .memcpy_params = memcpy.get_params(px),
+        .P = P, .N = N, .M = M, .px = px, .py = py,
+        .cQ = cQ,
+        .c_send_east  = if (even_x) cME0 else cME1,
+        .c_recv_west  = if (even_x) cME1 else cME0,
+        .c_send_south = if (even_y) cMS0 else cMS1,
+        .c_recv_north = if (even_y) cMS1 else cMS0,
+      });
+    }
+  }
+
+  // ---- routes ----
+  const Q_SRC   = .{ .rx = .{ RAMP }, .tx = .{ EAST } };         // west source
+  const Q_RELAY = .{ .rx = .{ WEST }, .tx = .{ RAMP, EAST } };   // tap + forward
+  const Q_SINK  = .{ .rx = .{ WEST }, .tx = .{ RAMP } };         // east terminal
+  const RX_R_TX_E = .{ .rx = .{ RAMP }, .tx = .{ EAST  } };
+  const RX_W_TX_R = .{ .rx = .{ WEST }, .tx = .{ RAMP  } };
+  const RX_R_TX_S = .{ .rx = .{ RAMP }, .tx = .{ SOUTH } };
+  const RX_N_TX_R = .{ .rx = .{ NORTH}, .tx = .{ RAMP  } };
+
+  for (@range(i16, P)) |px| {
+    for (@range(i16, P)) |py| {
+      const even_x = (px % 2 == 0);
+      const even_y = (py % 2 == 0);
+
+      // query broadcast color
+      if (px == 0) {
+        @set_color_config(px, py, cQ, .{ .routes = Q_SRC });
+      } else if (px == P - 1) {
+        @set_color_config(px, py, cQ, .{ .routes = Q_SINK });
+      } else {
+        @set_color_config(px, py, cQ, .{ .routes = Q_RELAY });
+      }
+
+      // row-merge east (even/odd colors, set on every PE)
+      const se = if (even_x) cME0 else cME1;
+      const rw = if (even_x) cME1 else cME0;
+      @set_color_config(px, py, se, .{ .routes = RX_R_TX_E });
+      @set_color_config(px, py, rw, .{ .routes = RX_W_TX_R });
+
+      // col-merge south (even/odd colors, set on every PE)
+      const ss = if (even_y) cMS0 else cMS1;
+      const rn = if (even_y) cMS1 else cMS0;
+      @set_color_config(px, py, ss, .{ .routes = RX_R_TX_S });
+      @set_color_config(px, py, rn, .{ .routes = RX_N_TX_R });
+    }
+  }
+
+  // resident (host-written) inputs
+  @export_name("sign",   [*]u16, true);
+  @export_name("gvec",   [*]f32, true);
+  @export_name("norm2",  [*]f32, true);
+  @export_name("int4",   [*]u16, true);
+  @export_name("sq_norm",[*]f16, true);
+  @export_name("scale",  [*]f16, true);
+  @export_name("qpkt",   [*]f32, true);   // query packet, host writes col px=0
+  // outputs / timers
+  @export_name("cmbuf",  [*]f32, true);   // global top-m at SE corner: [0..M]=dist,[M..2M]=id
+  @export_name("out_d",  [*]f32, true);   // DEBUG per-PE local top-s dist
+  @export_name("out_id", [*]f32, true);   // DEBUG per-PE local top-s global id
+  @export_name("rmbuf",  [*]f32, true);   // DEBUG per-PE row-merge buffer
+  @export_name("rawi",   [*]i16, true);   // DEBUG
+  @export_name("d0",     [*]f32, true);   // DEBUG
+  @export_name("cand_i", [*]i16, true);   // DEBUG top-t local indices
+  @export_name("ts0", [*]u16, true);
+  @export_name("ts_q", [*]u16, true);
+  @export_name("ts_casc", [*]u16, true);
+  @export_name("ts_row", [*]u16, true);
+  @export_name("ts_col", [*]u16, true);
+  @export_name("compute", fn()void);
+}

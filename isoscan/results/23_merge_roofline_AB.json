@@ -1,0 +1,202 @@
+{
+  "constants": {
+    "hop_cyc": 2.0,
+    "ingest_wpc": 0.993,
+    "dispatch_cyc": 24.0,
+    "clk_hz": 850000000.0
+  },
+  "baseline_reproduction": {
+    "fit_check": {
+      "8": {
+        "slope_measured": 998.3,
+        "slope_fit": 1003.0,
+        "intercept_fit": 152.0,
+        "max_rel_err": 0.0087
+      },
+      "32": {
+        "slope_measured": 3668.3,
+        "slope_fit": 3643.0,
+        "intercept_fit": 2345.0,
+        "max_rel_err": 0.0027
+      },
+      "100": {
+        "slope_measured": 11158.0,
+        "slope_fit": 11123.0,
+        "intercept_fit": 9458.2,
+        "max_rel_err": 0.0012
+      }
+    },
+    "SIFT1M": {
+      "P_side": 62,
+      "levels_2D": 12,
+      "cyc_fit": 151699,
+      "cyc_measured": 152860.0,
+      "us_measured": 179.8
+    },
+    "FULL": {
+      "P_side": 880,
+      "levels_2D": 20,
+      "cyc_fit": 237519,
+      "us_fit": 279.4
+    }
+  },
+  "decomposition_110cyc": {
+    "8": {
+      "c_M": 1003.0,
+      "fabric_lo_cyc": 40.1,
+      "fabric_hi_cyc": 80.2,
+      "fabric_frac_lo": 0.04,
+      "fabric_frac_hi": 0.08,
+      "scalar_cyc": 962.9,
+      "scalar_per_elem": 120.4
+    },
+    "32": {
+      "c_M": 3643.0,
+      "fabric_lo_cyc": 88.5,
+      "fabric_hi_cyc": 176.9,
+      "fabric_frac_lo": 0.024,
+      "fabric_frac_hi": 0.049,
+      "scalar_cyc": 3554.5,
+      "scalar_per_elem": 111.1
+    },
+    "100": {
+      "c_M": 11123.0,
+      "fabric_lo_cyc": 225.4,
+      "fabric_hi_cyc": 450.8,
+      "fabric_frac_lo": 0.02,
+      "fabric_frac_hi": 0.041,
+      "scalar_cyc": 10897.6,
+      "scalar_per_elem": 109.0
+    }
+  },
+  "modelA_streaming": {
+    "SIFT1M": {
+      "cm55_optim": {
+        "B_star": 100,
+        "cyc": 6677,
+        "us": 7.9,
+        "drain": 5725,
+        "fill": 952,
+        "sweep_B": {
+          "4": 7253,
+          "8": 6953,
+          "16": 6803,
+          "32": 6728,
+          "100": 6677
+        }
+      },
+      "cm110_pessim": {
+        "B_star": 100,
+        "cyc": 12837,
+        "us": 15.1,
+        "drain": 11225,
+        "fill": 1612,
+        "sweep_B": {
+          "4": 13413,
+          "8": 13113,
+          "16": 12963,
+          "32": 12888,
+          "100": 12837
+        }
+      }
+    },
+    "FULL": {
+      "cm55_optim": {
+        "B_star": 100,
+        "cyc": 10421,
+        "us": 12.3,
+        "drain": 5725,
+        "fill": 4696,
+        "sweep_B": {
+          "4": 10997,
+          "8": 10697,
+          "16": 10547,
+          "32": 10472,
+          "100": 10421
+        }
+      },
+      "cm110_pessim": {
+        "B_star": 100,
+        "cyc": 17021,
+        "us": 20.0,
+        "drain": 11225,
+        "fill": 5796,
+        "sweep_B": {
+          "4": 17597,
+          "8": 17297,
+          "16": 17147,
+          "32": 17072,
+          "100": 17021
+        }
+      }
+    }
+  },
+  "modelB_threshold": {
+    "SIFT1M": {
+      "per_round_tool": 1192,
+      "per_round_diam": 1036,
+      "per_round_used": 1192,
+      "rounds": {
+        "nom": 20,
+        "lo": 15,
+        "hi": 30
+      },
+      "cyc_nom": 24340,
+      "us_nom": 28.6,
+      "cyc_lo": 18380,
+      "cyc_hi": 36260
+    },
+    "FULL": {
+      "per_round_tool": 1816,
+      "per_round_diam": 10852,
+      "per_round_used": 10852,
+      "rounds": {
+        "nom": 20,
+        "lo": 15,
+        "hi": 30
+      },
+      "cyc_nom": 217540,
+      "us_nom": 255.9,
+      "cyc_lo": 163280,
+      "cyc_hi": 326060
+    }
+  },
+  "comparison": {
+    "SIFT1M": {
+      "current_cyc": 152860,
+      "current_us": 179.8,
+      "A_optim_cyc": 6677,
+      "A_optim_us": 7.9,
+      "A_optim_speedup": 22.9,
+      "A_pessim_cyc": 12837,
+      "A_pessim_us": 15.1,
+      "A_pessim_speedup": 11.9,
+      "A_realistic_speedup_range": "3-6x (streaming SM + dispatch haircut; allgather lesson: pipelining can REGRESS)",
+      "B_nom_cyc": 24340,
+      "B_nom_us": 28.6,
+      "B_nom_speedup": 6.3,
+      "B_range_speedup": [
+        4.2,
+        8.3
+      ]
+    },
+    "FULL": {
+      "current_cyc": 237519,
+      "current_us": 279.4,
+      "A_optim_cyc": 10421,
+      "A_optim_us": 12.3,
+      "A_optim_speedup": 22.8,
+      "A_pessim_cyc": 17021,
+      "A_pessim_us": 20.0,
+      "A_pessim_speedup": 14.0,
+      "A_realistic_speedup_range": "3-6x (streaming SM + dispatch haircut; allgather lesson: pipelining can REGRESS)",
+      "B_nom_cyc": 217540,
+      "B_nom_us": 255.9,
+      "B_nom_speedup": 1.1,
+      "B_range_speedup": [
+        0.7,
+        1.5
+      ]
+    }
+  }
+}

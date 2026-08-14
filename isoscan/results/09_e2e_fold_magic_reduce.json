@@ -1,0 +1,64 @@
+{
+  "measurement": "REAL optimized end-to-end multi-PE precision-cascade vector search, single query, cycle-accurate WSE-3 sim. The verified single-PE cascade opts (magic-number vectorized int->float affine, contiguous lane-major reduce, KEEP data-dependent top-t) folded into the e2e per-PE cascade; multicast + systolic merge fabric UNCHANGED. Replaces the earlier ESTIMATE (the e2e previously ran the OLD unoptimized cascade at 55,877 cyc/PE).",
+  "arch": "wse3",
+  "sdk": "Cerebras-SDK-1.4.0-202505230211 (cer-usn-01 singularity SIF)",
+  "clock": "Cycles are clock-independent. REAL clock = 850 MHz => us = cyc / 850. (Design's 1 GHz assumption was optimistic; 850 MHz is the real WSE-3 clock.)",
+  "kernel_dir": "/home/caesar/.tmp/e2e_cascade_eval/kernel_opt (src/layout.csl, src/pe.csl); original left intact at kernel/. Harness: harness_opt.py (synthetic full-range, substage timers); sift_harness_opt.py (real SIFT1M). run_opt.sh builds+runs.",
+  "N_pe": 256, "M_topm": 8, "k_demo": 8, "s": 2, "t": 8, "B1": 4, "D": 128,
+
+  "folded_optimizations": {
+    "1_magic_affine": "rawi int->float via magic-number bitcast (abits high halves = 0x4B00 preset ONCE at launch, low half = @mov16 rawi/query), with the magic-subtract FOLDED into the affine @fmacs (C2 = C - A*2^23). Replaces the N-length scalar int->float loop + 3-pass affine with 1 @mov16 + 1 @fmacs + 2 @fmuls + 1 @fsubs. MEASURED affine substage = 1092 cyc (was a multi-pass scalar loop). rawi/d0 BIT-EXACT vs numpy (d0 maxabsdiff 3.8e-6, float rounding only).",
+    "2_lane_major_reduce": "acc_s/sign laid out LANE-MAJOR [W][N]; red[i]=sum_j acc_s[j*N+i] is 7 CONTIGUOUS mem1d @add16s (peak 4 lanes/cyc) vs the old stride-8 4d DSDs. Host uploads `sign` transposed lane-major (harness change: reshape(P*P,N,W).transpose(0,2,1)); the plane() broadcast DSD index-swapped |g,j|{N,W}->|j,i|{W,N}. AND/popcnt cost unchanged. L0 substage = 16326 cyc.",
+    "3_keep_data_dependent_topt": "top-t kept data-dependent (streaming insert). Per the single-PE finding the branchless constant-time version is a 6.14x regression on the scalar CE. top-t substage = 7361-7936 cyc.",
+    "4_L1_int4_magic_dequant": "L1 int4 nibble int->float (n in [0,15]) via magic pair {low=n, high=0x4B00 preset} bitcast to f32 minus 2^23. Replaces the slow native scalar @as(f32,u16). MEASURED L1 substage: scalar 23273 -> magic 20203 cyc (BIT-EXACT). NOTE: the naive full-word-OR form (@bitcast(f32, 0x4B000000 | @as(i32,n)) - 2^23) COMPILED and ran fast (20195) but was WRONG on device (data-dependent dot errors ~ offset*sum(q_rot)); the interleaved-u16-PAIR construction (identical to the proven vectorized affine magic) is correct. Per-scalar magic still beats the native convert here => native scalar u16->f32 is genuinely multi-cycle."
+  },
+
+  "correctness": {
+    "gate": "BIT-EXACT vs numpy reference of the identical multi-PE cascade, verified BEFORE trusting any cycle number.",
+    "synthetic_full_range": {"P4x4": {"PASS": true, "rawi_exact_PE00": true, "d0_maxabsdiff_PE00": 3.8e-06, "global_topM_matches_numpy": true},
+                             "P8x8": {"PASS": true, "rawi_exact_PE00": true, "d0_maxabsdiff_PE00": 3.8e-06, "global_topM_matches_numpy": true}},
+    "real_SIFT1M": {
+      "pipeline": "reused cascade_eval/sift_harness (RaBitQ rotate+quantize of real SIFT1M base16384 + real query) against the compiled kernel_opt binary; lane-major sign upload applied.",
+      "P4x4_qidx_0_1_2": {"PASS": [true, true, true], "ids_set_ok": true, "id_sequence_ok": true, "dists_close": true,
+                          "example_q0_dev_top3": [[282.1086,1710],[285.8782,2837],[287.0665,2436]], "example_q0_ref_top3": [[282.1087,1710],[285.8782,2837],[287.0665,2436]]},
+      "P8x8_qidx_0_1": {"PASS": [true, true], "ids_set_ok": true, "id_sequence_ok": true, "dists_close": true,
+                        "example_q0_dev_top3": [[277.8779,5231],[281.1594,11859],[282.1086,1710]], "example_q0_ref_top3": [[277.8779,5231],[281.1594,11859],[282.1087,1710]]}
+    }
+  },
+
+  "pipeline_latency_cyc": {
+    "note": "Measured at the SE-corner PE (critical-path sink) via on-device 48-bit timestamps, same methodology as the baseline RESULTS.json. per_PE_cascade is the corner value; the cascade sub-stage split is read from a mid PE (0,0). Small per-PE differences are data-dependent top-t jitter.",
+    "P4x4_16PE": {
+      "before": {"pipeline": 58641, "multicast_fill": 195, "per_PE_cascade": 55877, "row_merge": 401, "col_merge_plus_drain": 2168},
+      "after":  {"pipeline": 49221, "multicast_fill": 196, "per_PE_cascade": 46629, "row_merge": 399, "col_merge_plus_drain": 1997},
+      "after_cascade_substage_midPE": {"L0_and_popcnt_reduce": 16326, "affine": 1092, "top_t": 7936, "L1_refine_top_s": 20203},
+      "pipeline_speedup": "1.19x", "cascade_speedup": "1.20x"
+    },
+    "P8x8_64PE": {
+      "before": {"pipeline": 60055, "multicast_fill": 195, "per_PE_cascade": 55367, "row_merge": 1342, "col_merge_plus_drain": 3151},
+      "after":  {"pipeline": 50788, "multicast_fill": 196, "per_PE_cascade": 46118, "row_merge": 1341, "col_merge_plus_drain": 3133},
+      "after_cascade_substage_midPE": {"L0_and_popcnt_reduce": 16326, "affine": 1092, "top_t": 7361, "L1_refine_top_s": 20202},
+      "pipeline_speedup": "1.18x", "cascade_speedup": "1.20x"
+    }
+  },
+
+  "microseconds_at_850MHz": {
+    "P4x4": {"before_us": 68.99, "after_us": 57.91},
+    "P8x8": {"before_us": 70.65, "after_us": 59.75},
+    "cascade_after_us": {"P4x4": 54.86, "P8x8": 54.26}
+  },
+
+  "dominant_stage": {
+    "pipeline": "per_PE_cascade still DOMINATES: 46,629/49,221 = 94.7% (4x4), 46,118/50,788 = 90.8% (8x8). Fabric (multicast 196 cyc + row/col merge ~2.3-3.8k) is a small pipelined add-on, confirmed again.",
+    "within_cascade": "AFTER the opts the largest sub-stage is L1 int4-refine (~20.2k), narrowly ahead of L0 popcount (~16.3k), then top-t (~7.4-7.9k), then affine (~1.1k). This REFINES the task's expectation ('L0 popcount dominant'): that held in the single-PE N=448 study (which had NO L1), but at the e2e N=256 the FIXED ~20k L1 cost (8 candidates x 32 words, N-independent) edges out L0. L0 scales with N_pe while L1 does not, so L0 would re-dominate at larger N_pe. The affine+reduce opts shrank L0/affine, surfacing L1 as the new top sub-stage.",
+    "remaining_opportunity": "L1 (untouched fabric-wise) could drop further by hoisting the q_rot f16->f32 convert out of the per-candidate loop (128 vs 1024 converts) and/or vectorizing the per-candidate dequant+dot; out of scope for this fold-in."
+  },
+
+  "verdict": {
+    "headline": "REAL optimized single-query e2e latency: 49,221 cyc (4x4) / 50,788 cyc (8x8) at N_pe=256 == 57.9 / 59.8 us @ 850 MHz, down from 58,641 / 60,055 cyc (69.0 / 70.7 us). ~1.19x pipeline, ~1.20x per-PE cascade. Cascade 55,877 -> 46,629 cyc (4x4).",
+    "why_not_~30k": "The task's ~30k estimate scaled the single-PE cascade, which had NO L1 refine stage. The e2e cascade carries a FIXED ~20k L1 int4-refine cost (N-independent) that the single-PE study never included; that plus the deliberately-kept data-dependent top-t (~7.9k) floor the cascade near ~46k at N_pe=256. The magic-affine + lane-major-reduce opts delivered their full N-scaling win (affine collapsed to ~1.1k, L0 to ~16.3k); the L1 magic added ~3k more. Compute still dominates; fabric confirmed cheap.",
+    "correctness": "BIT-EXACT vs numpy at 4x4 AND 8x8 on BOTH full-range synthetic data and real SIFT1M (multiple queries). All opts verified before trusting cycles."
+  },
+
+  "host_recipe": "ssh cer-usn-01 'bash /home/caesar/.tmp/e2e_cascade_eval/run_opt.sh <P> 256 8'  (build+synthetic run w/ substage timers). Real SIFT1M: source venv, cs_python sift_harness_opt.py --P <P> --N 256 --M 8 --qidx <q> --name kernel_opt/out_p<P>_N256_M8."
+}

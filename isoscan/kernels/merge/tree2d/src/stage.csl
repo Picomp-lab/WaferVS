@@ -1,0 +1,178 @@
+// Staging-column PE: receive one row result, then participate in a <=32-row
+// northward tree. Group roots send their result to the final reducer column.
+param memcpy_params;
+param M: i16;
+param local_y: i16;
+param group_len: i16;
+param logg: i16;
+param ingress: color;
+param fin0_c: color;
+param fin1_c: color;
+param fin2_c: color;
+param fin3_c: color;
+param fin4_c: color;
+param send_c: color;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+
+var out_d: [2]f32;
+var out_id: [2]f32;
+var rmbuf: [2*M]f32;
+var scratch: [2*M]f32;
+var rb0: [2*M]f32;
+var rb1: [2*M]f32;
+var rb2: [2*M]f32;
+var rb3: [2*M]f32;
+var rb4: [2*M]f32;
+var ts0: [3]u16;
+var ts_root: [3]u16;
+
+var p_out_d: [*]f32 = &out_d;
+var p_out_id: [*]f32 = &out_id;
+var p_rmbuf: [*]f32 = &rmbuf;
+var p_ts0: [*]u16 = &ts0;
+var p_ts_root: [*]u16 = &ts_root;
+
+const qi = @get_input_queue(2);
+const q0 = @get_input_queue(3);
+const q1 = @get_input_queue(4);
+const q2 = @get_input_queue(5);
+const q3 = @get_input_queue(6);
+const q4 = @get_input_queue(7);
+const qo = @get_output_queue(7);
+const uti = @get_ut_id(0);
+const ut0 = @get_ut_id(1);
+const ut1 = @get_ut_id(2);
+const ut2 = @get_ut_id(3);
+const ut3 = @get_ut_id(4);
+const ut4 = @get_ut_id(5);
+const uto = @get_ut_id(6);
+
+const mr = @get_dsd(mem1d_dsd, .{ .base_address=&rmbuf, .extent=2*M });
+const m0 = @get_dsd(mem1d_dsd, .{ .base_address=&rb0, .extent=2*M });
+const m1 = @get_dsd(mem1d_dsd, .{ .base_address=&rb1, .extent=2*M });
+const m2 = @get_dsd(mem1d_dsd, .{ .base_address=&rb2, .extent=2*M });
+const m3 = @get_dsd(mem1d_dsd, .{ .base_address=&rb3, .extent=2*M });
+const m4 = @get_dsd(mem1d_dsd, .{ .base_address=&rb4, .extent=2*M });
+const fi = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=ingress, .input_queue=qi });
+const f0d = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin0_c, .input_queue=q0 });
+const f1d = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin1_c, .input_queue=q1 });
+const f2d = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin2_c, .input_queue=q2 });
+const f3d = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin3_c, .input_queue=q3 });
+const f4d = @get_dsd(fabin_dsd, .{ .extent=2*M, .fabric_color=fin4_c, .input_queue=q4 });
+const fo = @get_dsd(fabout_dsd, .{ .extent=2*M, .fabric_color=send_c, .output_queue=qo });
+
+const ti = @get_local_task_id(8);
+const t0 = @get_local_task_id(9);
+const t1 = @get_local_task_id(10);
+const t2 = @get_local_task_id(11);
+const t3 = @get_local_task_id(12);
+const t4 = @get_local_task_id(13);
+const ts = @get_local_task_id(14);
+
+var count: i16 = 0;
+var needed: i16 = 0;
+
+fn ctz(v: i16) i16 {
+  var n: i16 = 0;
+  var x: i16 = v;
+  while (x % 2 == 0) {
+    x = x / 2;
+    n += 1;
+  }
+  return n;
+}
+
+fn recv_levels() i16 {
+  if (local_y == 0) { return logg; }
+  const limit = ctz(local_y);
+  var n: i16 = 0;
+  var d: i16 = 1;
+  while ((n < limit) and (local_y + d < group_len)) {
+    n += 1;
+    d *= 2;
+  }
+  return n;
+}
+
+fn merge_two(other: [*]f32) void {
+  var a: i16 = 0;
+  var b: i16 = 0;
+  var o: i16 = 0;
+  while (o < M) : (o += 1) {
+    if (rmbuf[a] <= other[b]) {
+      scratch[o] = rmbuf[a];
+      scratch[M+o] = rmbuf[M+a];
+      a += 1;
+    } else {
+      scratch[o] = other[b];
+      scratch[M+o] = other[M+b];
+      b += 1;
+    }
+  }
+  o = 0;
+  while (o < 2*M) : (o += 1) {
+    rmbuf[o] = scratch[o];
+  }
+}
+
+fn finish() void {
+  @fmovs(fo, mr, .{ .async=true, .ut_id=uto, .activate=ts });
+}
+
+fn received() void {
+  count += 1;
+  if (count == needed) {
+    finish();
+  }
+}
+
+task on_ingress() void {
+  count = 0;
+  needed = recv_levels();
+  if (needed == 0) {
+    finish();
+    return;
+  }
+  if (needed > 0) { @fmovs(m0, f0d, .{ .async=true, .ut_id=ut0, .activate=t0 }); }
+  if (needed > 1) { @fmovs(m1, f1d, .{ .async=true, .ut_id=ut1, .activate=t1 }); }
+  if (needed > 2) { @fmovs(m2, f2d, .{ .async=true, .ut_id=ut2, .activate=t2 }); }
+  if (needed > 3) { @fmovs(m3, f3d, .{ .async=true, .ut_id=ut3, .activate=t3 }); }
+  if (needed > 4) { @fmovs(m4, f4d, .{ .async=true, .ut_id=ut4, .activate=t4 }); }
+}
+
+task on0() void { merge_two(&rb0); received(); }
+task on1() void { merge_two(&rb1); received(); }
+task on2() void { merge_two(&rb2); received(); }
+task on3() void { merge_two(&rb3); received(); }
+task on4() void { merge_two(&rb4); received(); }
+task on_sent() void { sys_mod.unblock_cmd_stream(); }
+
+fn compute() void {
+  @fmovs(mr, fi, .{ .async=true, .ut_id=uti, .activate=ti });
+}
+
+comptime {
+  @bind_local_task(on_ingress, ti);
+  @bind_local_task(on0, t0);
+  @bind_local_task(on1, t1);
+  @bind_local_task(on2, t2);
+  @bind_local_task(on3, t3);
+  @bind_local_task(on4, t4);
+  @bind_local_task(on_sent, ts);
+  @export_symbol(p_out_d, "out_d");
+  @export_symbol(p_out_id, "out_id");
+  @export_symbol(p_rmbuf, "rmbuf");
+  @export_symbol(p_ts0, "ts0");
+  @export_symbol(p_ts_root, "ts_root");
+  @export_symbol(compute);
+  if (@is_arch("wse3")) {
+    @initialize_queue(qi, .{ .color=ingress });
+    @initialize_queue(q0, .{ .color=fin0_c });
+    @initialize_queue(q1, .{ .color=fin1_c });
+    @initialize_queue(q2, .{ .color=fin2_c });
+    @initialize_queue(q3, .{ .color=fin3_c });
+    @initialize_queue(q4, .{ .color=fin4_c });
+    @initialize_queue(qo, .{ .color=send_c });
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "cpu": {
+    "model": "Intel Xeon Gold 6248R @ 3.00GHz (Cascade Lake-SP)",
+    "note": "VMware VM exposes only 2 vCPUs (2 sockets x 1 core, no SMT); full physical part has 24 cores/socket",
+    "avx512": "AVX512F/DQ/BW/VL/CD + AVX512_VNNI present; AVX512_VPOPCNTDQ ABSENT (no vpopcntq)",
+    "L0_popcount_kernel": "AVX-512BW vpshufb (nibble-LUT) + vpsadbw per-64bit-word popcount (Mula); -O3 -march=native -fopenmp",
+    "measured_bandwidth_GBps": {
+      "L3_16MB_pureread_1t": 28.2,
+      "L3_16MB_pureread_2t": 43.5,
+      "DRAM_1600MB_pureread_1t": 12.7,
+      "DRAM_1600MB_pureread_2t": 23.1
+    }
+  },
+  "algorithm": "SAME as IsoScan/WSE: RaBitQ 1-bit sign-code L0 full-scan (popcount, B1=4 query bit-planes) -> global top-K0 candidates -> int4 asymmetric L1 refine -> top-100. Codes/constants generated from the numpy reference /home/caesar/.tmp/pcvs_ref/pcvs_ref_full.py (seed=1234).",
+  "same_algorithm_recall_check": {
+    "cpu_kernel_recall@100": 0.8415,
+    "cpu_candidate_ceiling": 0.9915,
+    "numpy_reference_baseline_recall@100": 0.846,
+    "numpy_reference_int4_ceiling": 0.99,
+    "K0_global": 16000,
+    "note": "K0=16000 global-top-K0 reproduces the reference's distributed refine set (P*t = 2233*8 = 17864 L1 candidates) -> recall & 0.99 candidate-ceiling match => provably same algorithm.",
+    "queries_evaluated": 2000
+  },
+  "SIFT1M": {
+    "N": 1000000,
+    "K0": 16000,
+    "1_core": {
+      "L0_us": {
+        "p50": 4655.5,
+        "p99": 12665.2
+      },
+      "sel_us": {
+        "p50": 4296.6,
+        "p99": 10587.6
+      },
+      "L1_us": {
+        "p50": 2191.1,
+        "p99": 6121.3
+      },
+      "total_us": {
+        "p50": 11217.2,
+        "p99": 28151.9
+      },
+      "L0_ns_per_vec": 4.66,
+      "L0_GBps_codes": 3.4
+    },
+    "multi_core_2t": {
+      "L0_us": {
+        "p50": 2626.3,
+        "p99": 5746.9
+      },
+      "sel_us": {
+        "p50": 2880.1,
+        "p99": 6074.6
+      },
+      "L1_us": {
+        "p50": 1327.9,
+        "p99": 3944.9
+      },
+      "total_us": {
+        "p50": 6885.0,
+        "p99": 12068.9
+      },
+      "L0_ns_per_vec": 2.63,
+      "L0_GBps_codes": 6.1
+    },
+    "bound": "BANDWIDTH-BOUND (scalar-popcnt L0 4.03ms ~= AVX-512 L0 4.66ms => popcount throughput is NOT the limiter; L0 streams ~30MB/query (16MB codes+14MB fp32 const+4MB proxy) at ~6.5 GB/s effective/core). 2-core scales L0 1.97x (L3 bw not yet saturated at 2 cores).",
+    "L0_ns_per_vector": {
+      "1c": 4.66,
+      "2c": 2.63
+    }
+  },
+  "DEEP100M": {
+    "N": 100000000,
+    "K0": 1600000,
+    "1_core": {
+      "L0_ms": 463.4,
+      "select_ms": 360.0,
+      "L1_ms_extrapolated": 219.1,
+      "total_ms": 1042.5,
+      "L0_ns_per_vector": 4.63,
+      "L0_GBps_codes": 3.5
+    },
+    "multi_core_2t": {
+      "L0_ms": 260.1,
+      "select_ms": 257.4,
+      "L1_ms_extrapolated": 132.8,
+      "total_ms": 650.3,
+      "L0_ns_per_vector": 2.6,
+      "L0_GBps_codes": 6.2
+    },
+    "measured": "L0 & select measured directly on 100M synthetic codes (1.6GB codes fit in RAM); per-vector cost flat 1M->100M => confirms bandwidth-bound & N-independent per-vector L0 cost.",
+    "L1_note": "L1 extrapolated (137 ns/cand 1c, 83 ns/cand 2c) x 1.6M candidates; DRAM-latency-bound gather, N-independent per candidate. Slightly optimistic (TLB pressure over the 6.4GB int4 table at 100M).",
+    "bound": "DRAM-BANDWIDTH-BOUND: 1.6GB L0 codes streamed from DRAM at ~12.7 GB/s (1c) / 23 GB/s (2c)."
+  },
+  "full_socket_model_24core_6248R": {
+    "disclaimer": "MODEL, not measured (VM has only 2 cores). Uses 6-ch DDR4-2933 ~137 GB/s peak, ~110 GB/s achievable.",
+    "SIFT1M_total_ms_est": "~1-2 (L0/select become L3-bandwidth & core bound; ~5-10x over 2-core)",
+    "DEEP100M_total_ms_est": "~40-60 (L0 ~27ms @110GB/s + select ~11ms + L1 gather-latency-parallelism-bound)"
+  },
+  "head_to_head_vs_WSE_IsoScan": {
+    "SIFT1M": {
+      "WSE_us": 216,
+      "CPU_1core_us": 11217,
+      "CPU_2core_us": 6885,
+      "CPU_slower_1core": "52x",
+      "CPU_slower_2core": "33x",
+      "full_socket_model": "~5-10x slower (est)"
+    },
+    "DEEP100M": {
+      "WSE_us": 340,
+      "CPU_1core_us": 1042510,
+      "CPU_2core_us": 650290,
+      "CPU_slower_1core": "3066x",
+      "CPU_slower_2core": "1913x",
+      "full_socket_model": "~120-180x slower (est)"
+    },
+    "why": "WSE keeps all codes resident in on-wafer SRAM across ~850k PEs (huge on-chip bandwidth, fully parallel full-scan). CPU must stream the L0 codes from L3/DRAM per query; at DEEP100M the 1.6GB codes are DRAM-bound (~12-23 GB/s here) => the memory wall opens a ~2000x gap on this VM, ~100x on a full socket."
+  }
+}

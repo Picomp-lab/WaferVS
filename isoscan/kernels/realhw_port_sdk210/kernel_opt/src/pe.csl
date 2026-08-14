@@ -1,0 +1,635 @@
+// End-to-end multi-PE precision-cascade — per-PE program (clean-room).
+// Phases (strict feed-forward, gated by fabric completion => deadlock-free):
+//   compute(): ts0; start query multicast.
+//   query:  px==0 injects qpkt EAST; px>0 recvs qpkt from fabric (router fan-out).
+//   cascade: L0 (and16+popcnt) -> vectorized reduce -> fp32 affine -> top-t
+//            -> L1 int4 refine -> top-s.  Emits s=2 (dist, GLOBAL id) local candidates.
+//   row merge: systolic EAST, keep sorted top-M (dist,id).  East PE holds row top-M.
+//   col merge: systolic SOUTH along east edge, keep sorted top-M -> SE corner = global.
+param memcpy_params;  // bare (cbcore 2.9/2.10 port)
+param P: i16;
+param N: i16;
+param M: i16;
+param PLANES: i16;   // query bit-planes actually scanned (4=baseline, 3, 2). B1 in the RaBitQ ref.
+param TOPT_MODE: i16; // top-t design: 0=baseline scalar, 1=vectorized threshold seed, 2=blocked skip
+param BLK: i16;       // block size for modes 1/2 (must divide N); NB = N/BLK
+param px: i16;
+param py: i16;
+param cQ: color;
+param c_send_east:  color;
+param c_recv_west:  color;
+param c_send_south: color;
+param c_recv_north: color;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const tsc = @import_module("<time>");
+
+const W: i16 = 8;
+const T: i16 = 8;
+const NB: i16 = N / BLK;   // number of blocks for the top-t prefilter
+const S: i16 = 2;
+const QW: i16 = 164;                 // 32 qp + 4 scal + 128 qrot
+const A_AFF: f32 = 0.015625;         // RaBitQ affine placeholder (matches numpy ref)
+const C_AFF: f32 = -1.0;
+const INF: f32 = 3.0e38;
+const ID_BASE: i32 = (@as(i32, py) * @as(i32, P) + @as(i32, px)) * @as(i32, N);
+
+// ---- magic-number int->float constants (folded-in single-PE cascade opts) ----
+const MAGIC_HI:  u16 = 0x4B00;       // high half of 0x4B000000 = 8388608.0f
+const MAGIC_F:   f32 = 8388608.0;
+// OPT 2: fold the magic-subtract into the affine fmac.  A*(dbf - MAGIC) + C == A*dbf + C2.
+const C_AFF2: f32 = C_AFF - A_AFF * MAGIC_F;   // -1 - (1/64)*2^23 = -131073.0
+var caff2: [1]f32 = @constants([1]f32, C_AFF2);
+var abits: [2*N]u16 = @constants([2*N]u16, 0);  // interleaved f32 halves for magic convert
+// VECTORIZED L1 int4 dot (folded-in from cascade_magic3/src_l1): cbits high halves
+// preset once to MAGIC_HI; per-candidate only the low halves (clo) are written.
+var cbits: [256]u16 = @constants([256]u16, 0);   // interleaved f32 halves for magic convert
+// interleaved f32 halves for the vectorized magic f32->u16 query-plane unpack (32 f32)
+var qbits: [64]u16 = @constants([64]u16, 0);
+
+const first_px: bool = (px == 0);
+const last_px:  bool = (px == P - 1);
+const first_py: bool = (py == 0);
+const last_py:  bool = (py == P - 1);
+
+// ---- resident (host-written) ----
+var sign:   [N*W]u16  = @constants([N*W]u16, 0);
+var gvec:   [N]f32    = @constants([N]f32, 0.0);   // norm*inv_ip
+var norm2:  [N]f32    = @constants([N]f32, 0.0);   // norm^2
+var int4:   [N*32]u16 = @constants([N*32]u16, 0);
+var sq_norm:[N]f16    = @constants([N]f16, 0.0);
+var scale:  [N]f16    = @constants([N]f16, 0.0);
+var qpkt:   [QW]f32   = @constants([QW]f32, 0.0);  // packed query (host writes col 0)
+
+// ---- unpacked query ----
+var qp:    [4*W]u16 = @constants([4*W]u16, 0);
+var scal:  [4]f32   = @constants([4]f32, 0.0);     // {2*qnorm, q_scale, q_sq_norm, _}
+// PLANE-MAJOR q_rot as f32: qrotpm[k*32+w] = q_rot[4*w+k]  (aligns with nibble-plane k).
+var qrotpm:[128]f32 = @constants([128]f32, 0.0);
+
+// ---- per-candidate vectorized-dot scratch (folded-in) ----
+var codes: [128]u16 = @constants([128]u16, 0);    // plane-major nibbles
+var codesf:[128]f32 = @constants([128]f32, 0.0);
+var prod:  [128]f32 = @constants([128]f32, 0.0);
+
+// ---- cascade scratch ----
+var acc_s: [N*W]u16 = @constants([N*W]u16, 0);
+var red:   [N]u16   = @constants([N]u16, 0);
+var rawi:  [N]i16   = @constants([N]i16, 0);
+const zero_i16 = [1]i16{ 0 };
+var d0:    [N]f32   = @constants([N]f32, 0.0);
+var nd0:   [N]f32   = @constants([N]f32, 0.0);    // scratch: -d0, destroyed by the block-min tree
+var bmin:  [NB]f32  = @constants([NB]f32, 0.0);   // per-block min of d0
+var cand_d:[T]f32   = @constants([T]f32, 0.0);
+var cand_i:[T]i16   = @constants([T]i16, 0);
+var out_d: [S]f32   = @constants([S]f32, 0.0);
+var out_id:[S]f32   = @constants([S]f32, 0.0);     // GLOBAL id as f32
+
+// ---- merge buffers: [0..M]=dist ascending, [M..2M]=id ----
+var rmbuf: [2*M]f32 = @constants([2*M]f32, 0.0);   // row-merge running top-M
+var cmbuf: [2*M]f32 = @constants([2*M]f32, 0.0);   // col-merge running top-M
+
+// ---- timers ----
+var ts0:[3]u16; var ts_q:[3]u16; var ts_casc:[3]u16; var ts_row:[3]u16; var ts_col:[3]u16;
+// cascade sub-stage timers (read from a mid PE to confirm the dominant stage)
+var ts_l0:[3]u16; var ts_aff:[3]u16; var ts_tt:[3]u16;
+var pts_l0:[*]u16=&ts_l0; var pts_aff:[*]u16=&ts_aff; var pts_tt:[*]u16=&ts_tt;
+// FINE sub-stage timers: split the old "L0" bucket (which silently included
+// unpack_query) into unpack / per-plane AND+popcnt / per-plane lane-reduce.
+var ts_unp:[3]u16 = @constants([3]u16, 0);   // after unpack_query()
+var ts_qp:[3]u16 = @constants([3]u16, 0);    // after the qp[32] scalar cast loop
+var ts_bm:[3]u16 = @constants([3]u16, 0);    // after the vectorized block-min prefilter work
+var ts_l0s:[3]u16 = @constants([3]u16, 0);   // after rawi zero-init, before plane(0)
+var ts_a0:[3]u16 = @constants([3]u16, 0); var ts_r0:[3]u16 = @constants([3]u16, 0);
+var ts_a1:[3]u16 = @constants([3]u16, 0); var ts_r1:[3]u16 = @constants([3]u16, 0);
+var ts_a2:[3]u16 = @constants([3]u16, 0); var ts_r2:[3]u16 = @constants([3]u16, 0);
+var ts_a3:[3]u16 = @constants([3]u16, 0); var ts_r3:[3]u16 = @constants([3]u16, 0);
+var pts_bm:[*]u16=&ts_bm; var pts_qp:[*]u16=&ts_qp; var pts_unp:[*]u16=&ts_unp; var pts_l0s:[*]u16=&ts_l0s;
+var pts_a0:[*]u16=&ts_a0; var pts_r0:[*]u16=&ts_r0;
+var pts_a1:[*]u16=&ts_a1; var pts_r1:[*]u16=&ts_r1;
+var pts_a2:[*]u16=&ts_a2; var pts_r2:[*]u16=&ts_r2;
+var pts_a3:[*]u16=&ts_a3; var pts_r3:[*]u16=&ts_r3;
+
+// ---- export ptrs ----
+var p_sign:[*]u16=&sign; var p_g:[*]f32=&gvec; var p_n2:[*]f32=&norm2;
+var p_int4:[*]u16=&int4; var p_sqn:[*]f16=&sq_norm; var p_scale:[*]f16=&scale;
+var p_qpkt:[*]f32=&qpkt; var p_cmbuf:[*]f32=&cmbuf;
+var p_rmbuf:[*]f32=&rmbuf; var p_outd:[*]f32=&out_d; var p_outid:[*]f32=&out_id;
+var p_rawi:[*]i16=&rawi; var p_d0dbg:[*]f32=&d0; var p_candi:[*]i16=&cand_i;
+var pts0:[*]u16=&ts0; var ptsq:[*]u16=&ts_q; var ptsc:[*]u16=&ts_casc;
+var ptsr:[*]u16=&ts_row; var ptscol:[*]u16=&ts_col;
+
+// ---- queues (input/output id spaces are separate) ----
+const oq_q:  output_queue = @get_output_queue(2);
+const iq_q:  input_queue   = @get_input_queue(2);
+const oq_re: output_queue = @get_output_queue(3);
+const iq_rw: input_queue   = @get_input_queue(3);
+const oq_cs: output_queue = @get_output_queue(4);
+const iq_cn: input_queue   = @get_input_queue(4);
+
+const ut_q:  ut_id = @get_ut_id(0);
+const ut_rr: ut_id = @get_ut_id(1);
+const ut_rs: ut_id = @get_ut_id(2);
+const ut_cr: ut_id = @get_ut_id(3);
+const ut_cs: ut_id = @get_ut_id(4);
+
+// ---- task ids ----
+const t_qdone:  local_task_id = @get_local_task_id(9);
+const t_rmerged:local_task_id = @get_local_task_id(10);
+const t_rdone:  local_task_id = @get_local_task_id(11);
+const t_cmerged:local_task_id = @get_local_task_id(12);
+const t_cdone:  local_task_id = @get_local_task_id(13);
+
+// ---- fabric DSDs ----
+const qpkt_mem = @get_dsd(mem1d_dsd, .{ .base_address = &qpkt, .extent = QW });
+const fab_q_out = @get_dsd(fabout_dsd, .{ .extent = QW, .output_queue = oq_q });
+const fab_q_in  = @get_dsd(fabin_dsd,  .{ .extent = QW, .input_queue  = iq_q });
+
+const rmbuf_mem = @get_dsd(mem1d_dsd, .{ .base_address = &rmbuf, .extent = 2*M });
+const cmbuf_mem = @get_dsd(mem1d_dsd, .{ .base_address = &cmbuf, .extent = 2*M });
+const fab_re_out = @get_dsd(fabout_dsd, .{ .extent = 2*M, .output_queue = oq_re });
+const fab_rw_in  = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .input_queue  = iq_rw });
+const fab_cs_out = @get_dsd(fabout_dsd, .{ .extent = 2*M, .output_queue = oq_cs });
+const fab_cn_in  = @get_dsd(fabin_dsd,  .{ .extent = 2*M, .input_queue  = iq_cn });
+
+// =================== CASCADE ===================
+// LANE-MAJOR contiguous lane-reduce (folded-in opt): acc_s / sign laid out [W][N];
+// lane j of vector i at index j*N+i. red[i]=sum_j acc_s[j*N+i] is a tree of 7
+// CONTIGUOUS mem1d @add16s (peak 4 lanes/cyc), vs the below-peak stride-W 4d DSDs.
+fn reduce_weight(pw: i16) void {
+  const d0b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[0*N + i] });
+  const d1b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[1*N + i] });
+  const d2b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[2*N + i] });
+  const d3b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[3*N + i] });
+  const d4b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[4*N + i] });
+  const d5b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[5*N + i] });
+  const d6b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[6*N + i] });
+  const d7b = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> acc_s[7*N + i] });
+  @add16(d0b, d0b, d4b);
+  @add16(d1b, d1b, d5b);
+  @add16(d2b, d2b, d6b);
+  @add16(d3b, d3b, d7b);
+  @add16(d0b, d0b, d2b);
+  @add16(d1b, d1b, d3b);
+  const dred = @get_dsd(mem1d_dsd, .{ .base_address = &red, .extent = N });
+  @add16(dred, d0b, d1b);
+  var b: i16 = 0;
+  while (b < pw) : (b += 1) { @add16(dred, dred, dred); }
+  const draw = @get_dsd(mem1d_dsd, .{ .base_address = &rawi, .extent = N });
+  @add16(draw, draw, dred);
+}
+
+fn plane(comptime p: i16) void {
+  // acc_s / sign LANE-MAJOR [W][N] -> AND input+output CONTIGUOUS; qp[p*W+j] broadcasts.
+  const dacc = @get_dsd(mem1d_dsd, .{ .base_address = &acc_s, .extent = N*W });
+  const dsign = @get_dsd(mem1d_dsd, .{ .base_address = &sign, .extent = N*W });
+  const dq = @get_dsd(mem4d_dsd, .{ .tensor_access = |j,i|{W,N} -> qp[p*W + j] });
+  @and16(dacc, dsign, dq); @popcnt(dacc, dacc);
+  // fine timer: AND+popcnt of this plane done (p is comptime -> no runtime branch)
+  if (p == 0) { tsc.get_timestamp(&ts_a0); }
+  else if (p == 1) { tsc.get_timestamp(&ts_a1); }
+  else if (p == 2) { tsc.get_timestamp(&ts_a2); }
+  else { tsc.get_timestamp(&ts_a3); }
+  reduce_weight(p);
+  if (p == 0) { tsc.get_timestamp(&ts_r0); }
+  else if (p == 1) { tsc.get_timestamp(&ts_r1); }
+  else if (p == 2) { tsc.get_timestamp(&ts_r2); }
+  else { tsc.get_timestamp(&ts_r3); }
+}
+
+// ===== VECTORIZED L1 int4 dot (folded-in from cascade_magic3/src_l1) =====
+// codes[k*32+w] = (int4[b+w] >> 4k) & 0xF  for a candidate base b = ci*32.
+fn nib_plane(comptime k: i16, b: i16) void {
+  const dsrc = @get_dsd(mem1d_dsd, .{ .base_address = &int4[b], .extent = 32 });
+  const ddst = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]u16, &codes[k*32]), .extent = 32 });
+  @slr16(ddst, dsrc, @as(u16, 4*k));
+  @and16(ddst, ddst, @as(u16, 0xF));
+}
+fn reduce_step(comptime len: i16) void {
+  const da = @get_dsd(mem1d_dsd, .{ .base_address = &prod, .extent = len });
+  const db = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]f32, &prod[len]), .extent = len });
+  @fadds(da, da, db);
+}
+// vectorized dot(nibbles(candidate ci), q_rot) -> f32.  b = ci*32.
+fn cand_dot(b: i16) f32 {
+  nib_plane(0, b); nib_plane(1, b); nib_plane(2, b); nib_plane(3, b);
+  // magic int->float: codes(u16 in 0..15) -> codesf(f32).  cbits high halves preset once.
+  const clo    = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{128} -> cbits[2*i] });
+  const dcodes = @get_dsd(mem1d_dsd, .{ .base_address = &codes, .extent = 128 });
+  @mov16(clo, dcodes);
+  const dcbf = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]f32, &cbits), .extent = 128 });
+  const dcf  = @get_dsd(mem1d_dsd, .{ .base_address = &codesf, .extent = 128 });
+  @fsubs(dcf, dcbf, MAGIC_F);
+  // prod = codesf * qrotpm ; tree-reduce -> prod[0]
+  const dqr = @get_dsd(mem1d_dsd, .{ .base_address = &qrotpm, .extent = 128 });
+  const dpr = @get_dsd(mem1d_dsd, .{ .base_address = &prod,   .extent = 128 });
+  @fmuls(dpr, dcf, dqr);
+  reduce_step(64); reduce_step(32); reduce_step(16);
+  reduce_step(8); reduce_step(4); reduce_step(2); reduce_step(1);
+  return prod[0];
+}
+
+// ===== top-t designs (all EXACT; see run_cascade for the exactness arguments) =====
+// The scalar insert scan, seeded with an arbitrary VALID threshold (INF = baseline).
+fn topt_scan_from(seed: f32) void {
+  var thr: f32 = seed;
+  var kk: i16 = 0;
+  while (kk < T) : (kk += 1) { cand_d[kk] = INF; cand_i[kk] = -1; }
+  var ii: i16 = 0;
+  while (ii < N) : (ii += 1) {
+    const dv: f32 = d0[ii];
+    if (dv < thr) {
+      var k: i16 = T - 1;
+      while (k > 0) {
+        if (cand_d[k-1] > dv) { cand_d[k] = cand_d[k-1]; cand_i[k] = cand_i[k-1]; k -= 1; }
+        else { break; }
+      }
+      cand_d[k] = dv; cand_i[k] = ii;
+      thr = cand_d[T-1];
+    }
+  }
+}
+
+// DESIGN 4: the baseline scan, 4x UNROLLED. The measurements from designs 1-3 point here:
+// the scan barely responds to ANY threshold (a tau at ~the 10th smallest cut it only 12%),
+// so its cost is NOT insertions (only ~36 of 256 elements ever insert = 8*(1+ln(N/8))) and
+// NOT entered blocks -- it is the per-iteration loop overhead of the single-issue CE.
+// Unrolling amortizes the increment+branch over 4 compares. EXACT: identical visit order.
+fn ins_one(dv: f32, ii: i16) void {
+  var k: i16 = T - 1;
+  while (k > 0) {
+    if (cand_d[k-1] > dv) { cand_d[k] = cand_d[k-1]; cand_i[k] = cand_i[k-1]; k -= 1; }
+    else { break; }
+  }
+  cand_d[k] = dv; cand_i[k] = ii;
+}
+fn topt_scan_unrolled() void {
+  var thr: f32 = INF;
+  var kk: i16 = 0;
+  while (kk < T) : (kk += 1) { cand_d[kk] = INF; cand_i[kk] = -1; }
+  var ii: i16 = 0;
+  while (ii < N) : (ii += 4) {
+    const a0: f32 = d0[ii];
+    if (a0 < thr) { ins_one(a0, ii); thr = cand_d[T-1]; }
+    const a1: f32 = d0[ii+1];
+    if (a1 < thr) { ins_one(a1, ii+1); thr = cand_d[T-1]; }
+    const a2: f32 = d0[ii+2];
+    if (a2 < thr) { ins_one(a2, ii+2); thr = cand_d[T-1]; }
+    const a3: f32 = d0[ii+3];
+    if (a3 < thr) { ins_one(a3, ii+3); thr = cand_d[T-1]; }
+  }
+}
+
+// VECTORIZED per-block min. WSE-3 has NO @fmins (skill-0005) -> min via negation + @fmaxs.
+// nd0 = -d0 (scratch, destroyed); tree over the inner j axis with stride-BLK DSDs of extent
+// NB, then bmin = -nd0[b*BLK]. Guards are comptime -> one source serves BLK in {4,8,16}.
+fn maxpair(comptime j: i16, comptime s: i16) void {
+  if (s < BLK) {
+    if (j + s < BLK) {
+      const da = @get_dsd(mem1d_dsd, .{ .tensor_access = |b|{NB} -> nd0[b*BLK + j] });
+      const db = @get_dsd(mem1d_dsd, .{ .tensor_access = |b|{NB} -> nd0[b*BLK + j + s] });
+      @fmaxs(da, da, db);
+    }
+  }
+}
+fn compute_bmin() void {
+  const dn = @get_dsd(mem1d_dsd, .{ .base_address = &nd0, .extent = N });
+  const dd = @get_dsd(mem1d_dsd, .{ .base_address = &d0,  .extent = N });
+  @fmuls(dn, dd, @as(f32, -1.0));
+  maxpair(0,8); maxpair(1,8); maxpair(2,8); maxpair(3,8);
+  maxpair(4,8); maxpair(5,8); maxpair(6,8); maxpair(7,8);
+  maxpair(0,4); maxpair(1,4); maxpair(2,4); maxpair(3,4);
+  maxpair(0,2); maxpair(1,2);
+  maxpair(0,1);
+  const dbm  = @get_dsd(mem1d_dsd, .{ .base_address = &bmin, .extent = NB });
+  const dsrc = @get_dsd(mem1d_dsd, .{ .tensor_access = |b|{NB} -> nd0[b*BLK] });
+  @fmuls(dbm, dsrc, @as(f32, -1.0));
+}
+
+// vectorized max over the NB block-mins (halving tree, in place; bmin is scratch in mode 1)
+fn mbstep(comptime len: i16) void {
+  if (len < NB) {
+    const da = @get_dsd(mem1d_dsd, .{ .base_address = &bmin, .extent = len });
+    const db = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]f32, &bmin[len]), .extent = len });
+    @fmaxs(da, da, db);
+  }
+}
+fn max_of_bmin() f32 {
+  mbstep(32); mbstep(16); mbstep(8); mbstep(4); mbstep(2); mbstep(1);
+  return bmin[0];
+}
+
+// TIGHT seed: the 9th smallest BLOCK-MIN. EXACT-safe: the 9 smallest block-mins are 9
+// DISTINCT elements (one per block) all <= tau, so count(d < tau) >= 8 -> tau > the 8th
+// smallest -> no true top-8 element is ever skipped. Far tighter than max(block-mins):
+// ~the 10th smallest element vs ~the 90th, which is what makes block skipping actually bite.
+// Scalar top-9 over only NB=32 block-mins (not 256 elements). NB<9 -> INF (degrades to mode 2).
+const T9: i16 = T + 1;
+var k9_d: [T9]f32 = @constants([T9]f32, 0.0);
+fn kth_of_bmin() f32 {
+  var kk: i16 = 0;
+  while (kk < T9) : (kk += 1) { k9_d[kk] = INF; }
+  var thr9: f32 = INF;
+  var b: i16 = 0;
+  while (b < NB) : (b += 1) {
+    const dv: f32 = bmin[b];
+    if (dv < thr9) {
+      var k: i16 = T9 - 1;
+      while (k > 0) {
+        if (k9_d[k-1] > dv) { k9_d[k] = k9_d[k-1]; k -= 1; } else { break; }
+      }
+      k9_d[k] = dv;
+      thr9 = k9_d[T9-1];
+    }
+  }
+  return k9_d[T9-1];
+}
+
+// DESIGN 2: skip whole blocks whose min cannot beat the running threshold.
+fn topt_blocked_from(seed: f32) void {
+  var thr: f32 = seed;
+  var kk: i16 = 0;
+  while (kk < T) : (kk += 1) { cand_d[kk] = INF; cand_i[kk] = -1; }
+  var b: i16 = 0;
+  while (b < NB) : (b += 1) {
+    if (bmin[b] < thr) {
+      const base: i16 = b * BLK;
+      var jj: i16 = 0;
+      while (jj < BLK) : (jj += 1) {
+        const ii: i16 = base + jj;
+        const dv: f32 = d0[ii];
+        if (dv < thr) {
+          var k: i16 = T - 1;
+          while (k > 0) {
+            if (cand_d[k-1] > dv) { cand_d[k] = cand_d[k-1]; cand_i[k] = cand_i[k-1]; k -= 1; }
+            else { break; }
+          }
+          cand_d[k] = dv; cand_i[k] = ii;
+          thr = cand_d[T-1];
+        }
+      }
+    }
+  }
+}
+
+fn run_cascade() void {
+  // rawi := 0 then accumulate weighted popcount over 4 planes
+  const draw0 = @get_dsd(mem1d_dsd, .{ .base_address = &rawi, .extent = N });
+  const dzero = @get_dsd(mem1d_dsd, .{
+    .tensor_access = |i|{N} -> zero_i16[0],
+  });
+  @mov16(draw0, dzero);
+  tsc.get_timestamp(&ts_l0s);         // fine timer: L0 scan starts here
+  // PLANES is comptime -> unscanned planes cost literally nothing (not a runtime branch).
+  plane(0);
+  if (PLANES > 1) { plane(1); }
+  if (PLANES > 2) { plane(2); }
+  if (PLANES > 3) { plane(3); }
+  tsc.get_timestamp(&ts_l0);          // sub-timer: L0 (and+popcnt+reduce) done
+
+  // vectorized fp32 affine via MAGIC-number int->float (folded-in opt).
+  // rawi in [0,~1920] fits low 16 bits: f32 = bitcast(0x4B000000 | rawi) - 2^23.
+  // abits high halves preset to MAGIC_HI once at launch (OPT 1); the fmac folds the
+  // magic-subtract into C2 (OPT 2): d0 = C2 + A*dbf = A*rawf + C = ip.
+  const K: f32 = scal[0];
+  const dd0 = @get_dsd(mem1d_dsd, .{ .base_address = &d0,   .extent = N });
+  const dg  = @get_dsd(mem1d_dsd, .{ .base_address = &gvec, .extent = N });
+  const dn2 = @get_dsd(mem1d_dsd, .{ .base_address = &norm2,.extent = N });
+  const dlo = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> abits[2*i] });
+  const dc2 = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> caff2[0] });   // broadcast C2
+  const draw_u = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]u16, &rawi), .extent = N });
+  @mov16(dlo, draw_u);                 // low half = rawi (high halves preset at init)
+  const dbf = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]f32, &abits), .extent = N });
+  @fmacs(dd0, dc2, dbf, A_AFF);        // d0 = C2 + A*dbf = A*rawf + C = ip  (1 pass vs 3)
+  @fmuls(dd0, dd0, dg);                // d0 = g * ip
+  @fmuls(dd0, dd0, K);                 // d0 = K * g * ip
+  @fsubs(dd0, dn2, dd0);               // d0 = norm2 - K*g*ip
+  tsc.get_timestamp(&ts_aff);          // sub-timer: affine done
+
+  // ---- top-t (t smallest d0). TOPT_MODE selects the design; ALL THREE ARE EXACT. ----
+  // KEEP the data-dependent insert (branchless was 6.14x slower, skill-0005/0006).
+  if (TOPT_MODE == 0) {
+    topt_scan_from(INF);               // baseline: 256 scalar iterations
+    tsc.get_timestamp(&ts_bm);         // (no prefilter work; ts_bm == start of scan)
+  } else if (TOPT_MODE == 1) {
+    // DESIGN 1: vectorized threshold PREFILTER. Seed thr with tau = max(block mins).
+    // EXACT: the NB block-mins are NB distinct elements all <= tau, so count(d<tau) >= NB-1
+    // >= 8 -> tau > the 8th smallest -> every true top-8 element still passes `dv < thr`.
+    // Ties could break the NB-1 bound, so a fallback rerun keeps it unconditionally exact.
+    compute_bmin();
+    const tau: f32 = max_of_bmin();
+    tsc.get_timestamp(&ts_bm);
+    topt_scan_from(tau);
+    if (cand_i[T-1] < 0) { topt_scan_from(INF); }   // safety: <8 survivors (ties) -> redo
+  } else if (TOPT_MODE == 4) {
+    // DESIGN 4: 4x-unrolled baseline scan (no prefilter at all).
+    tsc.get_timestamp(&ts_bm);
+    topt_scan_unrolled();
+  } else if (TOPT_MODE == 3) {
+    // DESIGN 3: BLOCKED SKIP + TIGHT SEED (designs 1 and 2 combined, with a seed that is
+    // actually tight). Blocking alone under-delivers because thr starts at INF and tightens
+    // only harmonically, so early blocks are all entered; seeding thr at ~the 10th smallest
+    // makes ~78% of blocks skip immediately. EXACT (see kth_of_bmin); fallback guards ties.
+    compute_bmin();
+    const tau3: f32 = kth_of_bmin();
+    tsc.get_timestamp(&ts_bm);
+    topt_blocked_from(tau3);
+    if (cand_i[T-1] < 0) { topt_blocked_from(INF); }
+  } else {
+    // DESIGN 2: BLOCKED SKIP. Skip an entire block when its min >= thr.
+    // EXACT: every element of the block is >= bmin[b] >= thr, so none could insert.
+    // Visiting order (b asc, jj asc) == linear ii asc, so ties break identically to the
+    // baseline -> the result is BIT-IDENTICAL, not merely equivalent.
+    compute_bmin();
+    tsc.get_timestamp(&ts_bm);
+    topt_blocked_from(INF);
+  }
+  tsc.get_timestamp(&ts_tt);           // sub-timer: top-t done
+
+  // L1 refine for the t candidates + top-s
+  const qsc: f32 = scal[1];
+  const qsq: f32 = scal[2];
+  var os0d: f32 = INF; var os1d: f32 = INF;
+  var os0i: i16 = -1;  var os1i: i16 = -1;
+  var kc: i16 = 0;
+  while (kc < T) : (kc += 1) {
+    const ci: i16 = cand_i[kc];
+    const dot: f32 = cand_dot(ci * 32);   // VECTORIZED int4 unpack + magic convert + tree-reduce
+    const d1: f32 = @as(f32, sq_norm[ci]) + qsq - 2.0 * @as(f32, scale[ci]) * qsc * dot;
+    if (d1 < os0d) { os1d = os0d; os1i = os0i; os0d = d1; os0i = ci; }
+    else { if (d1 < os1d) { os1d = d1; os1i = ci; } }
+  }
+  out_d[0] = os0d; out_d[1] = os1d;
+  out_id[0] = @as(f32, ID_BASE + @as(i32, os0i));
+  out_id[1] = @as(f32, ID_BASE + @as(i32, os1i));
+}
+
+// insert one (dist,id) into a top-M buffer (buf[0..M] dist asc, buf[M..2M] id)
+fn insert_into(buf: [*]f32, d: f32, g: f32) void {
+  if (d < buf[M-1]) {
+    var k: i16 = M - 1;
+    while (k > 0) {
+      if (buf[k-1] > d) { buf[k] = buf[k-1]; buf[M+k] = buf[M+k-1]; k -= 1; }
+      else { break; }
+    }
+    buf[k] = d; buf[M+k] = g;
+  }
+}
+
+fn init_rmbuf_local() void {
+  var i: i16 = 0;
+  while (i < M) : (i += 1) { rmbuf[i] = INF; rmbuf[M+i] = -1.0; }
+  insert_into(&rmbuf, out_d[0], out_id[0]);
+  insert_into(&rmbuf, out_d[1], out_id[1]);
+}
+
+// =================== PHASE DRIVERS ===================
+fn start_col_merge() void {
+  // rmbuf holds this row's top-M (final for the row)
+  if (first_py) {
+    var i: i16 = 0;
+    while (i < 2*M) : (i += 1) { cmbuf[i] = rmbuf[i]; }
+    @fmovs(fab_cs_out, cmbuf_mem, .{ .async = true, .ut_id = ut_cs, .activate = t_cdone });
+  } else {
+    @fmovs(cmbuf_mem, fab_cn_in, .{ .async = true, .ut_id = ut_cr, .activate = t_cmerged });
+  }
+}
+
+task f_cmerged() void {
+  // merge this row's top-M (rmbuf) into upstream accumulation (cmbuf)
+  var j: i16 = 0;
+  while (j < M) : (j += 1) { insert_into(&cmbuf, rmbuf[j], rmbuf[M+j]); }
+  if (last_py) {
+    tsc.get_timestamp(&ts_col);
+    sys_mod.unblock_cmd_stream();          // SE corner: global top-M ready
+  } else {
+    @fmovs(fab_cs_out, cmbuf_mem, .{ .async = true, .ut_id = ut_cs, .activate = t_cdone });
+  }
+}
+
+task f_cdone() void {
+  sys_mod.unblock_cmd_stream();            // east-col, not corner: done after send south
+}
+
+fn start_row_merge() void {
+  if (first_px) {
+    init_rmbuf_local();
+    @fmovs(fab_re_out, rmbuf_mem, .{ .async = true, .ut_id = ut_rs, .activate = t_rdone });
+  } else {
+    @fmovs(rmbuf_mem, fab_rw_in, .{ .async = true, .ut_id = ut_rr, .activate = t_rmerged });
+  }
+}
+
+task f_rmerged() void {
+  // rmbuf = upstream top-M (just received); insert local s=2
+  insert_into(&rmbuf, out_d[0], out_id[0]);
+  insert_into(&rmbuf, out_d[1], out_id[1]);
+  if (last_px) {
+    tsc.get_timestamp(&ts_row);
+    start_col_merge();
+  } else {
+    @fmovs(fab_re_out, rmbuf_mem, .{ .async = true, .ut_id = ut_rs, .activate = t_rdone });
+  }
+}
+
+task f_rdone() void {
+  sys_mod.unblock_cmd_stream();            // interior/west: done after send east
+}
+
+// OPT: VECTORIZED plane-major q_rot transpose (replaces a 128-iteration scalar loop).
+// qrotpm[k*32+w] = q_rot[4*w+k] = qpkt[36+4*w+k]: for a comptime plane k this is a
+// STRIDE-4 read of qpkt into a CONTIGUOUS write -> one @fmovs of extent 32 per plane.
+// The old loop's @as(f32,@as(f16,x)) roundtrip is dropped as a provable IDENTITY: BOTH
+// harnesses pack q_rot as .astype(np.float16).astype(np.float32), so every qpkt q_rot
+// value is already exactly f16-representable. Guarded by the bit-exactness gate
+// (PE00 rawi exact + d0 + global top-M ids) on synthetic AND real SIFT1M.
+fn qrot_plane(comptime k: i16) void {
+  const dsrc = @get_dsd(mem1d_dsd, .{ .tensor_access = |w|{32} -> qpkt[36 + 4*w + k] });
+  const ddst = @get_dsd(mem1d_dsd, .{ .tensor_access = |w|{32} -> qrotpm[k*32 + w] });
+  @fmovs(ddst, dsrc);
+}
+
+// OPT: VECTORIZED magic f32->u16 for the 32 query plane words (replaces 32 scalar
+// @as(u16,@as(i32,x)) casts). This is the EXISTING magic idiom (skill-0006/0007) run
+// BACKWARDS: qpkt[i] holds an exact integer in [0,2^16), so qpkt[i]+2^23 lands the
+// integer in the low mantissa bits and the low u16 half IS the value. 2 vector ops.
+fn unpack_qp() void {
+  const dsrc = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{32} -> qpkt[i] });
+  const dqbf = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]f32, &qbits), .extent = 32 });
+  @fadds(dqbf, dsrc, MAGIC_F);
+  const dlo = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{32} -> qbits[2*i] });
+  const dqp = @get_dsd(mem1d_dsd, .{ .base_address = &qp, .extent = 32 });
+  @mov16(dqp, dlo);
+}
+
+fn unpack_query() void {
+  unpack_qp();
+  scal[0] = qpkt[32]; scal[1] = qpkt[33]; scal[2] = qpkt[34]; scal[3] = qpkt[35];
+  tsc.get_timestamp(&ts_qp);
+  qrot_plane(0); qrot_plane(1); qrot_plane(2); qrot_plane(3);
+}
+
+task f_qdone() void {
+  tsc.get_timestamp(&ts_q);
+  unpack_query();
+  tsc.get_timestamp(&ts_unp);   // fine timer: query unpack done
+  run_cascade();
+  tsc.get_timestamp(&ts_casc);
+  start_row_merge();
+}
+
+fn compute() void {
+  tsc.enable_tsc();
+  // OPT 1: abits high u16 halves are ALWAYS MAGIC_HI (query-independent) -> write once
+  // here, before the timed pipeline. Per query only the low-half @mov16 touches abits.
+  const dhi_init = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{N} -> abits[2*i+1] });
+  @mov16(dhi_init, MAGIC_HI);
+  // OPT: cbits high u16 halves are ALWAYS MAGIC_HI (candidate-independent) -> write once
+  // here, outside the timed pipeline. Per-candidate only the low halves (clo) are touched.
+  const chi_init = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{128} -> cbits[2*i+1] });
+  @mov16(chi_init, MAGIC_HI);
+  tsc.get_timestamp(&ts0);
+  if (first_px) {
+    @fmovs(fab_q_out, qpkt_mem, .{ .async = true, .ut_id = ut_q, .activate = t_qdone });
+  } else {
+    @fmovs(qpkt_mem, fab_q_in, .{ .async = true, .ut_id = ut_q, .activate = t_qdone });
+  }
+}
+
+comptime {
+  @bind_local_task(f_qdone,  t_qdone);
+  @bind_local_task(f_rmerged,t_rmerged);
+  @bind_local_task(f_rdone,  t_rdone);
+  @bind_local_task(f_cmerged,t_cmerged);
+  @bind_local_task(f_cdone,  t_cdone);
+
+  @export_symbol(p_sign, "sign");   @export_symbol(p_g, "gvec");
+  @export_symbol(p_n2, "norm2");    @export_symbol(p_int4, "int4");
+  @export_symbol(p_sqn, "sq_norm"); @export_symbol(p_scale, "scale");
+  @export_symbol(p_qpkt, "qpkt");   @export_symbol(p_cmbuf, "cmbuf");
+  @export_symbol(p_outd, "out_d");  @export_symbol(p_outid, "out_id");
+  @export_symbol(p_rmbuf, "rmbuf");
+  @export_symbol(p_rawi, "rawi"); @export_symbol(p_d0dbg, "d0"); @export_symbol(p_candi, "cand_i");
+  @export_symbol(pts0, "ts0");      @export_symbol(ptsq, "ts_q");
+  @export_symbol(ptsc, "ts_casc");  @export_symbol(ptsr, "ts_row");
+  @export_symbol(ptscol, "ts_col");
+  @export_symbol(pts_l0, "ts_l0");  @export_symbol(pts_aff, "ts_aff");
+  @export_symbol(pts_tt, "ts_tt");
+  @export_symbol(pts_bm, "ts_bm"); @export_symbol(pts_qp, "ts_qp"); @export_symbol(pts_unp, "ts_unp"); @export_symbol(pts_l0s, "ts_l0s");
+  @export_symbol(pts_a0, "ts_a0"); @export_symbol(pts_r0, "ts_r0");
+  @export_symbol(pts_a1, "ts_a1"); @export_symbol(pts_r1, "ts_r1");
+  @export_symbol(pts_a2, "ts_a2"); @export_symbol(pts_r2, "ts_r2");
+  @export_symbol(pts_a3, "ts_a3"); @export_symbol(pts_r3, "ts_r3");
+  @export_symbol(compute);
+
+  if (@is_arch("wse3")) {
+    if (first_px) { @initialize_queue(oq_q, .{ .color = cQ }); }
+    else          { @initialize_queue(iq_q, .{ .color = cQ }); }
+    if (!last_px)  { @initialize_queue(oq_re, .{ .color = c_send_east }); }
+    if (!first_px) { @initialize_queue(iq_rw, .{ .color = c_recv_west }); }
+    if (last_px) {
+      if (!last_py)  { @initialize_queue(oq_cs, .{ .color = c_send_south }); }
+      if (!first_py) { @initialize_queue(iq_cn, .{ .color = c_recv_north }); }
+    }
+  }
+}

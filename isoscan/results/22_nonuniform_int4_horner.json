@@ -1,0 +1,43 @@
+{
+  "task": "WSE-3 L1 int4 refine: NON-UNIFORM Lloyd-Max via deg-3 polynomial in HORNER form (1 reduce-tree) vs the prior POWER-BASIS form (3 reduce-trees). Measure how much of the power-basis penalty Horner recovers.",
+  "config": {"arch": "wse3", "P": 4, "N_pe": 256, "M": 8, "mesh": "4x4", "Mtot": 4096, "clock_MHz": 850},
+  "flags": "--arch=wse3 --memcpy --channels=1 --width-west-buf=0 --width-east-buf=0",
+  "poly3_coeffs_high_to_low": {"p3": 0.000332, "p2": -0.007541, "p1": 0.100675, "p0": "0.033897 (OMITTED, same as power-basis: p0*sum_q is candidate-DEPENDENT once multiplied by per-candidate scale, so omitting keeps rankings identical to power-basis)"},
+  "horner_method": "cand_dot: after magic int->float gives codesf (128-wide f32), build Lvec = p1*c+p2*c^2+p3*c^3 (p0 omitted) via Horner: fmovs(P2); fmac(Lvec,Lvec,c,P3)=p2+c*p3; fmul(Lvec,c,Lvec); fadds(Lvec,P1); fmul(Lvec,c,Lvec). Then prod=Lvec*qrotpm (1 fmul) + SAME single 7-step tree-reduce as uniform; return prod[0]. numpy_ref mirrors: Lrec=((P3*c+P2)*c+P1)*c; dot=<Lrec,qr> in f32. First Horner step (vec*scalar) fused into one @fmacs.",
+  "measurements_reproduced_same_session_deterministic": {
+    "uniform_baseline":   {"PASS": true, "L1_slice_midPE_cyc": 5639,  "per_PE_cascade_midPE_cyc": 30839},
+    "power_basis_poly3":  {"PASS": true, "L1_slice_midPE_cyc": 16413, "per_PE_cascade_midPE_cyc": 41610},
+    "horner_poly3":       {"PASS": true, "bit_exact": true, "ids_set_ok": true, "dists_close": true, "id_sequence_ok": true,
+                           "L1_slice_midPE_cyc": 12549, "per_PE_cascade_midPE_cyc": 37839,
+                           "pipeline_latency_cyc": 40418,
+                           "PE00_rawi_exact": true, "PE00_d0_maxabsdiff": 3.81e-06,
+                           "dev_top_equals_ref_top": true}
+  },
+  "horner_vs_uniform": {
+    "L1_slice_ratio": 2.226,
+    "L1_slice_delta_cyc": 6910,
+    "L1_slice_delta_us_at_850MHz": 8.13,
+    "cascade_ratio": 1.227,
+    "cascade_delta_cyc": 7000
+  },
+  "horner_vs_power_basis": {
+    "L1_slice_saved_cyc": 3864,
+    "cascade_saved_cyc": 3771,
+    "fraction_of_uniform_gap_recovered": 0.359,
+    "note": "Horner recovers ~36% of the 10,774-cyc power-basis->uniform L1 gap (16413->12549 of the way to 5639)."
+  },
+  "throughput_framing": {
+    "uniform_q_per_s": 27700,
+    "horner_q_per_s": 22576,
+    "formula": "27700 * (30839 / 37839)",
+    "throughput_drop_vs_uniform_pct": 18.5,
+    "power_basis_drop_pct": 26.0
+  },
+  "verdict": "HORNER (1 reduce-tree) cuts the non-uniform int4 penalty meaningfully vs POWER-BASIS (3 trees): L1 2.91x->2.23x uniform, cascade 1.35x->1.23x, throughput drop 26%->18.5%, latency +12.7us->+8.1us, all BIT-EXACT (dev top-M == ref exactly). BUT it does NOT reach the single-digit throughput-drop target. KEY FINDING: the per-candidate reduce-trees were NOT the dominant L1 cost the insight assumed — dropping 2 of 3 trees recovered only ~36% of the gap. The remaining ~64% is the vec*vec level/basis construction per candidate (Horner's 5-op serial dependency chain to build the 128-wide Lvec x 8 candidates), which Horner shrinks (5 build ops vs power-basis's 2 c-power fmuls + 2 extra prod-fmuls + 14 extra reduce-steps) but cannot eliminate. Non-uniform int4 stays ~2.2x the uniform dot within L1; still cheap at SYSTEM scale (L1 is a small, N_pe-independent slice of the ~216us merge-bound SIFT1M query).",
+  "paths": {
+    "horner_dir": "/home/caesar/.tmp/nonuniform_kernel_eval/e2e_horner",
+    "baseline_dir": "/home/caesar/.tmp/nonuniform_kernel_eval/e2e_baseline",
+    "poly3_dir": "/home/caesar/.tmp/nonuniform_kernel_eval/e2e_poly3",
+    "build_run": "/home/caesar/.tmp/nonuniform_kernel_eval/build_run.sh"
+  }
+}

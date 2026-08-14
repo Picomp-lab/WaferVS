@@ -1,0 +1,84 @@
+{
+  "title": "IsoScan precision-cascade: L1-refine quantization sweep (recall@100 vs memory Pareto)",
+  "dataset": "SIFT1M (1e6 base x128, exact top-100 groundtruth)",
+  "pipeline": "Reused golden PCVS pipeline (pcvs_ref_full.py): random orthonormal rotation (QR of Gaussian, seed=1234, L2-preserving), L0 RaBitQ 1-bit sign codes + unbiased inner-product estimator -> L2 proxy, random placement P=2233 x N_pe=448, cascade = per-PE L0 top-t -> L1 refine top-s -> global merge top-100. ONLY the L1 database-code scheme varies. All refines ASYMMETRIC: full-precision fp32 rotated query vs dequantized L1 base (query precision is fixed, not a lever).",
+  "fixed_config": { "t": 8, "s": 2, "B1": 4, "k": 100, "seed": 1234, "rotation": "QR-orthonormal", "placement": "random" },
+  "harness_validation": {
+    "int4_uniform_Nq10000": 0.8461,
+    "golden_reference_Nq10000": 0.846085,
+    "note": "Bit-for-bit match to golden baseline (recon rel-err 0.0976 identical) => harness reproduces the reference pipeline exactly; the rest of the sweep is trustworthy."
+  },
+  "cascade_ceilings": {
+    "exact_L2_refine_t8_s2_B1_4": 0.9906,
+    "pure_L0_candidate_ceiling_t8": 0.992,
+    "note": "Even a PERFECT L1 code caps at ~0.9906 for this t=8,s=2,B1=4 cascade; reaching >=0.99 requires WIDENING the cascade (larger t/s), not more L1 bits."
+  },
+  "memory_model": {
+    "budget_bytes": 49152,
+    "fixed_overhead_bytes": 8601.6,
+    "usable_bytes_per_PE": 40550.4,
+    "L0_bytes": 20,
+    "pervec_bytes": "L0 20 + L1 (=ceil(128*bits/8)+4 metadata for per-vector min/max)",
+    "N_pe_formula": "floor((budget-overhead)/pervec)",
+    "P_wafer": 770000.0,
+    "capacity_per_wafer": "P_wafer * N_pe"
+  },
+  "methodology": {
+    "endpoints_confirmed_Nq": 10000,
+    "endpoints": ["int4_uniform", "int8_uniform", "int6_uniform (knee, also confirmed at 10k)"],
+    "middle_points_Nq": 2000,
+    "subset_offset": "Nq=2000 subset runs ~0.004-0.005 BELOW full Nq=10000 (int4 .8411->.8461; int6 .9562->.9580; int8 .9819->.9833); middle-point 2000 numbers are mildly pessimistic vs the full set."
+  },
+  "pareto_table": [
+    {
+      "key": "int4_uniform", "scheme": "int4 uniform, per-vector (BASELINE)",
+      "bits_per_dim": 4, "L1_bytes": 68, "pervec_bytes": 88,
+      "recall_at100_Nq10000": 0.8461, "recall_at100_Nq2000": 0.8410, "recon_relerr": 0.0976,
+      "N_pe": 460, "capacity_per_wafer": 354200000.0, "recall_per_pervec_byte": 0.009615
+    },
+    {
+      "key": "int4_nonuniform", "scheme": "int4 NON-uniform, shared global 16-level Lloyd-Max LUT (per-vec min/max)",
+      "bits_per_dim": 4, "L1_bytes": 68, "pervec_bytes": 88,
+      "recall_at100_Nq10000": null, "recall_at100_Nq2000": 0.8578, "recon_relerr": 0.0870,
+      "N_pe": 460, "capacity_per_wafer": 354200000.0, "recall_per_pervec_byte": 0.009748
+    },
+    {
+      "key": "int5_uniform", "scheme": "int5 uniform, per-vector",
+      "bits_per_dim": 5, "L1_bytes": 84, "pervec_bytes": 104,
+      "recall_at100_Nq10000": null, "recall_at100_Nq2000": 0.9200, "recon_relerr": 0.0472,
+      "N_pe": 389, "capacity_per_wafer": 299530000.0, "recall_per_pervec_byte": 0.008846
+    },
+    {
+      "key": "int6_uniform", "scheme": "int6 uniform, per-vector (RECOMMENDED KNEE)",
+      "bits_per_dim": 6, "L1_bytes": 100, "pervec_bytes": 120,
+      "recall_at100_Nq10000": 0.9580, "recall_at100_Nq2000": 0.9562, "recon_relerr": 0.0232,
+      "N_pe": 337, "capacity_per_wafer": 259490000.0, "recall_per_pervec_byte": 0.007983
+    },
+    {
+      "key": "int8_uniform", "scheme": "int8 uniform, per-vector (KEY TEST)",
+      "bits_per_dim": 8, "L1_bytes": 132, "pervec_bytes": 152,
+      "recall_at100_Nq10000": 0.9833, "recall_at100_Nq2000": 0.9819, "recon_relerr": 0.0057,
+      "N_pe": 266, "capacity_per_wafer": 204820000.0, "recall_per_pervec_byte": 0.006469
+    },
+    {
+      "key": "rabitq4", "scheme": "extended-RaBitQ 4-bit (unit-norm scalar, per-vec scale)",
+      "bits_per_dim": 4, "L1_bytes": 68, "pervec_bytes": 88,
+      "recall_at100_Nq10000": null, "recall_at100_Nq2000": 0.8248, "recon_relerr": 0.1072,
+      "N_pe": 460, "capacity_per_wafer": 354200000.0, "recall_per_pervec_byte": 0.009373
+    },
+    {
+      "key": "rabitq8", "scheme": "extended-RaBitQ 8-bit (unit-norm scalar, per-vec scale)",
+      "bits_per_dim": 8, "L1_bytes": 132, "pervec_bytes": 152,
+      "recall_at100_Nq10000": null, "recall_at100_Nq2000": 0.9812, "recon_relerr": 0.0063,
+      "N_pe": 266, "capacity_per_wafer": 204820000.0, "recall_per_pervec_byte": 0.006455
+    }
+  ],
+  "verdict": "int8 does NOT quite reach 0.99: recall@100 = 0.9833 (full Nq=10,000; 0.9819 on Nq=2000). It is CAPPED by the cascade, not the code: the exact-L2 refine ceiling at t=8,s=2,B1=4 is 0.9906, so a perfect L1 tops out near 0.99, and int8's 0.57% residual reconstruction error costs ~0.7pt, landing at 0.983. Getting to >=0.99 needs a WIDER cascade (larger t/s), not more L1 bits. int8 recovers recall from int4's 0.846 to 0.983 (+13.7pt) as intended, just short of the literal 0.99 target. CHEAPER KNEE (>=0.95 for less memory): int6 uniform hits 0.9580 at full Nq=10,000 (0.9562 at 2000) with L1=100B vs int8's 132B -- 24% less L1 code, N_pe 337 vs 266 (+27% wafer capacity, 2.60e8 vs 2.05e8) for only 0.025 less recall. This is the recall-per-byte sweet spot. int5 (0.9200) falls just short of 0.95. FREE 4-bit upgrade: non-uniform int4 (shared global 16-level Lloyd-Max codebook applied in per-vector min/max space -- identical 4 bits/dim, identical 68B record) lifts recall 0.8411->0.8578 (+1.7pt) and cuts recon error 9.76%->8.70% at ZERO extra memory; it strictly dominates uniform int4 and should replace it as the 4-bit point, but 0.858 is still far below 0.95. RaBitQ scalar gives NO benefit for L1 here: rabitq8=0.9812 ~= int8, and rabitq4=0.8248 is WORSE than uniform int4 -- expected, since the asymmetric fp32 query removes RaBitQ's query-side popcount advantage, leaving a plain scalar quant that per-vector min/max matches or beats.",
+  "recommendation": {
+    "primary_operating_point": "int6 uniform -- 0.9580 recall@100 at 120 B/vec (100B L1 + 20B L0), N_pe=337, 2.60e8 vec/wafer. Best recall-per-byte at >=0.95.",
+    "max_quality": "int8 uniform -- 0.9833 at 152 B/vec, N_pe=266, 2.05e8 vec/wafer.",
+    "four_bit_point": "Switch uniform int4 -> non-uniform int4 (shared Lloyd-Max LUT) for a FREE +1.7pt (0.846->0.858) at identical 68B; do NOT use uniform int4.",
+    "avoid": "RaBitQ scalar codes for the L1 refine under an fp32 query (no benefit, rabitq4 regresses).",
+    "int8_capacity_cost": "int8 roughly HALVES per-wafer capacity vs the int4 memory point: N_pe 460 -> 266 (0.58x), capacity/wafer 3.54e8 -> 2.05e8. (Against the design-reference N_pe=448 it is 448 -> 266, ~0.59x.) int6 softens this to 337 (0.73x, 2.60e8/wafer)."
+  }
+}

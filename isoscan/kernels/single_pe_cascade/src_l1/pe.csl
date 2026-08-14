@@ -1,0 +1,107 @@
+// Kernel B: single-PE L1 refine (design §5.4) + top-s, WSE-3.  [MAGIC variant]
+// Candidates (cand_i, T of them) are host-provided (= kernel A's / numpy's top-t).
+// For each candidate: VECTORIZED int4 unpack (@slr16/@and16) -> magic int->float
+//   convert -> vec*vec multiply with plane-major q_rot -> f32 tree-reduce dot,
+//   d1 = sq_norm + q_sq_norm - 2*scale*q_scale*dot ; keep top-s smallest.
+param memcpy_params: comptime_struct;
+param N: i16;
+
+const sys_mod = @import_module("<memcpy/memcpy>", memcpy_params);
+const tsc = @import_module("<time>");
+
+const T: i16 = 8;
+const MAGIC_HI: u16 = 0x4B00;  // high half of 0x4B000000 = 8388608.0f
+const MAGIC_F:  f32 = 8388608.0;
+
+var int4:  [N*32]u16 = @constants([N*32]u16, 0);
+var qrotpm:[128]f32  = @constants([128]f32, 0.0);  // plane-major q_rot: qrotpm[k*32+w]=q_rot[4w+k]
+var sq_norm:[N]f16   = @constants([N]f16, 0.0);
+var scale: [N]f16    = @constants([N]f16, 0.0);
+var scal:  [4]f32    = @constants([4]f32, 0.0);   // {_, q_scale, q_sq_norm, _}
+var cand_i:[T]i16    = @constants([T]i16, 0);     // host-written candidate indices
+
+// per-candidate vectorized-dot scratch
+var codes: [128]u16 = @constants([128]u16, 0);    // plane-major nibbles
+var cbits: [256]u16 = @constants([256]u16, 0);    // interleaved f32 halves
+var codesf:[128]f32 = @constants([128]f32, 0.0);
+var prod:  [128]f32 = @constants([128]f32, 0.0);
+
+var out_i: [2]i16    = @constants([2]i16, 0);
+var out_d: [2]f32    = @constants([2]f32, 0.0);
+var t3:[3]u16; var t4:[3]u16;
+
+var p_int4:[*]u16=&int4; var p_qrot:[*]f32=&qrotpm; var p_sqn:[*]f16=&sq_norm;
+var p_scale:[*]f16=&scale; var p_scal:[*]f32=&scal; var p_ci:[*]i16=&cand_i;
+var p_oi:[*]i16=&out_i; var p_od:[*]f32=&out_d;
+var pt3:[*]u16=&t3; var pt4:[*]u16=&t4;
+
+// codes[k*32 + w] = (int4[b + w] >> 4k) & 0xF   (b = candidate base)
+fn nib_plane(comptime k: i16, b: i16) void {
+  const dsrc = @get_dsd(mem1d_dsd, .{ .base_address = &int4[b], .extent = 32 });
+  const ddst = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]u16, &codes[k*32]), .extent = 32 });
+  @slr16(ddst, dsrc, @as(u16, 4*k));
+  @and16(ddst, ddst, @as(u16, 0xF));
+}
+fn reduce_step(comptime len: i16) void {
+  const da = @get_dsd(mem1d_dsd, .{ .base_address = &prod, .extent = len });
+  const db = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]f32, &prod[len]), .extent = len });
+  @fadds(da, da, db);
+}
+
+// vectorized dot(code(candidate ci), q_rot); returns f32.  b = ci*32
+fn cand_dot(b: i16) f32 {
+  nib_plane(0, b); nib_plane(1, b); nib_plane(2, b); nib_plane(3, b);
+  // magic int->float: codes(u16, 0..15) -> codesf(f32)
+  const clo = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{128} -> cbits[2*i] });
+  const dcodes = @get_dsd(mem1d_dsd, .{ .base_address = &codes, .extent = 128 });
+  @mov16(clo, dcodes);
+  // OPT 1: high halves (chi) preset once at init (see compute); per-candidate only clo.
+  const dcbf = @get_dsd(mem1d_dsd, .{ .base_address = @ptrcast([*]f32, &cbits), .extent = 128 });
+  const dcf  = @get_dsd(mem1d_dsd, .{ .base_address = &codesf, .extent = 128 });
+  @fsubs(dcf, dcbf, MAGIC_F);
+  // prod = codesf * qrotpm ; tree-reduce -> prod[0]
+  const dqr = @get_dsd(mem1d_dsd, .{ .base_address = &qrotpm, .extent = 128 });
+  const dpr = @get_dsd(mem1d_dsd, .{ .base_address = &prod,   .extent = 128 });
+  @fmuls(dpr, dcf, dqr);
+  reduce_step(64); reduce_step(32); reduce_step(16);
+  reduce_step(8); reduce_step(4); reduce_step(2); reduce_step(1);
+  return prod[0];
+}
+
+fn compute() void {
+  tsc.enable_tsc();
+  const qsc: f32 = scal[1];
+  const qsq: f32 = scal[2];
+
+  // OPT 1: cbits high halves are ALWAYS 0x4B00 (query-independent). Write ONCE here,
+  // outside the timed candidate loop; per-candidate only the low-half (clo) write.
+  const chi_init = @get_dsd(mem1d_dsd, .{ .tensor_access = |i|{128} -> cbits[2*i+1] });
+  @mov16(chi_init, MAGIC_HI);
+
+  tsc.get_timestamp(&t3);
+  var os0d: f32 = 3.0e38; var os1d: f32 = 3.0e38;
+  var os0i: i16 = -1;     var os1i: i16 = -1;
+  var kc: i16 = 0;
+  while (kc < T) : (kc += 1) {
+    const ci: i16 = cand_i[kc];
+    const dot: f32 = cand_dot(ci * 32);
+    const d1: f32 = @as(f32, sq_norm[ci]) + qsq
+                  - 2.0 * @as(f32, scale[ci]) * qsc * dot;
+    if (d1 < os0d) { os1d = os0d; os1i = os0i; os0d = d1; os0i = ci; }
+    else { if (d1 < os1d) { os1d = d1; os1i = ci; } }
+  }
+  out_i[0] = os0i; out_i[1] = os1i;
+  out_d[0] = os0d; out_d[1] = os1d;
+  tsc.get_timestamp(&t4);
+
+  sys_mod.unblock_cmd_stream();
+}
+
+comptime {
+  @export_symbol(p_int4, "int4");   @export_symbol(p_qrot, "q_rot");
+  @export_symbol(p_sqn, "sq_norm"); @export_symbol(p_scale, "scale");
+  @export_symbol(p_scal, "scal");   @export_symbol(p_ci, "cand_i");
+  @export_symbol(p_oi, "out_i");    @export_symbol(p_od, "out_d");
+  @export_symbol(pt3,"t3"); @export_symbol(pt4,"t4");
+  @export_symbol(compute);
+}

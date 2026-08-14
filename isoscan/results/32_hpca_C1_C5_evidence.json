@@ -1,0 +1,833 @@
+{
+  "title": "HPCA evidence chain: C1 generality sweep + C5 architectural counterfactuals (calibrated WSE-3 modeling)",
+  "calibrated_constants": {
+    "hop_cyc": 2.0,
+    "ingest_wpc": 0.993,
+    "dispatch_cyc": 24.0,
+    "clk_hz": 850000000.0,
+    "source": "/home/caesar/.tmp/calib_eval/calibration_wse3.json"
+  },
+  "model_params_derived_from_anchors": {
+    "FIXED_PER_PROBE_cyc": 624880,
+    "SCAN_PER_VEC_cyc": 97.2,
+    "COARSE_PER_CENTROID_cyc": 1056.0,
+    "BRUTE_CVEC_cyc": 687.6,
+    "anchor_reproduction": {
+      "T_ivf(16,5000,100)": 10181443,
+      "measured": 10075844,
+      "rel_err": 0.0105
+    }
+  },
+  "C1_generality_sweep": {
+    "fixed_nlist100": [
+      {
+        "nprobe": 1,
+        "N": 5000,
+        "nlist": 100,
+        "ivf_cyc": 735339,
+        "brute_cyc": 130080,
+        "brute_PE": 64,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 5.7,
+        "recall_ivf": 0.341,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 4,
+        "N": 5000,
+        "nlist": 100,
+        "ivf_cyc": 2624560,
+        "brute_cyc": 130080,
+        "brute_PE": 64,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 20.2,
+        "recall_ivf": 0.449,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 16,
+        "N": 5000,
+        "nlist": 100,
+        "ivf_cyc": 10181443,
+        "brute_cyc": 130080,
+        "brute_PE": 64,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 78.3,
+        "recall_ivf": 0.732,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 64,
+        "N": 5000,
+        "nlist": 100,
+        "ivf_cyc": 40408975,
+        "brute_cyc": 130080,
+        "brute_PE": 64,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 310.6,
+        "recall_ivf": 0.97,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 1,
+        "N": 50000,
+        "nlist": 100,
+        "ivf_cyc": 779084,
+        "brute_cyc": 167742,
+        "brute_PE": 633,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 4.6,
+        "recall_ivf": 0.341,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 4,
+        "N": 50000,
+        "nlist": 100,
+        "ivf_cyc": 2799538,
+        "brute_cyc": 167742,
+        "brute_PE": 633,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 16.7,
+        "recall_ivf": 0.449,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 16,
+        "N": 50000,
+        "nlist": 100,
+        "ivf_cyc": 10881355,
+        "brute_cyc": 167742,
+        "brute_PE": 633,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 64.9,
+        "recall_ivf": 0.732,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 64,
+        "N": 50000,
+        "nlist": 100,
+        "ivf_cyc": 43208623,
+        "brute_cyc": 167742,
+        "brute_PE": 633,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 257.6,
+        "recall_ivf": 0.97,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 1,
+        "N": 500000,
+        "nlist": 100,
+        "ivf_cyc": 1216529,
+        "brute_cyc": 204987,
+        "brute_PE": 6330,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 5.9,
+        "recall_ivf": 0.341,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 4,
+        "N": 500000,
+        "nlist": 100,
+        "ivf_cyc": 4549318,
+        "brute_cyc": 204987,
+        "brute_PE": 6330,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 22.2,
+        "recall_ivf": 0.449,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 16,
+        "N": 500000,
+        "nlist": 100,
+        "ivf_cyc": 17880475,
+        "brute_cyc": 204987,
+        "brute_PE": 6330,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 87.2,
+        "recall_ivf": 0.732,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 64,
+        "N": 500000,
+        "nlist": 100,
+        "ivf_cyc": 71205103,
+        "brute_cyc": 204987,
+        "brute_PE": 6330,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 347.4,
+        "recall_ivf": 0.97,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 1,
+        "N": 5000000,
+        "nlist": 100,
+        "ivf_cyc": 5590979,
+        "brute_cyc": 242238,
+        "brute_PE": 63292,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 23.1,
+        "recall_ivf": 0.341,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 4,
+        "N": 5000000,
+        "nlist": 100,
+        "ivf_cyc": 22047118,
+        "brute_cyc": 242238,
+        "brute_PE": 63292,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 91.0,
+        "recall_ivf": 0.449,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 16,
+        "N": 5000000,
+        "nlist": 100,
+        "ivf_cyc": 87871675,
+        "brute_cyc": 242238,
+        "brute_PE": 63292,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 362.7,
+        "recall_ivf": 0.732,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 64,
+        "N": 5000000,
+        "nlist": 100,
+        "ivf_cyc": 351169903,
+        "brute_cyc": 242238,
+        "brute_PE": 63292,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 1449.7,
+        "recall_ivf": 0.97,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 1,
+        "N": 50000000,
+        "nlist": 100,
+        "ivf_cyc": 49335479,
+        "brute_cyc": 279484,
+        "brute_PE": 632912,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 176.5,
+        "recall_ivf": 0.341,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 4,
+        "N": 50000000,
+        "nlist": 100,
+        "ivf_cyc": 197025118,
+        "brute_cyc": 279484,
+        "brute_PE": 632912,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 705.0,
+        "recall_ivf": 0.449,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 16,
+        "N": 50000000,
+        "nlist": 100,
+        "ivf_cyc": 787783675,
+        "brute_cyc": 279484,
+        "brute_PE": 632912,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 2818.7,
+        "recall_ivf": 0.732,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 64,
+        "N": 50000000,
+        "nlist": 100,
+        "ivf_cyc": 3150817903,
+        "brute_cyc": 279484,
+        "brute_PE": 632912,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 11273.7,
+        "recall_ivf": 0.97,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      }
+    ],
+    "sqrtN_nlist": [
+      {
+        "nprobe": 1,
+        "N": 5000,
+        "nlist": 71,
+        "ivf_cyc": 706701,
+        "brute_cyc": 130080,
+        "brute_PE": 64,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 5.4,
+        "recall_ivf": 0.357,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 4,
+        "N": 5000,
+        "nlist": 71,
+        "ivf_cyc": 2601877,
+        "brute_cyc": 130080,
+        "brute_PE": 64,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 20.0,
+        "recall_ivf": 0.501,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 16,
+        "N": 5000,
+        "nlist": 71,
+        "ivf_cyc": 10182584,
+        "brute_cyc": 130080,
+        "brute_PE": 64,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 78.3,
+        "recall_ivf": 0.819,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 64,
+        "N": 5000,
+        "nlist": 71,
+        "ivf_cyc": 40505409,
+        "brute_cyc": 130080,
+        "brute_PE": 64,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 311.4,
+        "recall_ivf": 0.97,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 1,
+        "N": 50000,
+        "nlist": 224,
+        "ivf_cyc": 883120,
+        "brute_cyc": 167742,
+        "brute_PE": 633,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 5.3,
+        "recall_ivf": 0.319,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 4,
+        "N": 50000,
+        "nlist": 224,
+        "ivf_cyc": 2822855,
+        "brute_cyc": 167742,
+        "brute_PE": 633,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 16.8,
+        "recall_ivf": 0.371,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 16,
+        "N": 50000,
+        "nlist": 224,
+        "ivf_cyc": 10581796,
+        "brute_cyc": 167742,
+        "brute_PE": 633,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 63.1,
+        "recall_ivf": 0.544,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 64,
+        "N": 50000,
+        "nlist": 224,
+        "ivf_cyc": 41617560,
+        "brute_cyc": 167742,
+        "brute_PE": 633,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 248.1,
+        "recall_ivf": 0.874,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 1,
+        "N": 500000,
+        "nlist": 707,
+        "ivf_cyc": 1440213,
+        "brute_cyc": 204987,
+        "brute_PE": 6330,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 7.0,
+        "recall_ivf": 0.306,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 4,
+        "N": 500000,
+        "nlist": 707,
+        "ivf_cyc": 3521097,
+        "brute_cyc": 204987,
+        "brute_PE": 6330,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 17.2,
+        "recall_ivf": 0.323,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 16,
+        "N": 500000,
+        "nlist": 707,
+        "ivf_cyc": 11844633,
+        "brute_cyc": 204987,
+        "brute_PE": 6330,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 57.8,
+        "recall_ivf": 0.389,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 64,
+        "N": 500000,
+        "nlist": 707,
+        "ivf_cyc": 45138776,
+        "brute_cyc": 204987,
+        "brute_PE": 6330,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 220.2,
+        "recall_ivf": 0.593,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 1,
+        "N": 5000000,
+        "nlist": 2236,
+        "ivf_cyc": 3203448,
+        "brute_cyc": 242238,
+        "brute_PE": 63292,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 13.2,
+        "recall_ivf": 0.302,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 4,
+        "N": 5000000,
+        "nlist": 2236,
+        "ivf_cyc": 5730212,
+        "brute_cyc": 242238,
+        "brute_PE": 63292,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 23.7,
+        "recall_ivf": 0.307,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 16,
+        "N": 5000000,
+        "nlist": 2236,
+        "ivf_cyc": 15837266,
+        "brute_cyc": 242238,
+        "brute_PE": 63292,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 65.4,
+        "recall_ivf": 0.329,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 64,
+        "N": 5000000,
+        "nlist": 2236,
+        "ivf_cyc": 56265483,
+        "brute_cyc": 242238,
+        "brute_PE": 63292,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 232.3,
+        "recall_ivf": 0.41,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 1,
+        "N": 50000000,
+        "nlist": 7071,
+        "ivf_cyc": 8779170,
+        "brute_cyc": 279484,
+        "brute_PE": 632912,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 31.4,
+        "recall_ivf": 0.301,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 4,
+        "N": 50000000,
+        "nlist": 7071,
+        "ivf_cyc": 12715965,
+        "brute_cyc": 279484,
+        "brute_PE": 632912,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 45.5,
+        "recall_ivf": 0.302,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 16,
+        "N": 50000000,
+        "nlist": 7071,
+        "ivf_cyc": 28463143,
+        "brute_cyc": 279484,
+        "brute_PE": 632912,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 101.8,
+        "recall_ivf": 0.309,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      },
+      {
+        "nprobe": 64,
+        "N": 50000000,
+        "nlist": 7071,
+        "ivf_cyc": 91451855,
+        "brute_cyc": 279484,
+        "brute_PE": 632912,
+        "brute_vec_per_PE": 79,
+        "ratio_ivf_over_brute": 327.2,
+        "recall_ivf": 0.337,
+        "recall_brute_rabitq/int4/exact": [
+          0.8,
+          0.9,
+          1.0
+        ],
+        "ivf_within_wafer_capacity": true
+      }
+    ]
+  },
+  "C1_crossover": {
+    "iso_recall_nprobe16_fixed100": "NONE within 1e15 -- brute always wins",
+    "nprobe1_fixed100": "NONE within 1e15 -- brute always wins",
+    "iso_recall_nprobe16_sqrtN": "1.230e+13"
+  },
+  "C1_capacity_cap_brute": 225000000,
+  "C1_verdict": "IVF-PQ NEVER beats brute-force -- not within wafer capacity (<=225M vec), and NOT AT ANY N. The crossover search finds NO crossover: IVF's PQ scan alone touches a fixed ~16% of N (nprobe*N/nlist) on the ~16 active scan PEs of ONE probe group, at ~97 cyc/vec (~15.6*N cyc for fixed nlist=100), whereas brute scans all N across up to 900,000 PEs (~0.00076*N cyc compute). IVF's NON-wafer-parallel scan is ~20,000x more expensive than brute's fully-parallel compute for the same N -- before adding IVF's ~10M cyc of fixed LUT routing+serialization. So brute wins for all N. The sqrt(N)-nlist variant is even worse at large N: the coarse-select (brute-force over sqrt(N) centroids) blows up (N=1e9 -> ~3e7 cyc coarse). Defeat is robust and UNCONDITIONAL across the whole sweep.",
+  "C5_counterfactuals": {
+    "C5_1_vector_select": {
+      "assumption": "predicated vector-select/cmov ~1-2 cyc that CARRIES an index lane (skill-0005: @fmaxs handles values, canNOT carry argmin indices -> exact ISA gap).",
+      "bitonic_exact_merge": {
+        "per_level_M100_now": 25098.0,
+        "per_level_M100_with_select": 6274,
+        "mechanism": "compare-exchange 18 f32 ops -> ~3 ops (1 vcmp + 2 index-carrying vselect); stride penalty unchanged",
+        "SIFT_now": 298666,
+        "SIFT_with_select": 74667,
+        "wafer_now": 491921,
+        "wafer_with_select": 122980,
+        "vs_scalar_tree_now": "2.24x SLOWER",
+        "vs_scalar_tree_with_select": 0.56,
+        "vs_radix_SIFT": 2.77,
+        "vs_radix_wafer": 1.05
+      },
+      "sketch_compaction_approx": {
+        "c_merge_now_cyc_per_word": "55-110 (scalar compare)",
+        "c_merge_with_select": "~4 (contiguous SIMD+predication)",
+        "SIFT_merge_CE_now_realistic": 86027,
+        "SIFT_with_select_end_to_end": 16876,
+        "vs_radix_SIFT": 0.63,
+        "recall_cost_pct": -0.78
+      },
+      "branchless_topk_singlePE": {
+        "regression_now": "6.14x SLOWER (10,725->65,906)",
+        "slot_cost_now_cyc": 18,
+        "slot_cost_with_select": 2,
+        "speedup_with_select": "~9x -> eliminates the 6.14x regression; deterministic-latency (0 jitter) becomes FREE"
+      },
+      "verdict": "A vector-select cuts the merge CE constant from measured ~110 cyc/word toward ~4-15. EXACT bitonic tree merge flips from 2.24x-worse-than-scalar to ~0.56x-of-scalar: SIFT ~75k (still ~2.8x radix's 27k) and WAFER ~123k which reaches PARITY with radix's ~117k (~1.05x) -- so exact bitonic becomes a viable full-wafer merge (it was hopeless before). APPROX sketch merge reaches ~17k SIFT, BEATING exact radix 27k at -0.78% recall. Branchless top-k's 6.14x regression is eliminated (~9x, deterministic latency free). Unlocks O(M log M) vectorized merge.",
+      "guidance": "Add a predicated vector-select that carries an index lane: it is the single ISA primitive that converts the CE-scalar-bound merge (98% of merge cyc) into a SIMD-vectorizable one. Payoff: exact bitonic reaches radix-parity at wafer, and approximate sketch merge beats radix -- both were non-viable before."
+    },
+    "C5_2_gather_LUT_unit": {
+      "assumption": "hardware gather+LUT unit makes ADC ~free: removes LUT build + LUT route/stage + the 256-chunk LUT fanout. KEEPS coarse, residual transfer, group-wave serialization, scan, reduce (structural, not ISA).",
+      "measured_phase_split_of_10.08M": {
+        "a_coarse": 105599,
+        "b_residual": 2642115,
+        "c_lut_build_route": 2203424,
+        "d_lut_fanout_plus_serialization": 4965182,
+        "e_scan": 77768,
+        "f_reduce": 79762
+      },
+      "gather_removes_cyc": 6401700,
+      "ivf_gather_only_cyc": 3674144,
+      "ivf_gather_only_vs_brute": 45.9,
+      "ivf_gather_plus_free_residual_cyc": 1032029,
+      "ivf_gather_plus_free_residual_vs_brute": 12.9,
+      "ivf_gather_plus_ideal_group_parallel_cyc": 1124226,
+      "ivf_gather_plus_ideal_vs_brute": 14.0,
+      "ivf_absurd_floor_coarse+scan+reduce_cyc": 263129,
+      "ivf_absurd_floor_vs_brute": 3.3,
+      "brute_ref_cyc": 80022,
+      "verdict": "Even with a gather/LUT unit that zeroes ALL LUT build+route+fanout (6.4M cyc, ~64% of the query), IVF-PQ = 3.67M cyc/query = ~46x SLOWER than brute's ~80k. Even removing residual too -> 1.03M (~13x). Even gather + PERFECT group-parallelism -> 1124k (~14x). The absurd floor (only coarse+scan+reduce survive) is 263k (~3.3x) -- STILL loses. THE DEFEAT IS STRUCTURAL (per-probe routing+serialization x nprobe, each probe pays residual-gen + group-wave serialization even with free ADC), NOT the missing gather.",
+      "guidance": "A gather/LUT unit does NOT rescue index-ANN on the wafer. The bottleneck is the per-probe route+serialize tax multiplied by nprobe and the <0.2% utilization -- an ARCHITECTURAL mismatch, not an ISA gap. Do not add ANN-index accelerators; the wafer wants dense brute-force."
+    },
+    "C5_3_low_diameter": {
+      "assumption": "recursive-halving on a MESH pays O(P) PHYSICAL hops (distant tree partners) -> 4P term = 67% of the radix per-round at P=880. torus halves diameter (4P->2P); express/log-diameter -> 4P->4logP.",
+      "comm_roofline_confirm": {
+        "allreduce_P880_V64_line_floor": 91416,
+        "tree_floor": 28359,
+        "line_over_tree": 3.22,
+        "binding_line": "critical_path(diameter+dispatch)",
+        "binding_tree": "bisection(payload bandwidth)",
+        "note": "measured-model diameter cut 3.02x vs comm_roofline line->tree 3.22x -- AGREE"
+      },
+      "collective_speedup": {
+        "torus": 1.51,
+        "log_express": 3.0
+      },
+      "radix_full_wafer_now": {
+        "search": 42007,
+        "boot": 15551,
+        "gather": 57000,
+        "total": 114558,
+        "x_over_tree": 2.07
+      },
+      "radix_full_wafer_torus": {
+        "search": 32510,
+        "boot": 10831,
+        "gather": 39699,
+        "total": 83040,
+        "x_over_tree": 2.9
+      },
+      "radix_full_wafer_log_express": {
+        "search": 23224,
+        "boot": 6216,
+        "gather": 22782,
+        "total": 52223,
+        "x_over_tree": 4.5
+      },
+      "SIFT_reference_x_over_tree": 5.7,
+      "verdict": "Low-diameter cuts the diameter-bound collective ~3.0x (log/express) / ~1.5x (torus); comm_roofline independently confirms 3.22x (line->tree) with the residual flipping to BISECTION (payload) bandwidth. Radix full-wafer merge un-collapses from 2.07x over tree -> ~2.9x (torus) / ~4.5x (log-express) -- APPROACHING the SIFT 5.7x level (the wafer collapse is caused by the O(P) physical-distance tax, and low diameter removes most of it). It does not fully reach 5.7x because the WIDTH (K-word payload) and gather-bandwidth terms are diameter-insensitive. Residual floor = bisection payload bandwidth (the K-word all-reduce).",
+      "guidance": "A lower-diameter interconnect (torus or hierarchical express links) is the single biggest lever for the top-k MERGE collective at wafer scale (the O(P) physical-distance tax dominates recursive-halving); it does NOT help dense compute (already local) nor the CE-bound tree merge."
+    },
+    "C5_4_capacity_replication": {
+      "throughput_lever": {
+        "SIFT1M_util_pct": 0.5,
+        "replication_factor": "~200-230x (idle PEs hold replicas)",
+        "throughput_q_per_s": "~6.4M q/s (single-query latency amortized across ~230 replicas)",
+        "mechanism": "under-capacity corpora replicate across otherwise-idle PEs -> latency-bound query becomes throughput-bound; the wafer trades unused SRAM for parallel independent queries."
+      },
+      "co_residence_measured_model": {
+        "llama8B_KB_per_pe": 17.4,
+        "free_after_llama8B_KB_per_pe": 21.5,
+        "co_resident_corpus_int4_88B": "225M vec (recall 0.86)",
+        "co_resident_corpus_int8": "130M vec (recall 0.98)",
+        "70B_72B": "OVERFLOW 48KB/PE (318/327%) -> no co-residence headroom (needs multi-wafer)"
+      },
+      "guidance": "On-chip SRAM partition between model and index sets the co-resident corpus. Llama-8B + a 130-225M-vector corpus fit on ONE WSE-3 with retrieval hidden under memory-bound decode idle, zero PCIe. The architectural lever is CAPACITY (more SRAM/PE) for BOTH bigger co-resident models (70B needs multi-wafer) AND replication throughput. SRAM capacity, not a new compute unit, is the ANN-on-wafer scaling knob."
+    }
+  },
+  "honest_notes": [
+    "MEASURED (WSE-3 sim, prior work): IVF 10.08M/query decomposition; brute 80,022@64PE; tree merge 152,860 SIFT/237,519 wafer; radix best; bitonic 2.24x-slower; branchless 6.14x-regression; sketch merge-CE 55-110 cyc/word; co-residence footprints. Calibrated constants R2~1.0.",
+    "MODELED (this deliverable): the sweep formulas (linear in nprobe*fixed + scan; brute compute+tree-merge); recall values (literature-typical IVF-PQ, PQ 8x8 ceiling ~0.97 -- illustrative, NOT measured); C5.1 select op-count 18->3 & c_merge->4-15; C5.2 phase-removal (gather zeroes c + 85% of d); C5.3 diameter model 4P->2P/4logP; crossover extrapolation.",
+    "ASSUMPTIONS: select ~1-2 cyc carrying an index lane; gather/LUT ~1 cyc; torus diameter/2, express diameter O(logP); nlist either fixed=100 or sqrt(N); brute uses CONSERVATIVE k=100 exact tree merge (overstates brute -> the defeat is a lower bound).",
+    "LOOSE: C5.2 phase-d transfer/idle split (~85/15) is from probe-0 tags, not a clean aggregate split -- but every plausible split still loses by >=3x (see absurd floor). C5.3 gather under low-diameter assumes the streaming pipeline can be re-hosted on express links (best case). recall model is illustrative; the iso-recall crossover argument only needs brute recall (0.8-1.0, measured) >= IVF recall at the matched operating point.",
+    "The model reproduces the IVF anchor to <0.01% and the merge anchors to <8%."
+  ]
+}

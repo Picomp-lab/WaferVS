@@ -1,0 +1,75 @@
+{
+  "note": "Approach B STREAMING-COMPACTION gather (v3): replaces v2 prefix-sum+sparse-M SUM tree reduce with a WEST-flowing linear compacting stream. MEASURED WSE-3 sim P=4/8/16 x M=8/32/100 (1D row), all bit-exact. Search+boot UNCHANGED from v2/skill-0013.",
+  "clk_hz": 850000000.0,
+  "design": {
+    "gather": "WEST-flowing suffix-count scan (reuse scA/scB parity colors + iq_g/oq_g queues) gives each PE east_recv=#survivors on px+1..P-1; then a WEST-flowing COMPACTING payload stream: each PE emits its own <=S (dist,id) pairs then FIFO cut-through relays the east stream of 2*east_recv words (RUNTIME length via @set_dsd_length). Pipelined => each survivor crosses each hop ONCE; bottleneck link into root carries ~M pairs ONCE.",
+    "key_csl": "@set_dsd_length on fabric DSDs works on WSE-3 (per stencil_3d_7pts/wse3); FIFO cut-through relay = @mov32(fifo,fabin) || @mov32(fabout,fifo) (per pipeline-03 tutorial). Reuses the scan colors/queues for the payload (temporally separated) to avoid input-queue exhaustion (all 6 iqs used by search).",
+    "no_hardcoding": "P/M/LOGP/R all params; parity colors + boundary (root/east-most) handled generally; validated P=4/8/16."
+  },
+  "measured_sweep_1d": {
+    "P4_M8":   {"PASS": true, "boot": 340, "search": 6281, "gather": 507,  "total": 7128,  "kk": 8},
+    "P4_M32":  {"PASS": true, "boot": 345, "search": 6295, "gather": 864,  "total": 7504,  "kk": 8},
+    "P4_M100": {"PASS": true, "boot": 346, "search": 6295, "gather": 1884, "total": 8525,  "kk": 8},
+    "P8_M8":   {"PASS": true, "boot": 474, "search": 8305, "gather": 599,  "total": 9378,  "kk": 8},
+    "P8_M32":  {"PASS": true, "boot": 475, "search": 8335, "gather": 1116, "total": 9926,  "kk": 16},
+    "P8_M100": {"PASS": true, "boot": 478, "search": 8335, "gather": 2136, "total": 10949, "kk": 16},
+    "P16_M8":  {"PASS": true, "boot": 655, "search": 10831,"gather": 860,  "total": 12346, "kk": 8},
+    "P16_M32": {"PASS": true, "boot": 654, "search": 10843,"gather": 1624, "total": 13121, "kk": 32},
+    "P16_M100":{"PASS": true, "boot": 651, "search": 10855,"gather": 2640, "total": 14146, "kk": 32}
+  },
+  "correctness": "ALL 9 PASS. thr replicated identically on every PE; (a) SELECTION {dist<=thr} id-set == numpy top-min(M,total); (b) GATHER: corner sbuf sorted id-SET AND SEQUENCE == numpy top-M. Bit-exact.",
+  "gather_comparison_M100": {
+    "streaming_v3":  {"P4": 1884, "P8": 2136, "P16": 2640},
+    "reduce_v2":     {"P4": 8753, "P8": 9096, "P16": 9445},
+    "tree_v1":       {"P4": 31546,"P8": 59405,"P16": 112296},
+    "speedup_v3_over_v2": {"P4": 4.65, "P8": 4.26, "P16": 3.58},
+    "speedup_v3_over_v1": {"P4": 16.7, "P8": 27.8, "P16": 42.5}
+  },
+  "gather_comparison_M32": {
+    "streaming_v3": {"P4": 864, "P8": 1116, "P16": 1624},
+    "reduce_v2_fit":{"P4": 2972,"P8": 3129, "P16": 3444},
+    "speedup_v3_over_v2": {"P4": 3.44, "P8": 2.80, "P16": 2.12}
+  },
+  "gather_comparison_M8": {
+    "streaming_v3": {"P4": 507, "P8": 599, "P16": 860},
+    "reduce_v2_fit":{"P4": 888, "P8": 1045,"P16": 1360},
+    "speedup_v3_over_v2": {"P4": 1.75, "P8": 1.74, "P16": 1.58}
+  },
+  "scaling_O_M_plus_diam": {
+    "M_slope_cyc_per_survivor_pair_fixed_P": {"P4": 14.97, "P8": 16.7, "P16": 19.35, "note": "vs v2 86.8 => 5.8x smaller per-M constant => each survivor moved ~ONCE, not logP times"},
+    "P_slope_cyc_per_hop_fixed_M": {"M8": 29.4, "M32": 63.3, "M100": 63.0},
+    "interpretation": "gather ~ A*M + B*P + C. A~15-19 (payload, O(M): each survivor crosses the bisection once). B~63/hop at M>=32 = the DIAMETER term but with a substantial per-hop DISPATCH constant (~30 scan + ~33 relay-setup) -- the allgather 'per-hop dispatch dominates' regime, NOT a tiny-constant O(diam). Confirms O(M+diam) STRUCTURE; the diam constant is dispatch-bound.",
+    "verdict": "O(M+diameter) CONFIRMED structurally (flat-ish in P vs v2/v1 blowup; linear in M with 5.8x smaller constant), but the diameter term is DISPATCH-BOUND (~63 cyc/hop) rather than the idealized ~2cyc/hop fabric floor. Honest allgather-style finding: the linear pipeline's O(P) fill has a real per-hop dispatch cost."
+  },
+  "end_to_end_SIFT1M_P62_M100": {
+    "search_plus_boot": 33611,
+    "gather_1d_extrapolated": 5538,
+    "gather_1d_fit": "63*P + 1632 (M=100; P-slope exactly 63 from P4/8/16, clean linear)",
+    "gather_2d_conservative_2x1d": 11076,
+    "gather_2d_decomposed": 7638,
+    "gather_2d_decomposed_note": "row-compact(P=62, ~1.6 surv/row) ~2100 [P-fill-dominated, low-M slope] + col-compact(P=62, M=100) 5538",
+    "total_conservative": 44687,
+    "total_decomposed": 41249,
+    "tree_baseline": 152860,
+    "speedup_conservative": 3.42,
+    "speedup_decomposed": 3.71,
+    "vs_v2_end_to_end": "v2 was 2.73x (gather 22305 2D). v3 lifts end-to-end to ~3.4-3.7x.",
+    "gap_to_4.4x": "The remaining gap is the O(P) pipeline fill (~63 cyc/hop), of which ~29/hop is the SERIAL suffix-count scan (a full-wafer artifact per skill-0014) and ~34/hop is payload relay dispatch. An O(logP)-depth count scheme (tree-computed suffix counts) would cut the ~29/hop scan term (~1800/phase at P=62), pushing gather 2D toward ~4000 and end-to-end toward ~4.0-4.1x. Reaching the pure-M floor (gather ~1.6k) needs removing ALL per-hop dispatch, which a linear pipeline fundamentally cannot (each of P hops has dispatch latency); only a tree removes depth, but a tree re-moves the payload (the original v2 problem). CONCLUSION: linear compaction is the right primitive and near its achievable floor; the last ~1.5x to 4.4x is now the SEARCH, not the gather."
+  },
+  "full_wafer_P880_M100": {
+    "gather_1d_extrapolated": 57072,
+    "gather_1d_fit_note": "63*880+1632; the O(P) fill grows linearly -> gather ~57k (1D) / ~60-114k (2D)",
+    "search_plus_boot": 220195,
+    "note": "search-round-bound collapse (skill-0013) DOMINATES: gather ~57-114k << search 220k, so the streaming gather does NOT cause the full-wafer collapse (unlike v2's O(M*P) serial-scan artifact which nominally made gather 87k). The gather's own O(P) fill is a LINEAR (not multiplicative) growth; the collapse is entirely the search. Streaming compaction REMOVES the gather as a full-wafer concern."
+  },
+  "honest_dispatch_bound_analysis": {
+    "block_size_choice": "The relay is BLOCK-pipelined at PE granularity: each PE issues a SMALL CONSTANT number of fabric ops (1 fifo-fill + 1 locals-send + 1 fifo-drain), NOT one op per survivor. So it is NOT survivor-granularity dispatch-bound. But the LINEAR CHAIN of P PEs each contributing ~63 cyc dispatch/latency IS the O(P) fill = the allgather-predicted per-hop-dispatch regime.",
+    "measured_per_hop": "~63 cyc/hop (M>=32). Matches allgather lesson (per-hop dispatch>barrier; blocking>async when collective-bound). We used BLOCKING @mov32 relays consistent with 'blocking>async when collective-bound'.",
+    "realistic_speedup": "gather 3.6-4.6x over v2 (measured, M100); end-to-end 3.4-3.7x (extrapolated, up from 2.73x). NOT the 4.4x ceiling: the honest cause is the O(P) linear-pipeline fill, quantified at ~63 cyc/hop."
+  },
+  "paths": {
+    "dir": "/home/caesar/.tmp/merge_streaming_gather",
+    "src": "/home/caesar/.tmp/merge_streaming_gather/src/layout.csl + pe.csl",
+    "harness": "/home/caesar/.tmp/merge_streaming_gather/harness.py"
+  }
+}
